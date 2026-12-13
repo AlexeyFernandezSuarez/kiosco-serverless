@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import aws_cdk as cdk
-from aws_cdk import CfnOutput, Duration, Stack
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
 from aws_cdk import aws_apigatewayv2 as apigwv2
 from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_cloudfront as cloudfront
@@ -54,6 +54,17 @@ class KioscoApiStack(Stack):
             ),
         )
 
+        # El log group se crea explícitamente para que quede etiquetado y entre al
+        # Grupo de Recursos. Con `log_retention` CloudFormation lo crea por detrás y
+        # se escapa de la agrupación (además esa opción está deprecada).
+        log_group = logs.LogGroup(
+            self,
+            "AppLogs",
+            log_group_name="/aws/lambda/kiosco-api",
+            retention=logs.RetentionDays.TWO_WEEKS,
+            removal_policy=RemovalPolicy.DESTROY,
+        )
+
         app_function = lambda_.Function(
             self,
             "App",
@@ -72,7 +83,7 @@ class KioscoApiStack(Stack):
                 "SESSION_COOKIE_SECURE": "true",
                 "CSRF_ENABLED": "true",
             },
-            log_retention=logs.RetentionDays.TWO_WEEKS,
+            log_group=log_group,
             description="Flask + Mangum: inventario y ventas del kiosco",
         )
 

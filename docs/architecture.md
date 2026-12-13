@@ -108,6 +108,29 @@ specs/             constitución y features
 legacy/            aplicación original (solo lectura)
 ```
 
+## Inventario, etiquetas y Grupo de Recursos
+
+Todo recurso del proyecto se etiqueta en la raíz de CDK (`project=kiosco-serverless`,
+`environment=demo`, `owner=alexey`). Con esa etiqueta se construye el **Grupo de Recursos**
+`kiosco-serverless`, que es la vista única de la aplicación en la consola.
+
+```bash
+python scripts/audit_resources.py   # falla si algo agrupable quedó suelto
+```
+
+Límites reales de AWS (verificados con la API, no supuestos):
+
+| Recurso | ¿En el grupo? | Motivo |
+|---|---|---|
+| DynamoDB, S3, Lambda, CloudFront, API, Secrets Manager, Logs, stacks | Sí | soportan etiquetas y el filtro `AWS::AllSupported` |
+| Log groups creados en runtime | Sí, etiquetados con la API de Logs | CloudFormation no los crea, así que CDK no puede etiquetarlos |
+| Roles IAM | No | `AWS::IAM::Role` no es un tipo válido en grupos por etiqueta y la API de etiquetado no indexa IAM |
+| Stage de API Gateway | No | `AWS::ApiGatewayV2::Stage` no es un tipo válido en grupos por etiqueta |
+
+Para esos dos últimos la consola ofrece la vista por **stack** (`KioscoData`, `KioscoApi`,
+`KioscoInventory`), que sí los incluye. El script de auditoría los informa aparte para que no haya
+dudas de dónde están.
+
 ## Decisiones y alternativas
 Ver `docs/adr/`:
 - `0001` registro de decisiones.
