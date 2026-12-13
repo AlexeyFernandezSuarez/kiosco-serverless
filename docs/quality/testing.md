@@ -1,0 +1,51 @@
+# Pruebas — Kiosco Serverless
+
+## Pirámide
+| Nivel | Qué prueba | Herramienta | Cantidad esperada |
+|---|---|---|---|
+| Unitario | Reglas puras: FEFO, costo promedio, márgenes, roles, dinero | `pytest` | Muchas, rápidas |
+| Aplicación | Casos de uso con repositorios falsos | `pytest` | Media |
+| Contrato HTTP | Rutas, códigos 401/403/409/422, CSRF | cliente de pruebas de Flask | Media |
+| Integración | Repositorios reales contra DynamoDB local (`moto`) | `pytest` + `moto` | Pocas |
+| Paridad | Comportamiento contra `legacy/` | `pytest` + fixtures extraídos | Las justas |
+| Humo | Flujo completo desplegado (escaneo → venta → stock) | script `scripts/smoke.py` | 1 |
+
+## Comandos
+```bash
+pytest                       # todo
+pytest tests/domain -q       # solo reglas puras, sin AWS
+pytest -k fefo               # por nombre
+ruff check . && ruff format --check .
+```
+
+## Convenciones
+- Un archivo de prueba por módulo: `tests/domain/test_fefo.py`.
+- Nombre de la prueba = comportamiento: `test_consume_earliest_expiry_even_if_inserted_last`.
+- Sin `sleep`, sin reloj real: `now` entra como parámetro.
+- Fixtures en `tests/fixtures/` como JSON legible, generadas a partir de `legacy/` cuando aplique.
+
+## Cobertura
+- Mínimo: 85 % en `app/domain/`, 70 % global.
+- La cobertura no mide si la regla es correcta: por eso cada `FR-n` tiene una prueba con nombre
+  explícito y `validation.md` la referencia.
+
+## Pruebas de paridad
+Toman una entrada de `legacy/` (por ejemplo `legacy/cobol/costos.dat`) y comparan el resultado del
+nuevo dominio con el que produjo COBOL en `legacy/cobol/historico.dat`. Si difieren, gana `legacy/`
+hasta que una spec diga lo contrario.
+
+## Datos de prueba
+- Un kiosco con 10 productos y 30 lotes cubre FEFO, vencimientos y márgenes.
+- Casos límite obligatorios: lote vencido, lote en cero, venta concurrente, precio 0, cantidad 0.
+
+## Definición de terminado
+- Pruebas en verde y `ruff` limpio.
+- Cada FR de la spec con al menos una prueba o una verificación manual en `validation.md`.
+- Sin archivos fuera de alcance.
+- `MEMORY.md` actualizado.
+
+## Reproducir un error antes de arreglarlo
+1. Escribir una prueba que falle con el caso reportado.
+2. Confirmar que falla por la razón correcta (no por un import roto).
+3. Arreglar.
+4. Dejar la prueba como regresión.

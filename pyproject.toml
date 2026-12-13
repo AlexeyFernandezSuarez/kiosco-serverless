@@ -1,0 +1,21 @@
+[tool.ruff]
+# `legacy/` es la aplicación original: se conserva tal cual y no se lintea ni se formatea.
+target-version = "py312"
+line-length = 100
+exclude = ["legacy", ".venv", "cdk.out", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # el largo de línea lo controla el formateador
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app", "pipelines"]
+omit = ["legacy/*", "tests/*"]

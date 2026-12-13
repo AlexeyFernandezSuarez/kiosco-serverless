@@ -1,0 +1,94 @@
+# AGENTS.md — Kiosco Serverless
+
+Sistema de inventario y punto de venta para kioscos de barrio, migrado de un despliegue en IBM
+LinuxONE (Flask + DB2 + COBOL) a una arquitectura serverless con data lake en AWS. Está pensado
+para dueños y empleados de kioscos que necesitan control de stock, ventas FEFO e inteligencia de
+negocio nocturna sin administrar servidores.
+
+## Estado
+- Fase: definición (estructura y especificaciones aprobadas; implementación sin empezar)
+- Última actualización: 2026-12-14
+
+## Stack y estructura
+- Stack: Python 3.12, Flask 3, Mangum, Jinja2, QuaggaJS; AWS CDK (Python) para infraestructura
+- Datos: DynamoDB (tabla única + GSIs) para OLTP; S3 + Parquet + Glue + Athena para analítica
+- Batch: PySpark en AWS Glue, orquestado por EventBridge Scheduler + Step Functions
+- Arquitectura: monolito modular por capas (interfaz → aplicación → dominio → infraestructura)
+- Carpetas clave: `app/` (Flask), `infra/` (CDK), `pipelines/` (PySpark), `legacy/` (app original,
+  solo lectura), `specs/`, `docs/`, `tests/`
+
+## Comandos
+- Instalar: `python -m venv .venv && pip install -r requirements-dev.txt`
+- Desarrollo local: `flask --app app.main run --debug`
+- Tests: `pytest`
+- Lint/formato: `ruff check . && ruff format --check .`
+- Build/despliegue: `cd infra && cdk deploy`
+
+## Mapa de documentación
+| Ruta | Cuándo leerla |
+|---|---|
+| `specs/README.md` | Cómo funciona el SDD aquí y en qué orden se lee |
+| `specs/constitution/mission.md` | Propósito del producto y no-objetivos |
+| `specs/constitution/roadmap.md` | Lista de features y su estado |
+| `specs/constitution/tech-stack.md` | Stack, versiones y dependencias permitidas |
+| `specs/constitution/principles.md` | Principios no negociables |
+| `specs/features/001-auth-rbac/spec.md` | Feature activa (la primera) |
+| `specs/templates/` | Plantillas para nuevas especificaciones |
+| `docs/architecture.md` | Módulos, límites y flujo de datos |
+| `docs/data-model.md` | Claves de DynamoDB y patrones de acceso |
+| `docs/batch-pipeline.md` | Pipeline nocturno de PySpark y layout del lake |
+| `docs/quality/testing.md` | Pirámide de pruebas y comandos |
+| `docs/quality/security.md` | Autenticación, secretos y auditoría |
+| `docs/harness/README.md` | Skills, MCPs y comandos disponibles |
+| `docs/discovery/answers.md` | Decisiones tomadas con el usuario |
+| `docs/adr/` | Registros de decisiones de arquitectura |
+| `docs/diagrams/` | Diagramas drawio (contexto, contenedores, ER, DynamoDB, FEFO, batch, UML, AWS) |
+| `MEMORY.md` | Memoria de trabajo: estado, decisiones, próximos pasos |
+
+## Flujo de trabajo (SDD)
+- Leer `specs/README.md` y la spec activa antes de tocar código.
+- Ningún cambio de comportamiento sin spec → clarify → plan → tasks → implement → validate.
+- Una tarea a la vez; pruebas primero; parar al terminar.
+- Actualizar `MEMORY.md` al final de cada tarea o sesión.
+- Git flow: `main` es producción, `develop` integra; se trabaja en `feature/*`.
+
+## Idioma (requisito permanente)
+- **Toda la documentación se escribe en español** (español neutro de México), incluidos `AGENTS.md`,
+  `MEMORY.md`, `README.md`, `specs/` y `docs/`. Este es un requisito del evento Código Facilito
+  (México) y prevalece sobre cualquier convención por defecto de herramientas o plantillas.
+- **Todo el código va comentado profesionalmente en español**: docstring de módulo con propósito y
+  responsabilidad; docstring de función pública con parámetros, retorno y errores; comentarios solo
+  donde la decisión no es obvia (reglas de negocio, límites de AWS, compensaciones de rendimiento).
+- **Identificadores, nombres de archivos, rutas, comandos y claves JSON siguen en inglés** (código y
+  API son universales); lo que se traduce es la prosa: documentación y comentarios.
+- La interfaz de usuario se mantiene en español (es-AR), igual que en la aplicación original.
+- Prohibido comentar lo obvio (`# suma uno`) o dejar comentarios desactualizados: un comentario que
+  miente es peor que no tenerlo.
+
+## Convenciones
+- Nombres: `snake_case` en Python, `PascalCase` en constructos CDK, `kebab-case` en specs.
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`), mensaje en español.
+- Sin secretos en el repositorio; usar `.env` y `.env.example`.
+
+## Límites
+- Siempre: mantener `legacy/` intacto (es la referencia de comportamiento).
+- Preguntar antes de: nuevas dependencias, cambios de esquema, movimientos estructurales y recursos
+  de AWS que generen costo.
+- Nunca: reescribir `legacy/`, subir secretos, usar `rm -rf`, poner credenciales de AWS en el código.
+
+## Verificación
+- Tests: `pytest` (unitarios + contrato); las pruebas de paridad comparan con `legacy/`
+- Lint: `ruff check .`
+- Build: `cd infra && cdk synth`
+- Terminado cuando: pruebas en verde + criterios de aceptación cumplidos + sin archivos fuera de alcance
+
+## Memoria
+- Al empezar: leer `MEMORY.md`.
+- Al terminar: actualizarlo (estado, decisiones, próximos pasos, errores).
+- Máximo ~60 líneas; el detalle va a `docs/memory/sessions/`.
+
+## Arnés instalado
+- Skills: ninguna instalada a nivel de proyecto (las del stack están en el entorno global del usuario)
+- MCPs: drawio (global, usado para generar `docs/diagrams/`); Chrome DevTools para revisar la UI
+- Comandos: ninguno instalado a nivel de proyecto
+- Subagentes: ninguno instalado a nivel de proyecto

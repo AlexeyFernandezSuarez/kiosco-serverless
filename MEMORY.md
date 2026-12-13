@@ -1,0 +1,43 @@
+# MEMORY.md — Kiosco Serverless
+
+Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
+
+## Estado actual
+- Bootstrap completado: repositorio, git flow (`main` + `develop`) y `legacy/` copiado intacto.
+- Especificaciones y documentación generadas; **ninguna feature implementada todavía**.
+- Siguiente: implementar `001-auth-rbac` en `feature/001-auth-rbac`.
+- Cuenta AWS `123536463822`, región `us-east-1`. Bedrock está bloqueado a nivel de cuenta (no se usa).
+
+## Decisiones (y por qué)
+- 2026-12-14 — Documentación y comentarios en **español**; identificadores en inglés — requisito del
+  evento Código Facilito (México). Alternativa descartada: inglés canónico.
+- 2026-12-14 — Mantener `legacy/` intacto dentro del repo — referencia de comportamiento para las
+  pruebas de paridad y para la historia de la migración.
+- 2026-12-14 — Flask + Mangum en Lambda en vez de reescribir la interfaz — conserva las 20 rutas y
+  las plantillas Jinja; el riesgo de la migración queda en la capa de datos.
+- 2026-12-14 — DynamoDB tabla única con `LOT#<vencimiento>#<id>` — FEFO pasa a ser una consulta
+  ordenada en vez de un `ORDER BY` con scan. Alternativa: Aurora Serverless v2 (más caro, más frío).
+- 2026-12-14 — Analítica fuera de DynamoDB, en S3 + Parquet + Glue + Athena — reemplaza el
+  intercambio de ficheros planos del mainframe; DynamoDB no sirve para escanear en BI.
+- 2026-12-14 — Se mantiene `pbkdf2:sha256`, sesión firmada, CSRF y RBAC — es lo que la app ya hace;
+  Cognito queda documentado como alternativa en `docs/adr/0003-auth.md`.
+- 2026-12-14 — CDK en Python — un solo lenguaje para app, pipelines e infraestructura.
+- 2026-12-14 — Acceso para la compañera: grupo IAM `kiosco-developers`, usuario `florencia.dev`,
+  MFA obligatoria y sin claves permanentes. Política validada con `iam:SimulatePrincipalPolicy`.
+
+## Aprendizajes y errores a evitar
+- `legacy/app.py` vende **una unidad por escaneo**; conservarlo en FEFO para que sea comparable.
+- La consulta FEFO original usa `ORDER BY FECHAVENCIMIENTO ASC`; en DynamoDB eso va en la sort key.
+- Glue tarda 1–3 min en arrancar: nunca presentar el batch como síncrono en una demo.
+- CloudFront + API Gateway + Lambda: los estáticos salen de S3, no atraviesan Flask.
+- La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
+
+## Próximos pasos
+- [ ] Implementar la feature 001 (auth, RBAC, auditoría) con pruebas.
+- [ ] Generar los diagramas drawio (contexto, contenedores, ER, DynamoDB, FEFO, batch, UML, AWS).
+- [ ] Crear el repositorio público `kiosco-serverless` y empujar `main` + `develop`.
+
+## Enlaces
+- Spec activa: `specs/features/001-auth-rbac/spec.md`
+- Roadmap: `specs/constitution/roadmap.md`
+- Arquitectura: `docs/architecture.md` · Modelo de datos: `docs/data-model.md`
