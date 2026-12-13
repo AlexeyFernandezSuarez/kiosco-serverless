@@ -17,6 +17,7 @@
 | FR-6 | `test_auth.py::test_login_correcto_devuelve_usuario_y_audita` + `test_auth_routes.py::test_logout_limpia_la_sesion_y_audita` | PASS | LOGIN, LOGIN_FAILED, LOGOUT y USER_CREATED |
 | FR-7 | `test_user.py::test_sesion_vigente_y_caducada` + `test_auth_routes.py::test_sesion_caducada_pide_login_otra_vez` | PASS | 8 horas absolutas desde el inicio |
 | FR-8 | `test_auth.py::test_usuario_inactivo_no_entra_aunque_la_clave_sea_correcta` | PASS | mismo 401, sin enumeración |
+| extra | `test_auth_routes.py::test_usuario_eliminado_pierde_la_sesion` y `::test_usuario_deshabilitado_pierde_la_sesion` | PASS | la cookie firmada se revalida contra DynamoDB en cada petición protegida |
 
 ## Verificaciones manuales
 - [ ] Crear un empleado como dueño en el entorno desplegado y entrar con ese empleado.

@@ -45,6 +45,11 @@ def create_app(
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=cfg.session_cookie_secure,
         WTF_CSRF_ENABLED=cfg.csrf_enabled,
+        # CloudFront reescribe el Host al del origen (`execute-api`), así que el
+        # chequeo de referer de Flask-WTF compara hosts distintos y rechaza el POST.
+        # El token CSRF se sigue validando; solo se desactiva la comprobación de
+        # referer, que es la que depende de que el proxy preserve el Host.
+        WTF_CSRF_SSL_STRICT=False,
     )
 
     CSRF.init_app(app)

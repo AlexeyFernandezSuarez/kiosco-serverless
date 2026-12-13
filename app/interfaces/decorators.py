@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from functools import wraps
 from typing import Any
 
-from flask import abort, jsonify, redirect, request, session, url_for
+from flask import abort, current_app, jsonify, redirect, request, session, url_for
 
 from app.application.auth import SessionUser
 from app.domain.user import Role, normalise_role, session_expired
@@ -36,9 +36,16 @@ def current_user() -> SessionUser | None:
 
 
 def _session_is_valid() -> bool:
-    """Comprueba que la sesión exista y no haya caducado (FR-7)."""
-    if current_user() is None:
+    """Comprueba que la sesión exista, no haya caducado y siga siendo válida en la base.
+
+    La cookie está firmada y vive en el navegador: por sí sola no sabe si el usuario
+    fue dado de baja o si se le revocaron las sesiones. Por eso se valida contra el
+    repositorio en cada petición protegida (una lectura por clave, sin scan).
+    """
+    user = current_user()
+    if user is None:
         return False
+
     started_raw = session.get(SESSION_STARTED_AT)
     if not started_raw:
         return False
@@ -46,7 +53,17 @@ def _session_is_valid() -> bool:
         started_at = datetime.fromisoformat(started_raw)
     except ValueError:
         return False
-    return not session_expired(started_at, datetime.now(UTC))
+    if session_expired(started_at, datetime.now(UTC)):
+        return False
+
+    # El usuario pudo ser eliminado, deshabilitado o tener las sesiones revocadas.
+    repo = current_app.extensions.get("users_repo")
+    if repo is None:  # pragma: no cover - configuración incompleta
+        return False
+    stored = repo.get_by_username(user.username)
+    if stored is None or not stored.is_active:
+        return False
+    return stored.session_version == user.session_version
 
 
 def _wants_json() -> bool:

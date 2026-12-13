@@ -111,6 +111,33 @@ def test_sesion_caducada_pide_login_otra_vez(client) -> None:
     assert response.headers["Location"].endswith("/index")
 
 
+def test_usuario_eliminado_pierde_la_sesion(client, users) -> None:
+    """Una sesión abierta no sobrevive al borrado del usuario.
+
+    La cookie está firmada del lado del cliente: sin esta comprobación, un empleado
+    dado de baja seguiría entrando hasta que caducara la sesión.
+    """
+    login(client, "juan", "empleado-123")
+    assert client.get("/rol_empleado").status_code == 200
+
+    users._items.pop("juan")
+
+    response = client.get("/rol_empleado")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/index")
+
+
+def test_usuario_deshabilitado_pierde_la_sesion(client, users) -> None:
+    """Deshabilitar a un empleado corta su sesión en la siguiente petición."""
+    from dataclasses import replace
+
+    login(client, "juan", "empleado-123")
+    users.put(replace(users.get_by_username("juan"), status="INACTIVO"))
+
+    assert client.get("/rol_empleado").status_code == 302
+
+
 def test_csrf_obligatorio_cuando_esta_activo(users, audit) -> None:
     """FR-5: sin token, un POST se rechaza con 400."""
     app = create_app(

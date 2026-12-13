@@ -9,9 +9,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import aws_cdk as cdk
 from aws_cdk import CfnOutput, Duration, Stack
 from aws_cdk import aws_apigatewayv2 as apigwv2
 from aws_cdk import aws_apigatewayv2_integrations as integrations
+from aws_cdk import aws_cloudfront as cloudfront
+from aws_cdk import aws_cloudfront_origins as origins
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_secretsmanager as secrets
@@ -86,5 +89,52 @@ class KioscoApiStack(Stack):
             ),
         )
 
-        CfnOutput(self, "ApiUrl", value=http_api.api_endpoint, description="URL del API")
+        CfnOutput(self, "ApiUrl", value=http_api.api_endpoint, description="URL directa del API")
         CfnOutput(self, "FunctionName", value=app_function.function_name)
+
+        # CloudFront delante del API: dominio propio en el borde, TLS y un solo
+        # origen público. La caché se desactiva porque todo pasa por sesión.
+        distribution = cloudfront.Distribution(
+            self,
+            "Cdn",
+            comment="Kiosco Serverless — CDN del API",
+            default_behavior=cloudfront.BehaviorOptions(
+                origin=origins.HttpOrigin(
+                    cdk.Fn.select(1, cdk.Fn.split("://", http_api.api_endpoint)),
+                    protocol_policy=cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+                ),
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+                allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
+                cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
+                origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+                response_headers_policy=cloudfront.ResponseHeadersPolicy(
+                    self,
+                    "Headers",
+                    security_headers_behavior=cloudfront.ResponseSecurityHeadersBehavior(
+                        strict_transport_security=cloudfront.ResponseHeadersStrictTransportSecurity(
+                            access_control_max_age=Duration.days(365),
+                            include_subdomains=True,
+                            override=True,
+                        ),
+                        content_type_options=cloudfront.ResponseHeadersContentTypeOptions(
+                            override=True
+                        ),
+                        frame_options=cloudfront.ResponseHeadersFrameOptions(
+                            frame_option=cloudfront.HeadersFrameOption.DENY,
+                            override=True,
+                        ),
+                        referrer_policy=cloudfront.ResponseHeadersReferrerPolicy(
+                            referrer_policy=cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+                            override=True,
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        CfnOutput(
+            self,
+            "CdnUrl",
+            value=f"https://{distribution.distribution_domain_name}",
+            description="URL pública de la demo (CloudFront)",
+        )

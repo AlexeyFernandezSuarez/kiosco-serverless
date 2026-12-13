@@ -31,6 +31,21 @@ El acceso se otorga a personas, no al código:
 | MFA | **Obligatoria**: una sentencia de denegación bloquea todo sin segundo factor |
 | Claves de acceso | No se crean por defecto. El acceso por CLI usa credenciales temporales de `sts:get-session-token` con el código MFA |
 
+### Excepción de arranque para el MFA
+Una política que niega todo sin MFA tiene un problema de huevo y gallina: el usuario no puede
+configurar su propio segundo factor si el flujo de alta está denegado. La sentencia de denegación
+excluye, por eso, solo las acciones de alta y gestión del propio MFA:
+
+`CreateVirtualMFADevice`, `DeleteVirtualMFADevice`, `ListVirtualMFADevices`, `EnableMFADevice`,
+`ResyncMFADevice`, `DeactivateMFADevice`, `ListMFADevices`, `GetUser`, `ChangePassword`,
+`GetAccountPasswordPolicy`, `GetSessionToken`.
+
+Además, `iam:ListVirtualMFADevices` **no admite permisos por recurso**: IAM exige `Resource: "*"`.
+Se concede solo esa acción a nivel de cuenta; crear y borrar dispositivos queda acotado a `mfa/*`, y
+activar/desactivar MFA queda acotado al propio usuario. Ese equilibrio se verificó con
+`iam:SimulatePrincipalPolicy` (sin MFA: alta de MFA permitida, `CreateUser`/`PutUserPolicy` y
+acciones del proyecto denegadas).
+
 Verificado con `aws iam simulate-principal-policy`: acciones del proyecto permitidas con MFA,
 denegadas sin MFA y `iam:PassRole` sobre un rol ajeno denegado.
 
