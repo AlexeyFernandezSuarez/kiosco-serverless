@@ -6,11 +6,15 @@ mismos métodos que los reales, así que la capa de aplicación no nota la difer
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from app.config import Config
 from app.domain.audit import AuditRecord
 from app.domain.catalog import Lot, Product, Supplier
+from app.domain.errors import ConflictError
+from app.domain.sales import Sale, SaleLine
 from app.domain.user import Role, User, hash_password
 from app.main import create_app
 
@@ -99,13 +103,36 @@ class FakeLotRepository:
         return sorted(lots, key=lambda lot: lot.expiry_date)
 
 
+class FakeSaleRepository:
+    """Doble en memoria de ventas: descuenta stock y puede simular una carrera."""
+
+    def __init__(self, lots: FakeLotRepository) -> None:
+        self._lots = lots
+        self.sales: list[Sale] = []
+        self.fail_with_conflict = False
+
+    def register(self, sale: Sale, line: SaleLine, lot: Lot) -> None:
+        if self.fail_with_conflict:
+            raise ConflictError("Ese producto se quedó sin stock. Volvé a escanear.")
+        current = next((item for item in self._lots._items if item.lot_id == lot.lot_id), None)
+        if current is None or current.quantity <= 0:
+            raise ConflictError("Ese producto se quedó sin stock. Volvé a escanear.")
+        self._lots._items = [
+            replace(item, quantity=item.quantity - 1) if item.lot_id == lot.lot_id else item
+            for item in self._lots._items
+        ]
+        self.sales.append(sale)
+
+
 @pytest.fixture
 def catalog(audit: FakeAuditRepository) -> dict:
     """Repositorios de catálogo falsos, con la misma auditoría que usa la app."""
+    lots = FakeLotRepository()
     return {
         "products": FakeProductRepository(),
         "suppliers": FakeSupplierRepository(),
-        "lots": FakeLotRepository(),
+        "lots": lots,
+        "sales": FakeSaleRepository(lots),
         "audit": audit,
     }
 

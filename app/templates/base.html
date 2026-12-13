@@ -11,6 +11,7 @@
     <a class="brand" href="{{ url_for('auth.root') }}">Kiosco</a>
     {% if user %}
       <nav class="links">
+        <a href="{{ url_for('sales.scanner') }}">Vender</a>
         <a href="{{ url_for('catalog.products') }}">Productos</a>
         <a href="{{ url_for('catalog.purchase') }}">Compras</a>
         {% if user.role.value == 'JEFE' %}
@@ -37,5 +38,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

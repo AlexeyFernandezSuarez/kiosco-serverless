@@ -20,9 +20,11 @@ from app.infrastructure.repositories.catalog import (
     DynamoProductRepository,
     DynamoSupplierRepository,
 )
+from app.infrastructure.repositories.sales import DynamoSaleRepository
 from app.infrastructure.repositories.users import DynamoUserRepository
 from app.interfaces.auth_routes import bp as auth_bp
 from app.interfaces.catalog_routes import bp as catalog_bp
+from app.interfaces.sales_routes import bp as sales_bp
 
 CSRF = CSRFProtect()
 
@@ -73,15 +75,18 @@ def create_app(
             "products": DynamoProductRepository(table),
             "suppliers": DynamoSupplierRepository(table),
             "lots": DynamoLotRepository(table),
+            "sales": DynamoSaleRepository(table),
         }
     app.extensions["users_repo"] = users_repo
     app.extensions["audit_repo"] = audit_repo
     app.extensions["products_repo"] = catalog_repos["products"]
     app.extensions["suppliers_repo"] = catalog_repos["suppliers"]
     app.extensions["lots_repo"] = catalog_repos["lots"]
+    app.extensions["sales_repo"] = catalog_repos["sales"]
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(catalog_bp)
+    app.register_blueprint(sales_bp)
 
     _register_error_handlers(app)
     return app

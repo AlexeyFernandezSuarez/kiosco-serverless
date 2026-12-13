@@ -5,9 +5,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- Features 001 (auth/RBAC) y 002 (catálogo, proveedores, lotes) implementadas: 69 pruebas en verde.
+- Features 001 (auth), 002 (catálogo) y 003 (venta FEFO + escáner) implementadas: 87 pruebas.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: feature 003 (venta FEFO con escaneo) sobre el catálogo ya desplegado.
+- Siguiente: feature 004 (alertas de vencimiento y combos) o 005 (batch y lake).
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
   API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `flor`).
 - Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.
@@ -39,13 +39,15 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La consulta FEFO original usa `ORDER BY FECHAVENCIMIENTO ASC`; en DynamoDB eso va en la sort key.
 - Glue tarda 1–3 min en arrancar: nunca presentar el batch como síncrono en una demo.
 - CloudFront + API Gateway + Lambda: los estáticos salen de S3, no atraviesan Flask.
+- `zoneinfo` no tiene base de zonas en Windows: la fecha comercial usa un huso fijo UTC-3
+  (Argentina sin horario de verano desde 2009).
 - El GSI `barcode-index` proyecta solo claves + 3 atributos: la búsqueda devuelve el
   `product_id` y el repositorio hace una segunda lectura. Leer el ítem del índice
   directamente revienta con `KeyError: 'barcode'` (pasó y está corregido).
 - La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
 
 ## Próximos pasos
-- [x] Features 001 y 002 implementadas con 69 pruebas (ver `validation.md` de cada spec).
+- [x] Features 001, 002 y 003 implementadas con 87 pruebas (ver `validation.md`).
 - [x] Diagramas drawio generados (falta exportar PNG).
 - [x] Repositorio público creado con `main` + `develop`.
 

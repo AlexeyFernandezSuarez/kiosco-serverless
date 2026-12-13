@@ -12,6 +12,7 @@ from typing import Protocol
 
 from app.domain.audit import AuditRecord
 from app.domain.catalog import Lot, Product, Supplier
+from app.domain.sales import Sale, SaleLine
 from app.domain.user import Role, User
 
 
@@ -72,3 +73,17 @@ class LotRepository(Protocol):
 
     def list_by_product(self, product_id: str) -> list[Lot]:
         """Devuelve los lotes de un producto, ordenados por vencimiento."""
+
+
+class SaleRepository(Protocol):
+    """Registro de ventas con descuento atómico de stock."""
+
+    def register(self, sale: Sale, line: SaleLine, lot: Lot) -> None:
+        """Registra la venta y descuenta una unidad del lote.
+
+        Debe hacerlo en una transacción: si el lote se quedó sin stock, no se
+        registra ni la venta ni la línea.
+
+        Raises:
+            ConflictError: si la condición `quantity > 0` ya no se cumple.
+        """

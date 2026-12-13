@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Escáner · Kiosco{% endblock %}
+{% block content %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+
+  <h1>Vender</h1>
+  <p class="muted">Apuntá la cámara al código o escribilo. El sistema elige el lote que vence primero.</p>
+
+  <div class="scanner">
+    <div id="scanner-view" class="scanner-view" aria-label="Vista de la cámara"></div>
+    <div class="scanner-actions">
+      <button type="button" id="scanner-start">Encender cámara</button>
+      <button type="button" id="scanner-stop" class="link" hidden>Apagar</button>
+    </div>
+  </div>
+
+  <form id="manual-form" class="card">
+    <label for="barcode">Código de barras</label>
+    <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="7791234567890">
+    <button type="submit">Buscar</button>
+  </form>
+
+  <p id="message" class="flash" hidden></p>
+
+  <section id="result" class="card" hidden>
+    <div class="card-top">
+      <span class="eyebrow">Producto</span>
+      <span class="chip high" id="result-stock"></span>
+    </div>
+    <h2 id="result-name"></h2>
+    <p class="muted" id="result-price"></p>
+    <p class="muted" id="result-lot"></p>
+    <p id="result-expired" class="flash flash-error" hidden></p>
+    <button type="button" id="confirm-sale">Confirmar venta</button>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/quagga.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='javascript/scanner.js') }}"></script>
+{% endblock %}

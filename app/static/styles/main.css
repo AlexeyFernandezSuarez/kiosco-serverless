@@ -85,3 +85,15 @@ form.inline input { width: 110px; padding: 6px 8px; }
 form.inline button { padding: 8px 10px; font-size: 0.85rem; }
 
 h2 { font-size: 1.15rem; margin-top: 28px; }
+
+.scanner { margin-top: 16px; background: #000; border-radius: 12px; overflow: hidden; }
+.scanner-view { min-height: 240px; display: grid; place-items: center; }
+.scanner-view video, .scanner-view canvas { width: 100%; height: auto; }
+.scanner-actions { display: flex; gap: 12px; align-items: center; padding: 12px; background: #fff; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.chip { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.chip.high { background: #e8f5ee; color: var(--accent); }
+
+/* El atributo hidden debe ganarle a cualquier display de clase. */
+[hidden] { display: none !important; }
