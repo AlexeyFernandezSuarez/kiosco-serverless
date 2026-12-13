@@ -1,26 +1,37 @@
 """Punto de entrada de la aplicación Flask.
 
-Este módulo construye la app y la expone como `app` para que el servidor WSGI
-local y el adaptador de Lambda (`Mangum`) usen la misma instancia. No contiene
-lógica de negocio: solo cablea configuración, extensiones, blueprints y manejadores
-de error.
-
-En Lambda el objeto `handler` es el que invoca API Gateway.
+Construye la app y la expone como `app` para el servidor WSGI local y para el
+adaptador de Lambda. En este módulo solo se cablea: configuración, CSRF, repositorios,
+blueprints y traducción de errores de dominio a HTTP.
 """
 
 from __future__ import annotations
 
-from flask import Flask
+from flask import Flask, jsonify, render_template, request
+from flask_wtf.csrf import CSRFProtect
 
+from app.application.ports import AuditRepository, UserRepository
 from app.config import Config
+from app.domain.errors import DomainError
+from app.infrastructure.dynamodb import build_table
+from app.infrastructure.repositories.audit import DynamoAuditRepository
+from app.infrastructure.repositories.users import DynamoUserRepository
+from app.interfaces.auth_routes import bp as auth_bp
+
+CSRF = CSRFProtect()
 
 
-def create_app(config: Config | None = None) -> Flask:
-    """Crea y configura la aplicación Flask.
+def create_app(
+    config: Config | None = None,
+    users_repo: UserRepository | None = None,
+    audit_repo: AuditRepository | None = None,
+) -> Flask:
+    """Crea y configura la aplicación.
 
     Args:
-        config: configuración explícita (útil en pruebas). Si es `None`, se lee del
-            entorno con `Config.from_env()`.
+        config: configuración explícita (pruebas). Si es `None`, se lee del entorno.
+        users_repo: repositorio de usuarios; si es `None`, se usa DynamoDB.
+        audit_repo: repositorio de auditoría; si es `None`, se usa DynamoDB.
 
     Returns:
         Flask: aplicación lista para servir.
@@ -33,14 +44,58 @@ def create_app(config: Config | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=cfg.session_cookie_secure,
+        WTF_CSRF_ENABLED=cfg.csrf_enabled,
     )
 
-    # TODO(new-ai-project): registrar Flask-WTF (CSRFProtect) y los blueprints de
-    # auth, catálogo, ventas, alertas y reportes. Ver specs/features/001..005.
-    # TODO(new-ai-project): registrar manejadores de error que traduzcan las
-    # excepciones de dominio a códigos HTTP (401, 403, 409, 422).
+    CSRF.init_app(app)
+
+    # Los repositorios se inyectan para poder probar sin AWS. En producción se
+    # construyen una sola vez por contenedor de Lambda (fuera del handler).
+    if users_repo is None or audit_repo is None:
+        table = build_table(cfg.table_name, cfg.region)
+        users_repo = users_repo or DynamoUserRepository(table)
+        audit_repo = audit_repo or DynamoAuditRepository(table)
+    app.extensions["users_repo"] = users_repo
+    app.extensions["audit_repo"] = audit_repo
+
+    app.register_blueprint(auth_bp)
+
+    _register_error_handlers(app)
     return app
 
 
-# TODO(new-ai-project): exponer `handler = Mangum(app)` para Lambda una vez que
-# Mangum esté en requirements.txt (ver specs/constitution/tech-stack.md).
+def _wants_json() -> bool:
+    return request.path.startswith("/api") or request.accept_mimetypes.best == "application/json"
+
+
+def _register_error_handlers(app: Flask) -> None:
+    """Traduce errores de dominio y HTTP a respuestas coherentes."""
+
+    @app.errorhandler(DomainError)
+    def handle_domain_error(error: DomainError):
+        if _wants_json():
+            return jsonify({"error": error.message, "code": error.code}), error.status_code
+        return (
+            render_template("error.html", title="No se pudo completar", detail=error.message),
+            error.status_code,
+        )
+
+    @app.errorhandler(403)
+    def handle_forbidden(error):
+        if _wants_json():
+            return jsonify({"error": "No tenés permiso para esta acción."}), 403
+        return render_template(
+            "error.html", title="Sin permiso", detail="Tu rol no permite esta acción."
+        ), 403
+
+    @app.errorhandler(404)
+    def handle_not_found(error):
+        if _wants_json():
+            return jsonify({"error": "No encontrado."}), 404
+        return render_template(
+            "error.html", title="No encontrado", detail="La página no existe."
+        ), 404
+
+
+# TODO(new-ai-project): exponer `handler = Mangum(app)` cuando se despliegue en
+# Lambda. Requiere Mangum instalado (ya está en requirements.txt).

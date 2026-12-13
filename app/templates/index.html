@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ingresar · Kiosco{% endblock %}
+{% block content %}
+  <h1>Ingresar</h1>
+  <p class="muted">Sistema de inventario y ventas del kiosco.</p>
+
+  {% if error %}<p class="flash flash-error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('auth.index') }}" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="username">Usuario</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+
+    <label for="password">Contraseña</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+    <button type="submit">Entrar</button>
+  </form>
+{% endblock %}

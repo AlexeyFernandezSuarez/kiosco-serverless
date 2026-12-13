@@ -23,15 +23,17 @@ class Config:
         static_bucket: bucket S3 con los estáticos del frontend.
         region: región de AWS.
         session_cookie_secure: `True` en producción; `False` solo en local por HTTP.
+        csrf_enabled: permite desactivar CSRF en pruebas; nunca en producción.
         alert_email: destinatario de los avisos del batch (opcional).
     """
 
     secret_key: str
-    table_name: str
-    lake_bucket: str
-    static_bucket: str
+    table_name: str = "kiosco"
+    lake_bucket: str = ""
+    static_bucket: str = ""
     region: str = "us-east-1"
     session_cookie_secure: bool = True
+    csrf_enabled: bool = True
     alert_email: str = ""
 
     @classmethod
@@ -59,9 +61,6 @@ class Config:
             region=os.environ.get("AWS_REGION", "us-east-1"),
             session_cookie_secure=os.environ.get("SESSION_COOKIE_SECURE", "true").lower()
             != "false",
+            csrf_enabled=os.environ.get("CSRF_ENABLED", "true").lower() != "false",
             alert_email=os.environ.get("ALERT_EMAIL", ""),
         )
-
-
-# TODO(new-ai-project): validar que lake_bucket y table_name no estén vacíos en
-# producción (no en tests). Ver specs/features/005-batch-lake/spec.md.

@@ -5,9 +5,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- Especificaciones y documentación generadas en español; **ninguna feature implementada todavía**.
+- Feature 001 (auth, RBAC, auditoría) implementada en `feature/001-auth-rbac`: 29 pruebas en verde.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: implementar `001-auth-rbac` en `feature/001-auth-rbac`.
+- Siguiente: merge de 001 a `develop` y arrancar 002 (catálogo, proveedores y lotes).
 - Cuenta AWS `123536463822`, región `us-east-1`. Bedrock está bloqueado a nivel de cuenta (no se usa).
 - Acceso de la compañera: usuario IAM `florencia.dev` con MFA obligatoria (ver "Acceso").
 
@@ -36,7 +36,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
 
 ## Próximos pasos
-- [ ] Implementar la feature 001 (auth, RBAC, auditoría) con pruebas.
+- [x] Feature 001 implementada con 29 pruebas (ver `specs/features/001-auth-rbac/validation.md`).
 - [x] Diagramas drawio generados (falta exportar PNG).
 - [x] Repositorio público creado con `main` + `develop`.
 

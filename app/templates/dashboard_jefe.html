@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tablero · Kiosco{% endblock %}
+{% block content %}
+  <h1>Hola, {{ user.person_name }}</h1>
+  <p class="muted">Tablero del dueño. Las features 002 a 005 agregan catálogo, ventas, alertas y reportes.</p>
+
+  <ul class="menu">
+    <li><a href="{{ url_for('auth.register') }}">Alta de personal</a></li>
+    <li><a href="{{ url_for('auth.rol_empleado') }}">Ir a ventas</a></li>
+  </ul>
+{% endblock %}

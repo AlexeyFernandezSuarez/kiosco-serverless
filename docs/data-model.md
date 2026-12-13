@@ -29,10 +29,10 @@
 ### Índices secundarios globales (GSI)
 | GSI | `pk` | `sk` | Para qué |
 |---|---|---|---|
-| `barcode-index` | `BARCODE#<barcode>` | `PRODUCT#<product_id>` | Escaneo: producto por código en una lectura |
-| `expiry-index` | `EXPIRY#<expiry_date>` | `LOT#<lot_id>` | Alertas: lotes por fecha de vencimiento |
-| `status-index` | `STATUS#<status>` | `ALERT#<created_at>#{id}` | Alertas abiertas ordenadas por antigüedad |
-| `role-index` | `ROLE#<role>` | `USER#<username>` | Listar empleados o dueños |
+| `barcode-index` | `gsi1pk = BARCODE#<barcode>` | `gsi1sk = PRODUCT#<product_id>` | Escaneo: producto por código en una lectura |
+| `expiry-index` | `gsi2pk = EXPIRY#<expiry_date>` | `gsi2sk = LOT#<lot_id>` | Alertas: lotes por fecha de vencimiento |
+| `status-index` | `gsi3pk = STATUS#<status>` | `gsi3sk = ALERT#<created_at>#{id}` | Alertas abiertas ordenadas por antigüedad |
+| `role-index` | `gsi4pk = ROLE#<role>` | `gsi4sk = USER#<username>` | Listar empleados o dueños |
 
 > Los GSIs son proyecciones `INCLUDE` mínimas: solo los atributos que la lista necesita. Menos bytes,
 > menos costo.

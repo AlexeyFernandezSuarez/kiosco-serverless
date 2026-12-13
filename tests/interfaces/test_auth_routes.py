@@ -1,0 +1,126 @@
+"""Pruebas de contrato HTTP de la autenticación (spec 001).
+
+Se usa el cliente de pruebas de Flask: se ejercitan rutas, sesión, redirecciones y
+códigos de error sin levantar un servidor.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+from app.config import Config
+from app.domain.audit import AuditAction
+from app.main import create_app
+
+
+def login(client, username: str, password: str):
+    """Helper: envía el formulario de login."""
+    return client.post("/index", data={"username": username, "password": password})
+
+
+def test_login_de_empleado_redirige_a_ventas(client) -> None:
+    """FR-1: cada rol aterriza en su pantalla."""
+    response = login(client, "juan", "empleado-123")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/rol_empleado")
+
+
+def test_login_de_duenio_redirige_al_tablero(client) -> None:
+    """FR-1: el dueño va al tablero."""
+    response = login(client, "rosa", "duenio-1234")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/dashboard/jefe")
+
+
+def test_login_invalido_responde_401_y_no_revela(client) -> None:
+    """FR-2: 401 con mensaje genérico."""
+    response = login(client, "juan", "clave-mala-1")
+
+    assert response.status_code == 401
+    assert "Usuario o contraseña incorrectos." in response.get_data(as_text=True)
+
+
+def test_empleado_no_entra_al_tablero_del_duenio(client) -> None:
+    """FR-4: el rol se valida en servidor."""
+    login(client, "juan", "empleado-123")
+
+    response = client.get("/dashboard/jefe")
+
+    assert response.status_code == 403
+
+
+def test_sin_sesion_las_rutas_protegidas_redirigen_al_login(client) -> None:
+    """Sin sesión no se ve el alta de personal."""
+    response = client.get("/register")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/index")
+
+
+def test_duenio_puede_ver_el_alta_de_personal(client) -> None:
+    """El dueño sí entra al formulario de alta."""
+    login(client, "rosa", "duenio-1234")
+
+    response = client.get("/register")
+
+    assert response.status_code == 200
+
+
+def test_alta_de_empleado_desde_el_formulario(client, users) -> None:
+    """El formulario crea el usuario y lo deja disponible para login."""
+    login(client, "rosa", "duenio-1234")
+
+    response = client.post(
+        "/register",
+        data={
+            "person_name": "Ana",
+            "username": "ana",
+            "password": "clave-ana-1",
+            "role": "EMPLEADO",
+            "phone": "",
+        },
+    )
+
+    assert response.status_code == 302
+    assert users.get_by_username("ana") is not None
+
+
+def test_logout_limpia_la_sesion_y_audita(client, audit) -> None:
+    """FR-6: cerrar sesión deja rastro y deja de permitir el acceso."""
+    login(client, "juan", "empleado-123")
+
+    response = client.post("/logout")
+
+    assert response.status_code == 302
+    assert AuditAction.LOGOUT in audit.actions
+    assert client.get("/rol_empleado").status_code == 302
+
+
+def test_sesion_caducada_pide_login_otra_vez(client) -> None:
+    """FR-7: a las 8 horas la sesión deja de valer."""
+    login(client, "juan", "empleado-123")
+
+    with client.session_transaction() as session:
+        session["started_at"] = (datetime.now(UTC) - timedelta(hours=9)).isoformat()
+
+    response = client.get("/rol_empleado")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/index")
+
+
+def test_csrf_obligatorio_cuando_esta_activo(users, audit) -> None:
+    """FR-5: sin token, un POST se rechaza con 400."""
+    app = create_app(
+        Config(secret_key="clave", csrf_enabled=True, session_cookie_secure=False),
+        users_repo=users,
+        audit_repo=audit,
+    )
+    app.config.update(TESTING=True)
+    client = app.test_client()
+
+    response = client.post("/index", data={"username": "juan", "password": "empleado-123"})
+
+    assert response.status_code == 400

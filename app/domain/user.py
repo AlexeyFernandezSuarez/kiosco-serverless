@@ -3,30 +3,74 @@
 Este módulo es puro: no toca la base de datos, no importa AWS y no lee el reloj.
 Todo lo que depende del tiempo entra como parámetro (`now`), porque una prueba que
 depende de la hora real es una prueba que falla a las 23:59.
+
+Referencia: `specs/features/001-auth-rbac/spec.md` (FR-3, FR-7, FR-8).
 """
 
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-# Iteraciones del PBKDF2. Se fija explícitamente para que el costo de hashing no
+from app.domain.errors import ValidationError
+
+# Iteraciones del PBKDF2. Se fijan explícitamente para que el costo de hashing no
 # dependa del valor por defecto de la librería, que cambia entre versiones.
 PBKDF2_ITERATIONS = 260_000
 SESSION_TTL_HOURS = 8
+
+# Política mínima: 10 caracteres, al menos una letra y un número. No se exige
+# símbolo para no empujar al empleado a anotar la contraseña en un papel pegado
+# al mostrador, que es el riesgo real en un kiosco.
+MIN_PASSWORD_LENGTH = 10
+
+ROLE_LABELS = {"JEFE": "Dueño", "EMPLEADO": "Empleado"}
+
+STATUS_ACTIVE = "ACTIVO"
+STATUS_INACTIVE = "INACTIVO"
 
 
 class Role(str, Enum):
     """Roles del kiosco.
 
-    Se herede de `str` para que el valor viaje tal cual en JSON y en la sesión,
-    sin conversiones que se olvidan.
+    Hereda de `str` para que el valor viaje tal cual en JSON y en la sesión, sin
+    conversiones que se olvidan.
     """
 
     JEFE = "JEFE"
     EMPLEADO = "EMPLEADO"
+
+    @property
+    def label(self) -> str:
+        """Nombre legible del rol para la interfaz."""
+        return ROLE_LABELS[self.value]
+
+
+@dataclass(frozen=True)
+class User:
+    """Usuario del kiosco.
+
+    Es inmutable: para cambiar un rol o una contraseña se crea otro usuario y se
+    persiste. Eso evita que una referencia compartida mute por accidente.
+    """
+
+    user_id: str
+    username: str
+    password_hash: str
+    role: Role
+    person_name: str
+    phone: str = ""
+    status: str = STATUS_ACTIVE
+    session_version: int = 1
+
+    @property
+    def is_active(self) -> bool:
+        """Indica si el usuario puede iniciar sesión."""
+        return self.status == STATUS_ACTIVE
 
 
 def normalise_role(raw: str) -> Role:
@@ -39,11 +83,31 @@ def normalise_role(raw: str) -> Role:
         Role: rol normalizado.
 
     Raises:
-        ValueError: si el rol no existe. No se devuelve un rol por defecto: un rol
-            desconocido es un dato corrupto, no un empleado.
+        ValidationError: si el rol no existe. No se devuelve un rol por defecto:
+            un rol desconocido es un dato corrupto, no un empleado.
     """
-    # TODO(new-ai-project): implementar (FR-3, FR-8 de 001-auth-rbac).
-    raise NotImplementedError("Pendiente: normalise_role (ver spec 001)")
+    candidate = (raw or "").strip().upper()
+    try:
+        return Role(candidate)
+    except ValueError as exc:
+        raise ValidationError(f"Rol desconocido: {raw!r}") from exc
+
+
+def validate_password_policy(plain: str) -> None:
+    """Verifica que una contraseña cumpla la política mínima.
+
+    Args:
+        plain: contraseña en claro.
+
+    Raises:
+        ValidationError: si es corta o no mezcla letras y números.
+    """
+    if len(plain or "") < MIN_PASSWORD_LENGTH:
+        raise ValidationError(
+            f"La contraseña debe tener al menos {MIN_PASSWORD_LENGTH} caracteres."
+        )
+    if not re.search(r"[A-Za-z]", plain) or not re.search(r"\d", plain):
+        raise ValidationError("La contraseña debe combinar letras y números.")
 
 
 def hash_password(plain: str) -> str:
@@ -56,10 +120,10 @@ def hash_password(plain: str) -> str:
         str: hash con formato `pbkdf2:sha256:<iteraciones>$<sal>$<hash>`.
 
     Raises:
-        ValueError: si la contraseña no cumple la política mínima.
+        ValidationError: si la contraseña no cumple la política mínima.
     """
-    # TODO(new-ai-project): implementar con generate_password_hash(..., method=...).
-    raise NotImplementedError("Pendiente: hash_password (ver spec 001)")
+    validate_password_policy(plain)
+    return generate_password_hash(plain, method=f"pbkdf2:sha256:{PBKDF2_ITERATIONS}")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
@@ -70,10 +134,14 @@ def verify_password(plain: str, hashed: str) -> bool:
         hashed: hash almacenado.
 
     Returns:
-        bool: `True` si coincide.
+        bool: `True` si coincide. Nunca lanza por un hash corrupto: devuelve `False`.
     """
-    # TODO(new-ai-project): implementar con check_password_hash.
-    raise NotImplementedError("Pendiente: verify_password (ver spec 001)")
+    if not hashed:
+        return False
+    try:
+        return check_password_hash(hashed, plain)
+    except (ValueError, TypeError):
+        return False
 
 
 def session_expired(
@@ -89,10 +157,4 @@ def session_expired(
     Returns:
         bool: `True` si ya caducó.
     """
-    # TODO(new-ai-project): implementar comparando created_at + timedelta(ttl_hours).
-    raise NotImplementedError("Pendiente: session_expired (ver spec 001)")
-
-
-# Referencias usadas por la firma de las funciones; se mantienen explícitas para
-# que el día que se implementen no haya imports sorpresa.
-_ = (timedelta, generate_password_hash, check_password_hash)
+    return now - created_at >= timedelta(hours=ttl_hours)

@@ -7,7 +7,7 @@ Cada feature tiene estado (`draft`, `clarifying`, `approved`, `implementing`, `i
 ## Features
 | ID | Feature | Estado | Prioridad | Depende de | Spec |
 |---|---|---|---|---|---|
-| 001 | Autenticación, roles y auditoría | approved | alta | — | `specs/features/001-auth-rbac/spec.md` |
+| 001 | Autenticación, roles y auditoría | implemented | alta | — | `specs/features/001-auth-rbac/spec.md` |
 | 002 | Catálogo, proveedores y lotes | approved | alta | 001 | `specs/features/002-catalogo-lotes/spec.md` |
 | 003 | Venta FEFO con escaneo móvil | approved | alta | 002 | `specs/features/003-venta-fefo/spec.md` |
 | 004 | Alertas de vencimiento y combos | approved | media | 002, 003 | `specs/features/004-alertas-ofertas/spec.md` |

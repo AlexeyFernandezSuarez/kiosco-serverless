@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Alta de personal · Kiosco{% endblock %}
+{% block content %}
+  <h1>Alta de personal</h1>
+
+  {% if error %}<p class="flash flash-error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('auth.register') }}" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="person_name">Nombre y apellido</label>
+    <input id="person_name" name="person_name" required>
+
+    <label for="username">Usuario</label>
+    <input id="username" name="username" required autocomplete="off">
+
+    <label for="password">Contraseña temporal</label>
+    <input id="password" name="password" type="password" required autocomplete="new-password">
+    <small class="muted">Mínimo 10 caracteres, con letras y números.</small>
+
+    <label for="role">Rol</label>
+    <select id="role" name="role">
+      <option value="EMPLEADO" selected>Empleado</option>
+      <option value="JEFE">Dueño</option>
+    </select>
+
+    <label for="phone">Teléfono (opcional)</label>
+    <input id="phone" name="phone">
+
+    <button type="submit">Crear</button>
+  </form>
+{% endblock %}
