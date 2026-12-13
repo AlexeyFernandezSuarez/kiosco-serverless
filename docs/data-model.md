@@ -35,7 +35,8 @@
 | `role-index` | `gsi4pk = ROLE#<role>` | `gsi4sk = USER#<username>` | Listar empleados o dueños |
 
 > Los GSIs son proyecciones `INCLUDE` mínimas: solo los atributos que la lista necesita. Menos bytes,
-> menos costo.
+> menos costo. Consecuencia: la búsqueda por código devuelve el `product_id` y el repositorio hace
+> una segunda lectura del ítem completo (`get_item`). Es más barato que duplicar el producto en el índice.
 
 ## Patrones de acceso
 | # | Necesidad | Consulta |

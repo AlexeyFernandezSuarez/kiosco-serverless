@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Productos · Kiosco{% endblock %}
+{% block content %}
+  <h1>Productos</h1>
+  <p class="muted">Stock total por producto. El detalle por lote y FEFO llega con la feature 003.</p>
+
+  <table class="table">
+    <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.product.barcode }}</td>
+          <td>{{ row.product.name }}</td>
+          <td>{{ row.product.category }}</td>
+          <td>$ {{ money(row.product.sale_price_cents) }}</td>
+          <td>{{ row.stock }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Todavía no hay productos cargados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if can_create %}
+    <h2>Nuevo producto</h2>
+    <form method="post" action="{{ url_for('catalog.products') }}" class="card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="barcode">Código de barras</label>
+      <input id="barcode" name="barcode" inputmode="numeric" required>
+      <label for="name">Nombre</label>
+      <input id="name" name="name" required>
+      <label for="category">Categoría</label>
+      <input id="category" name="category" placeholder="GENERAL">
+      <label for="cost">Costo</label>
+      <input id="cost" name="cost" inputmode="decimal" required>
+      <label for="margin">Margen (%)</label>
+      <input id="margin" name="margin" inputmode="numeric" value="30" required>
+      <small class="muted">Si no informás precio, se calcula con el costo y el margen.</small>
+      <label for="price">Precio de venta (opcional)</label>
+      <input id="price" name="price" inputmode="decimal">
+      <button type="submit">Crear producto</button>
+    </form>
+  {% endif %}
+{% endblock %}

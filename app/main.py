@@ -15,8 +15,14 @@ from app.config import Config
 from app.domain.errors import DomainError
 from app.infrastructure.dynamodb import build_table
 from app.infrastructure.repositories.audit import DynamoAuditRepository
+from app.infrastructure.repositories.catalog import (
+    DynamoLotRepository,
+    DynamoProductRepository,
+    DynamoSupplierRepository,
+)
 from app.infrastructure.repositories.users import DynamoUserRepository
 from app.interfaces.auth_routes import bp as auth_bp
+from app.interfaces.catalog_routes import bp as catalog_bp
 
 CSRF = CSRFProtect()
 
@@ -25,6 +31,7 @@ def create_app(
     config: Config | None = None,
     users_repo: UserRepository | None = None,
     audit_repo: AuditRepository | None = None,
+    catalog_repos: dict | None = None,
 ) -> Flask:
     """Crea y configura la aplicación.
 
@@ -32,6 +39,8 @@ def create_app(
         config: configuración explícita (pruebas). Si es `None`, se lee del entorno.
         users_repo: repositorio de usuarios; si es `None`, se usa DynamoDB.
         audit_repo: repositorio de auditoría; si es `None`, se usa DynamoDB.
+        catalog_repos: repositorios de catálogo (`products`, `suppliers`, `lots`);
+            si es `None`, se usan los de DynamoDB.
 
     Returns:
         Flask: aplicación lista para servir.
@@ -56,14 +65,23 @@ def create_app(
 
     # Los repositorios se inyectan para poder probar sin AWS. En producción se
     # construyen una sola vez por contenedor de Lambda (fuera del handler).
-    if users_repo is None or audit_repo is None:
+    if users_repo is None or audit_repo is None or catalog_repos is None:
         table = build_table(cfg.table_name, cfg.region)
         users_repo = users_repo or DynamoUserRepository(table)
         audit_repo = audit_repo or DynamoAuditRepository(table)
+        catalog_repos = catalog_repos or {
+            "products": DynamoProductRepository(table),
+            "suppliers": DynamoSupplierRepository(table),
+            "lots": DynamoLotRepository(table),
+        }
     app.extensions["users_repo"] = users_repo
     app.extensions["audit_repo"] = audit_repo
+    app.extensions["products_repo"] = catalog_repos["products"]
+    app.extensions["suppliers_repo"] = catalog_repos["suppliers"]
+    app.extensions["lots_repo"] = catalog_repos["lots"]
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(catalog_bp)
 
     _register_error_handlers(app)
     return app

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Registrar compra · Kiosco{% endblock %}
+{% block content %}
+  <h1>Registrar compra</h1>
+  <p class="muted">Cada compra crea un lote con su costo y su vencimiento. Ese lote es el que FEFO va a consumir primero.</p>
+
+  <form method="post" action="{{ url_for('catalog.purchase') }}" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="barcode">Código de barras del producto</label>
+    <input id="barcode" name="barcode" inputmode="numeric" required>
+
+    <label for="supplier_id">Proveedor</label>
+    <select id="supplier_id" name="supplier_id" required>
+      {% for supplier in suppliers %}
+        <option value="{{ supplier.supplier_id }}">{{ supplier.business_name }}</option>
+      {% else %}
+        <option value="">— cargá un proveedor primero —</option>
+      {% endfor %}
+    </select>
+
+    <label for="quantity">Cantidad</label>
+    <input id="quantity" name="quantity" type="number" min="1" required>
+
+    <label for="unit_cost">Costo unitario</label>
+    <input id="unit_cost" name="unit_cost" inputmode="decimal" required>
+
+    <label for="expiry">Vencimiento</label>
+    <input id="expiry" name="expiry" type="date" required>
+
+    <label for="location">Ubicación</label>
+    <input id="location" name="location" placeholder="góndola A">
+
+    <button type="submit">Registrar lote</button>
+  </form>
+{% endblock %}

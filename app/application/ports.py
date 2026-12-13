@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from app.domain.audit import AuditRecord
+from app.domain.catalog import Lot, Product, Supplier
 from app.domain.user import Role, User
 
 
@@ -32,3 +33,42 @@ class AuditRepository(Protocol):
 
     def append(self, record: AuditRecord) -> None:
         """Agrega un registro. No existe actualización ni borrado, a propósito."""
+
+
+class ProductRepository(Protocol):
+    """Acceso al catálogo de productos."""
+
+    def get(self, product_id: str) -> Product | None:
+        """Devuelve el producto o `None`."""
+
+    def get_by_barcode(self, barcode: str) -> Product | None:
+        """Busca por código de barras (índice `barcode-index`)."""
+
+    def put(self, product: Product, previous_price_cents: int | None = None) -> None:
+        """Crea o reemplaza el producto y, si cambió el precio, agrega historial."""
+
+    def list_all(self) -> list[Product]:
+        """Lista todos los productos del kiosco."""
+
+
+class SupplierRepository(Protocol):
+    """Acceso a proveedores."""
+
+    def get(self, supplier_id: str) -> Supplier | None:
+        """Devuelve el proveedor o `None`."""
+
+    def put(self, supplier: Supplier) -> None:
+        """Crea o reemplaza el proveedor."""
+
+    def list_all(self) -> list[Supplier]:
+        """Lista todos los proveedores."""
+
+
+class LotRepository(Protocol):
+    """Acceso a lotes (la base de FEFO y del costo real)."""
+
+    def add(self, lot: Lot) -> None:
+        """Registra un lote nuevo."""
+
+    def list_by_product(self, product_id: str) -> list[Lot]:
+        """Devuelve los lotes de un producto, ordenados por vencimiento."""

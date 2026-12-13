@@ -10,6 +10,7 @@ import pytest
 
 from app.config import Config
 from app.domain.audit import AuditRecord
+from app.domain.catalog import Lot, Product, Supplier
 from app.domain.user import Role, User, hash_password
 from app.main import create_app
 
@@ -42,6 +43,71 @@ class FakeAuditRepository:
     @property
     def actions(self) -> list[str]:
         return [record.action for record in self.records]
+
+
+class FakeProductRepository:
+    """Doble en memoria del catálogo."""
+
+    def __init__(self) -> None:
+        self._items: dict[str, Product] = {}
+        self.price_history: list[tuple[str, int, int]] = []
+
+    def get(self, product_id: str) -> Product | None:
+        return self._items.get(product_id)
+
+    def get_by_barcode(self, barcode: str) -> Product | None:
+        return next((p for p in self._items.values() if p.barcode == barcode), None)
+
+    def put(self, product: Product, previous_price_cents: int | None = None) -> None:
+        self._items[product.product_id] = product
+        if previous_price_cents is not None and previous_price_cents != product.sale_price_cents:
+            self.price_history.append(
+                (product.product_id, previous_price_cents, product.sale_price_cents)
+            )
+
+    def list_all(self) -> list[Product]:
+        return list(self._items.values())
+
+
+class FakeSupplierRepository:
+    """Doble en memoria de proveedores."""
+
+    def __init__(self) -> None:
+        self._items: dict[str, Supplier] = {}
+
+    def get(self, supplier_id: str) -> Supplier | None:
+        return self._items.get(supplier_id)
+
+    def put(self, supplier: Supplier) -> None:
+        self._items[supplier.supplier_id] = supplier
+
+    def list_all(self) -> list[Supplier]:
+        return list(self._items.values())
+
+
+class FakeLotRepository:
+    """Doble en memoria de lotes, ordenado por vencimiento como DynamoDB."""
+
+    def __init__(self) -> None:
+        self._items: list[Lot] = []
+
+    def add(self, lot: Lot) -> None:
+        self._items.append(lot)
+
+    def list_by_product(self, product_id: str) -> list[Lot]:
+        lots = [lot for lot in self._items if lot.product_id == product_id]
+        return sorted(lots, key=lambda lot: lot.expiry_date)
+
+
+@pytest.fixture
+def catalog(audit: FakeAuditRepository) -> dict:
+    """Repositorios de catálogo falsos, con la misma auditoría que usa la app."""
+    return {
+        "products": FakeProductRepository(),
+        "suppliers": FakeSupplierRepository(),
+        "lots": FakeLotRepository(),
+        "audit": audit,
+    }
 
 
 @pytest.fixture
@@ -95,9 +161,9 @@ def config() -> Config:
 
 
 @pytest.fixture
-def app(config: Config, users: FakeUserRepository, audit: FakeAuditRepository):
-    """Aplicación con repositorios falsos inyectados."""
-    application = create_app(config, users_repo=users, audit_repo=audit)
+def app(config: Config, users: FakeUserRepository, audit: FakeAuditRepository, catalog: dict):
+    """Aplicación con todos los repositorios falsos inyectados."""
+    application = create_app(config, users_repo=users, audit_repo=audit, catalog_repos=catalog)
     application.config.update(TESTING=True)
     return application
 

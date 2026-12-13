@@ -10,6 +10,15 @@
   <header class="topbar">
     <a class="brand" href="{{ url_for('auth.root') }}">Kiosco</a>
     {% if user %}
+      <nav class="links">
+        <a href="{{ url_for('catalog.products') }}">Productos</a>
+        <a href="{{ url_for('catalog.purchase') }}">Compras</a>
+        {% if user.role.value == 'JEFE' %}
+          <a href="{{ url_for('catalog.suppliers') }}">Proveedores</a>
+          <a href="{{ url_for('catalog.prices') }}">Precios</a>
+          <a href="{{ url_for('auth.register') }}">Personal</a>
+        {% endif %}
+      </nav>
       <nav class="who">
         <span>{{ user.person_name }} · {{ user.role.label }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">

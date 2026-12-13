@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Precios · Kiosco{% endblock %}
+{% block content %}
+  <h1>Precios</h1>
+  <p class="muted">Cada cambio queda en el historial con su actor y su fecha.</p>
+
+  <table class="table">
+    <thead><tr><th>Producto</th><th>Precio actual</th><th>Nuevo precio</th></tr></thead>
+    <tbody>
+      {% for product in products %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td>$ {{ money(product.sale_price_cents) }}</td>
+          <td>
+            <form method="post" action="{{ url_for('catalog.prices') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ product.product_id }}">
+              <input name="price" inputmode="decimal" required aria-label="Nuevo precio de {{ product.name }}">
+              <button type="submit">Actualizar</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">Sin productos cargados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
