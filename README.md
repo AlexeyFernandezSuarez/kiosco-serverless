@@ -5,6 +5,12 @@ LinuxONE (Flask + DB2 + COBOL) a AWS serverless con data lake en Parquet. Pensad
 empleados de kioscos: escaneo con la cámara del celular, rotación FEFO, alertas de vencimiento con
 combos sugeridos e inteligencia de negocio nocturna.
 
+## Demo
+
+- URL: **https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com**
+- Usuario demo: `rosa` (rol dueño). La contraseña se comparte por mensaje directo, no se publica.
+- Estado: login, alta de personal y tableros por rol (feature 001). Catálogo, ventas, alertas y reportes llegan con las features 002 a 005.
+
 ## Inicio rápido
 1. Requisitos: Python 3.12, Node 22 (solo para diagramas), AWS CLI v2, AWS CDK v2
 2. Instalar: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`

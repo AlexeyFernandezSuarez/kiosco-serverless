@@ -44,4 +44,5 @@ jobs:
           CDK_DEFAULT_REGION: us-east-1
         run: |
           pip install -r requirements.txt
+          python ../scripts/build_lambda.py
           cdk synth --quiet

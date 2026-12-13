@@ -33,3 +33,7 @@ data/local/
 Thumbs.db
 .idea/
 .vscode/
+
+# Artefactos de empaquetado para Lambda
+lambda.zip
+build/

@@ -8,7 +8,10 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Feature 001 (auth, RBAC, auditoría) implementada en `feature/001-auth-rbac`: 29 pruebas en verde.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
 - Siguiente: merge de 001 a `develop` y arrancar 002 (catálogo, proveedores y lotes).
-- Cuenta AWS `123536463822`, región `us-east-1`. Bedrock está bloqueado a nivel de cuenta (no se usa).
+- Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
+  API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `rosa`).
+- Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.
+- Cuenta AWS `123536463822`, región `us-east-1`. Bedrock bloqueado a nivel de cuenta (no se usa).
 - Acceso de la compañera: usuario IAM `florencia.dev` con MFA obligatoria (ver "Acceso").
 
 ## Decisiones (y por qué)
