@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Vencimientos · Kiosco{% endblock %}
+{% block content %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+
+  <h1>Por vencer</h1>
+  <p class="muted">{{ total }} alerta(s) abierta(s). Los combos se calculan solo si cubren el costo.</p>
+
+  <table class="table">
+    <thead><tr><th>Producto</th><th>Vence</th><th>Días</th><th>Cantidad</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for alert in alerts %}
+        <tr>
+          <td>{{ alert.product_name }}</td>
+          <td>{{ alert.expiry_date }}</td>
+          <td>{{ alert.days_left }}</td>
+          <td>{{ alert.quantity }}</td>
+          <td>
+            {% if can_decide %}
+              <button type="button" class="link" data-suggest="{{ alert.alert_id }}">Sugerir combo</button>
+              <form method="post" action="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link">Resolver</button>
+              </form>
+            {% else %}
+              <span class="muted">Solo el dueño decide</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% if can_decide %}
+          <tr class="suggestion-row" id="sug-{{ alert.alert_id }}" hidden>
+            <td colspan="5">
+              <div class="suggestion" data-for="{{ alert.alert_id }}"></div>
+            </td>
+          </tr>
+        {% endif %}
+      {% else %}
+        <tr><td colspan="5" class="muted">No hay productos por vencer en la ventana.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='javascript/alerts.js') }}"></script>
+{% endblock %}

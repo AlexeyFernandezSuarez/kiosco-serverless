@@ -124,6 +124,38 @@ class FakeSaleRepository:
         self.sales.append(sale)
 
 
+class FakeAlertRepository:
+    """Doble en memoria de alertas, con clave determinista como la real."""
+
+    def __init__(self) -> None:
+        self._items: dict[str, dict] = {}
+
+    def get(self, alert_id: str) -> dict | None:
+        return self._items.get(alert_id)
+
+    def put(self, alert: dict) -> None:
+        self._items.setdefault(alert["alert_id"], alert)
+
+    def list_open(self) -> list[dict]:
+        return [alert for alert in self._items.values() if alert["status"] == "OPEN"]
+
+    def resolve(self, alert_id: str) -> None:
+        self._items[alert_id]["status"] = "RESOLVED"
+
+
+class FakeOfferRepository:
+    """Doble en memoria de ofertas."""
+
+    def __init__(self) -> None:
+        self.items: list[dict] = []
+
+    def put(self, offer: dict) -> None:
+        self.items.append(offer)
+
+    def list_all(self) -> list[dict]:
+        return list(self.items)
+
+
 @pytest.fixture
 def catalog(audit: FakeAuditRepository) -> dict:
     """Repositorios de catálogo falsos, con la misma auditoría que usa la app."""
@@ -133,6 +165,8 @@ def catalog(audit: FakeAuditRepository) -> dict:
         "suppliers": FakeSupplierRepository(),
         "lots": lots,
         "sales": FakeSaleRepository(lots),
+        "alerts": FakeAlertRepository(),
+        "offers": FakeOfferRepository(),
         "audit": audit,
     }
 

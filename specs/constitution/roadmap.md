@@ -10,7 +10,7 @@ Cada feature tiene estado (`draft`, `clarifying`, `approved`, `implementing`, `i
 | 001 | Autenticación, roles y auditoría | implemented | alta | — | `specs/features/001-auth-rbac/spec.md` |
 | 002 | Catálogo, proveedores y lotes | implemented | alta | 001 | `specs/features/002-catalogo-lotes/spec.md` |
 | 003 | Venta FEFO con escaneo móvil | implemented | alta | 002 | `specs/features/003-venta-fefo/spec.md` |
-| 004 | Alertas de vencimiento y combos | approved | media | 002, 003 | `specs/features/004-alertas-ofertas/spec.md` |
+| 004 | Alertas de vencimiento y combos | implemented | media | 002, 003 | `specs/features/004-alertas-ofertas/spec.md` |
 | 005 | Batch nocturno y data lake | approved | media | 002, 003 | `specs/features/005-batch-lake/spec.md` |
 
 ## Backlog / ideas

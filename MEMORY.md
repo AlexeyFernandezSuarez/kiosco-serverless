@@ -5,9 +5,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- Features 001 (auth), 002 (catálogo) y 003 (venta FEFO + escáner) implementadas: 87 pruebas.
+- Features 001 a 004 implementadas (auth, catálogo, venta FEFO y alertas/combos): 111 pruebas.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: feature 004 (alertas de vencimiento y combos) o 005 (batch y lake).
+- Siguiente: feature 005 (batch PySpark + data lake: costos promedio, históricos y Athena).
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
   API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `flor`).
 - Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.
@@ -47,7 +47,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
 
 ## Próximos pasos
-- [x] Features 001, 002 y 003 implementadas con 87 pruebas (ver `validation.md`).
+- [x] Features 001 a 004 implementadas con 111 pruebas (ver `validation.md`).
 - [x] Diagramas drawio generados (falta exportar PNG).
 - [x] Repositorio público creado con `main` + `develop`.
 

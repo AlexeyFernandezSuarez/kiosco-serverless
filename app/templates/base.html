@@ -12,6 +12,7 @@
     {% if user %}
       <nav class="links">
         <a href="{{ url_for('sales.scanner') }}">Vender</a>
+        <a href="{{ url_for('alerts.expiry_alerts') }}">Vencimientos</a>
         <a href="{{ url_for('catalog.products') }}">Productos</a>
         <a href="{{ url_for('catalog.purchase') }}">Compras</a>
         {% if user.role.value == 'JEFE' %}

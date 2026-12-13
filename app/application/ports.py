@@ -87,3 +87,29 @@ class SaleRepository(Protocol):
         Raises:
             ConflictError: si la condición `quantity > 0` ya no se cumple.
         """
+
+
+class AlertRepository(Protocol):
+    """Acceso a alertas de vencimiento."""
+
+    def get(self, alert_id: str) -> dict | None:
+        """Devuelve la alerta o `None`."""
+
+    def put(self, alert: dict) -> None:
+        """Crea la alerta si no existe (clave determinista por lote)."""
+
+    def list_open(self) -> list[dict]:
+        """Lista las alertas en estado OPEN."""
+
+    def resolve(self, alert_id: str) -> None:
+        """Marca la alerta como RESOLVED."""
+
+
+class OfferRepository(Protocol):
+    """Acceso a ofertas (combos)."""
+
+    def put(self, offer: dict) -> None:
+        """Guarda la oferta."""
+
+    def list_all(self) -> list[dict]:
+        """Lista las ofertas guardadas."""

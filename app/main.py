@@ -14,6 +14,7 @@ from app.application.ports import AuditRepository, UserRepository
 from app.config import Config
 from app.domain.errors import DomainError
 from app.infrastructure.dynamodb import build_table
+from app.infrastructure.repositories.alerts import DynamoAlertRepository, DynamoOfferRepository
 from app.infrastructure.repositories.audit import DynamoAuditRepository
 from app.infrastructure.repositories.catalog import (
     DynamoLotRepository,
@@ -22,6 +23,7 @@ from app.infrastructure.repositories.catalog import (
 )
 from app.infrastructure.repositories.sales import DynamoSaleRepository
 from app.infrastructure.repositories.users import DynamoUserRepository
+from app.interfaces.alerts_routes import bp as alerts_bp
 from app.interfaces.auth_routes import bp as auth_bp
 from app.interfaces.catalog_routes import bp as catalog_bp
 from app.interfaces.sales_routes import bp as sales_bp
@@ -76,6 +78,8 @@ def create_app(
             "suppliers": DynamoSupplierRepository(table),
             "lots": DynamoLotRepository(table),
             "sales": DynamoSaleRepository(table),
+            "alerts": DynamoAlertRepository(table),
+            "offers": DynamoOfferRepository(table),
         }
     app.extensions["users_repo"] = users_repo
     app.extensions["audit_repo"] = audit_repo
@@ -83,10 +87,13 @@ def create_app(
     app.extensions["suppliers_repo"] = catalog_repos["suppliers"]
     app.extensions["lots_repo"] = catalog_repos["lots"]
     app.extensions["sales_repo"] = catalog_repos["sales"]
+    app.extensions["alerts_repo"] = catalog_repos["alerts"]
+    app.extensions["offers_repo"] = catalog_repos["offers"]
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(sales_bp)
+    app.register_blueprint(alerts_bp)
 
     _register_error_handlers(app)
     return app
