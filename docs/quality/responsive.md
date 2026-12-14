@@ -98,8 +98,8 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
   primera, enlaces distribuidos a todo el ancho en la segunda. Desde 1024 px vuelve a una sola fila.
 - La barra inferior usa **flex** y no grid: hay WebViews que no respetan `grid-auto-flow: column` y
   apilaban los destinos en vertical.
-- Cámara: se pide `facingMode: exact environment`; si el equipo no lo declara, se elige por etiqueta
-  la cámara trasera y se reabre por `deviceId`.
+- Cámara: se pide `facingMode: exact environment`; si la cámara abierta no se identifica como trasera,
+  se libera y se prueban hasta cuatro `deviceId` hasta encontrar una que reporte `environment`.
 - Los mensajes de la cámara van **arriba** del visor: en tablet el área de video es grande y el aviso
   quedaba debajo del pliegue, por lo que parecía que el botón no hacía nada.
 - El arranque espera al detector como máximo 3 s; si no llegó, sigue con Quagga en vez de quedarse

@@ -29,7 +29,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Compatibilidad con WebViews viejos: sin `gap` de flex, sin `inset` y **sin spread de objetos**
   (`{...x}`): rompía el archivo entero de `barcode.js` y el botón decía “el lector no cargó”. Usar
   `Object.assign`. Los márgenes/posiciones van explícitos.
-- Cámara: se pide `facingMode: exact environment`; si falla, se elige por etiqueta la trasera.
+- Cámara: se abre con `exact environment`; si no se puede confirmar que sea trasera, se libera y se
+  prueban hasta 4 dispositivos por `deviceId`, eligiendo el que reporte `environment`.
 - Mensajes de cámara arriba del visor (en tablet quedaban bajo el pliegue) y espera máxima de 3 s
   al detector; si no llega, Quagga. El botón siempre reacciona.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en

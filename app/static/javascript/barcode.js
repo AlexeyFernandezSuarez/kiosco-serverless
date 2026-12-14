@@ -375,38 +375,74 @@
           video: Object.assign({}, base, extra),
         });
 
+      /** Devuelve true si es trasera, false si es frontal, null si no lo informa. */
+      function esTrasera(stream) {
+        const pista = stream.getVideoTracks()[0];
+        const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
+        const etiqueta = (pista && pista.label) || "";
+        if (ajustes.facingMode === "environment") return true;
+        if (ajustes.facingMode === "user") return false;
+        if (/back|rear|environment|trasera|posterior/i.test(etiqueta)) return true;
+        if (/front|user|selfie|frontal/i.test(etiqueta)) return false;
+        return null;
+      }
+
+      /** Prueba los dispositivos hasta encontrar uno que se identifique como trasero. */
+      async function probarDispositivos(actual) {
+        let equipos = [];
+        try {
+          equipos = await navigator.mediaDevices.enumerateDevices();
+        } catch (error) {
+          return null;
+        }
+        const camaras = equipos.filter((equipo) => equipo.kind === "videoinput");
+        const traseras = camaras.filter((equipo) =>
+          /back|rear|environment|trasera|posterior/i.test(equipo.label)
+        );
+        const otras = camaras.filter(
+          (equipo) => !/back|rear|environment|trasera|posterior/i.test(equipo.label)
+        );
+        // Primero las que se anuncian como traseras; después el resto.
+        const orden = traseras.concat(otras).slice(0, 4);
+
+        for (const camara of orden) {
+          if (!camara.deviceId || camara.deviceId === actual) continue;
+          let prueba;
+          try {
+            prueba = await pedir({ deviceId: { exact: camara.deviceId } });
+          } catch (error) {
+            continue;
+          }
+          if (esTrasera(prueba) === true) return prueba;
+          prueba.getTracks().forEach((t) => t.stop());
+        }
+        return null;
+      }
+
+      let abierta;
       try {
-        return await pedir({ facingMode: { exact: "environment" } });
+        abierta = await pedir({ facingMode: { exact: "environment" } });
       } catch (error) {
         const nombre = (error && error.name) || "";
         // Si el permiso fue negado no se insiste: volver a pedirlo no cambia nada.
         if (!/Overconstrained|NotFound|NotReadable|TypeError/.test(nombre)) throw error;
+        abierta = await pedir({ facingMode: { ideal: "environment" } });
       }
 
-      const abierta = await pedir({ facingMode: { ideal: "environment" } });
+      if (esTrasera(abierta) === true) return abierta;
+
+      // No se pudo confirmar que sea trasera: se libera y se prueban los equipos.
       const pista = abierta.getVideoTracks()[0];
-      const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
-      const esFrontal =
-        ajustes.facingMode === "user" ||
-        /front|user|selfie|frontal/i.test((pista && pista.label) || "");
+      const actual = (pista && pista.getSettings && pista.getSettings().deviceId) || "";
+      abierta.getTracks().forEach((t) => t.stop());
 
-      if (esFrontal) {
-        try {
-          const equipos = await navigator.mediaDevices.enumerateDevices();
-          const trasera = equipos.find(
-            (equipo) =>
-              equipo.kind === "videoinput" &&
-              /back|rear|environment|trasera|posterior/i.test(equipo.label)
-          );
-          if (trasera && trasera.deviceId) {
-            abierta.getTracks().forEach((t) => t.stop());
-            return await pedir({ deviceId: { exact: trasera.deviceId } });
-          }
-        } catch (error) {
-          /* se conserva la cámara que sí abrió */
-        }
-      }
-      return abierta;
+      const trasera = await probarDispositivos(actual);
+      if (trasera) return trasera;
+
+      // No apareció una trasera: se reabre la que había (por id si se conoce).
+      return pedir(
+        actual ? { deviceId: { exact: actual } } : { facingMode: { ideal: "environment" } }
+      );
     }
 
     async function iniciarNativo(gen) {
