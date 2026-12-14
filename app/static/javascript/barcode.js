@@ -116,11 +116,15 @@
     function debugTexto() {
       const v = stage.querySelector("video");
       const rect = stage.getBoundingClientRect();
+      const pista =
+        v && v.srcObject && v.srcObject.getVideoTracks ? v.srcObject.getVideoTracks()[0] : null;
+      const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
       return [
         "seguro (https): " + (window.isSecureContext ? "sí" : "NO"),
         "motor: " + backend,
         "librería Quagga: " + (typeof window.Quagga === "undefined" ? "no cargada" : "ok"),
         "cámara: " + (active ? "encendida" : "apagada"),
+        "cámara física: " + (ajustes.facingMode || "—") + " · " + ((pista && pista.label) || "sin etiqueta"),
         "video: " + (v ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) : "sin elemento"),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
@@ -351,6 +355,55 @@
       }
     }
 
+    /**
+     * Abre la cámara trasera.
+     *
+     * En algunas tablets Android `facingMode: ideal` elige la frontal. Se pide
+     * primero la trasera de forma exacta; si el equipo no declara ese modo, se
+     * busca por etiqueta entre los dispositivos y, como último recurso, se deja la
+     * que el navegador haya abierto.
+     *
+     * @returns {Promise<MediaStream>} flujo de la cámara elegida.
+     */
+    async function abrirCamara() {
+      const base = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      const pedir = (extra) =>
+        navigator.mediaDevices.getUserMedia({ audio: false, video: { ...base, ...extra } });
+
+      try {
+        return await pedir({ facingMode: { exact: "environment" } });
+      } catch (error) {
+        const nombre = (error && error.name) || "";
+        // Si el permiso fue negado no se insiste: volver a pedirlo no cambia nada.
+        if (!/Overconstrained|NotFound|NotReadable|TypeError/.test(nombre)) throw error;
+      }
+
+      const abierta = await pedir({ facingMode: { ideal: "environment" } });
+      const pista = abierta.getVideoTracks()[0];
+      const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
+      const esFrontal =
+        ajustes.facingMode === "user" ||
+        /front|user|selfie|frontal/i.test((pista && pista.label) || "");
+
+      if (esFrontal) {
+        try {
+          const equipos = await navigator.mediaDevices.enumerateDevices();
+          const trasera = equipos.find(
+            (equipo) =>
+              equipo.kind === "videoinput" &&
+              /back|rear|environment|trasera|posterior/i.test(equipo.label)
+          );
+          if (trasera && trasera.deviceId) {
+            abierta.getTracks().forEach((t) => t.stop());
+            return await pedir({ deviceId: { exact: trasera.deviceId } });
+          }
+        } catch (error) {
+          /* se conserva la cámara que sí abrió */
+        }
+      }
+      return abierta;
+    }
+
     async function iniciarNativo(gen) {
       const soportados = await window.BarcodeDetector.getSupportedFormats();
       const formatos = FORMATOS.filter(function (f) {
@@ -359,14 +412,7 @@
       if (!formatos.length) throw new Error("SinFormatos");
       detector = new window.BarcodeDetector({ formats: formatos });
 
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-      });
+      stream = await abrirCamara();
       if (gen !== generacion) {
         stream.getTracks().forEach(function (t) {
           t.stop();

@@ -72,12 +72,17 @@ p { margin: 0 0 10px; }
 
 .brand svg { width: 22px; height: 22px; color: var(--accent); }
 
-.who { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
-.who form { display: inline; }
+.who { display: flex; align-items: center; font-size: 0.85rem; color: var(--muted); }
+/* Sin `gap`: el margen separa nombre y Salir incluso en motores que lo ignoran. */
+.who form { display: inline; margin-left: 10px; }
 
-/* Enlaces de escritorio: ocultos en móvil, donde manda la barra inferior. */
-.topnav { display: none; gap: 18px; }
-.topnav a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+/* Enlaces de escritorio: ocultos en móvil, donde manda la barra inferior.
+   La separación va por márgenes y no por `gap`: hay motores viejos que ignoran
+   el gap en flex y dejaban los enlaces pegados como una sola palabra. */
+.topnav { display: none; }
+.topnav a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem;
+  white-space: nowrap; flex: 0 0 auto; }
+.topnav a + a { margin-left: 18px; }
 .topnav a:hover { text-decoration: underline; }
 
 /* Objetivos táctiles. En tablet y teléfono apaisado manda la barra superior,
@@ -223,7 +228,8 @@ select[aria-invalid="true"] {
 .table th, .table td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 
-form.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+form.inline { display: flex; align-items: center; flex-wrap: wrap; }
+form.inline > * + * { margin-left: 8px; }
 form.inline input { flex: 1 1 120px; min-width: 0; }
 form.inline button { flex: 0 0 auto; }
 
@@ -313,7 +319,8 @@ form.inline button { flex: 0 0 auto; }
 
 .scanner-placeholder svg { width: 40px; height: 40px; color: var(--accent); }
 
-.scanner-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.scanner-actions { display: flex; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.scanner-actions > * + * { margin-left: 10px; }
 
 .scanner-msg { min-height: 22px; margin-top: 10px; font-size: 0.9rem; }
 
@@ -373,8 +380,9 @@ form.inline button { flex: 0 0 auto; }
 /* El ancho no alcanza para distinguir un teléfono de una tablet: un teléfono
    apaisado mide 844x390 y una tablet 768x1024. La altura sí los separa, y así
    el teléfono apaisado conserva la barra inferior en lugar de apiñar siete
-   elementos en el encabezado. */
-@media (min-width: 640px) and (min-height: 460px) {
+   elementos en el encabezado. Las tablets verticales (768/800 px) también usan
+   la barra inferior: con cinco enlaces, marca y usuario el encabezado se partía. */
+@media (min-width: 900px) and (min-height: 460px) {
   body { padding-bottom: 24px; }
   .bottomnav { display: none; }
   .topnav { display: flex; }

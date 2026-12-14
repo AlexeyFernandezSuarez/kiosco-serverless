@@ -20,9 +20,9 @@ Fecha: 2026-12-14 · Rama: `develop` (fusionada desde `feature/ui-responsive`) �
 | MacBook Air | 1440×900 @2x | Safari (UA) | superior | OK |
 | MacBook 13" | 1280×800 @2x | Safari (UA) | superior | OK |
 | Portátil chico | 1024×600 | Edge | superior | OK |
-| iPad 10.2" vertical | 768×1024 @2x | Safari iPad (UA) | superior | OK |
+| iPad 10.2" vertical | 768×1024 @2x | Safari iPad (UA) | inferior | OK |
 | iPad 10.2" apaisado | 1024×768 @2x | Safari iPad (UA) | superior | OK |
-| Tablet Android | 800×1280 @2x | Chrome Android (UA) | superior | OK |
+| Tablet Android | 800×1280 @2x | Chrome Android (UA) | inferior | OK |
 | iPhone 13/14 | 390×844 @3x | Safari iOS (UA) | inferior | OK |
 | iPhone SE 2ª | 375×667 @2x | Safari iOS (UA) | inferior | OK |
 | iPhone SE 1ª | 320×568 @2x | Safari iOS (UA) | inferior | OK |
