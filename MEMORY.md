@@ -9,6 +9,11 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
+- Pruebas: 131 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
+- Informe técnico en `docs/report/Informe-Migracion.pdf` (12 páginas, con diagramas).
+- Diagramas exportados a PNG con el CLI de draw.io (`--export --format png --scale 2`).
+- Acceso: AWS verificado (usuario en grupo, MFA activa, simulación de permisos OK).
+  GitHub: **invitación de colaborador pendiente de aceptación por Flor**.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
 - Siguiente: revisar el guion de demo/video y el README con el estado final.
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.

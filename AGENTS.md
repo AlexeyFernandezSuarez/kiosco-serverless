@@ -23,6 +23,7 @@ negocio nocturna sin administrar servidores.
 - Tests: `pytest`
 - Lint/formato: `ruff check . && ruff format --check .`
 - Build/despliegue: `cd infra && cdk deploy`
+- End-to-end: `python scripts/e2e.py --url <url> --user flor --password <clave>`
 
 ## Mapa de documentación
 | Ruta | Cuándo leerla |
@@ -40,6 +41,7 @@ negocio nocturna sin administrar servidores.
 | `docs/quality/testing.md` | Pirámide de pruebas y comandos |
 | `docs/quality/security.md` | Autenticación, secretos y auditoría |
 | `docs/harness/README.md` | Skills, MCPs y comandos disponibles |
+| `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (para el equipo) |
 | `docs/discovery/answers.md` | Decisiones tomadas con el usuario |
 | `docs/adr/` | Registros de decisiones de arquitectura |
 | `docs/diagrams/` | Diagramas drawio (contexto, contenedores, ER, DynamoDB, FEFO, batch, UML, AWS) |

@@ -27,7 +27,8 @@ Todo en español (requisito del evento). Los identificadores y rutas se mantiene
 | `docs/adr/` | Registros de decisiones (stack, datos, auth, batch) |
 | `docs/memory/README.md` | Protocolo de memoria entre sesiones |
 | `docs/harness/README.md` | Skills, MCPs, comandos y subagentes |
-| `docs/diagrams/` | Diagramas: contexto, contenedores, ER, DynamoDB, FEFO, batch, UML, AWS |
+| `docs/diagrams/` | Diagramas `.drawio` y `.png`: contexto, contenedores, casos de uso, clases, ER, DynamoDB, FEFO, batch, AWS |
+| `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (stack, diagramas, pruebas, operación) |
 | `specs/` | Constitución, features y plantillas |
 
 ## Convención de diagramas

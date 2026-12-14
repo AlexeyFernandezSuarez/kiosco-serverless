@@ -8,15 +8,26 @@
 | Contrato HTTP | Rutas, códigos 401/403/409/422, CSRF | cliente de pruebas de Flask | Media |
 | Integración | Repositorios reales contra DynamoDB local (`moto`) | `pytest` + `moto` | Pocas |
 | Paridad | Comportamiento contra `legacy/` | `pytest` + fixtures extraídos | Las justas |
-| Humo | Flujo completo desplegado (escaneo → venta → stock) | script `scripts/smoke.py` | 1 |
+| End-to-end | Flujo completo desplegado por HTTP (login → producto → compra → escaneo → venta → alerta → combo → logout) | `scripts/e2e.py` | 14 comprobaciones |
 
 ## Comandos
 ```bash
-pytest                       # todo
-pytest tests/domain -q       # solo reglas puras, sin AWS
-pytest -k fefo               # por nombre
+pytest                       # 131 pruebas (unidad, aplicación, contrato, integración)
+pytest tests/domain          # solo reglas puras, sin AWS
+pytest tests/pipelines       # transformaciones Spark (requiere pyspark y Java)
 ruff check . && ruff format --check .
+
+# End-to-end contra el entorno real (no corre en CI: necesita credenciales y datos)
+python scripts/e2e.py --url https://d1auin308obwv.cloudfront.net --user flor --password ...
 ```
+
+### End-to-end
+
+`scripts/e2e.py` usa solo la biblioteca estándar (cookies y CSRF incluidos) y crea sus propios
+datos con códigos únicos, así que se puede repetir. Verifica, en orden: login, catálogo, alta de
+producto, proveedor, compra de un lote que vence en 3 días, escaneo con FEFO, venta, descuento de
+stock, aparición de la alerta, sugerencia de combo con margen, guardado de la oferta, resolución
+y logout. Termina con código 0 solo si pasan las 14 comprobaciones.
 
 ## Convenciones
 - Un archivo de prueba por módulo: `tests/domain/test_fefo.py`.

@@ -53,6 +53,8 @@ contra la implementación de referencia.
 - Memoria: `MEMORY.md`
 - Calidad: `docs/quality/testing.md`, `docs/quality/security.md`
 - Arnés: `docs/harness/README.md`
+- Informe de migración: `docs/report/Informe-Migracion.pdf`
+- Diagramas: `docs/diagrams/` (`.drawio` editable + `.png` exportado)
 
 ## Flujo de desarrollo
 Spec-Driven Development: la especificación manda y el código se deriva de ella. Un cambio de

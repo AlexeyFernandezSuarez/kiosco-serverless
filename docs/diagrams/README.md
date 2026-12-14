@@ -15,10 +15,14 @@ Los archivos se generaron con el MCP de drawio y tienen una sola página.
 | `08-batch-pipeline.drawio` | Pipeline nocturno: Scheduler → Step Functions → Glue → lake → Athena |
 | `09-aws-services.drawio` | Mapa de servicios de AWS y su función |
 
-## Exportar a PNG
-Abrir el `.drawio` en [draw.io](https://app.diagrams.net) o en VS Code con la extensión Draw.io
-Integration, y usar *File → Export as → PNG* (fondo transparente, 2×). Guardar junto al `.drawio`
-con el mismo nombre.
+## PNG
+Los `.png` ya están exportados (escala 2×) con el CLI de draw.io:
+
+```bash
+draw.io --export --format png --scale 2 --output 01-context.png 01-context.drawio
+```
+
+Se regeneran cuando cambia el `.drawio`; el `.png` es el que se usa en el informe y el README.
 
 ## Convenciones
 - Nombres descriptivos, no numéricos por orden de creación.

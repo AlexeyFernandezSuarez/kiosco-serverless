@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe técnico de migración — Kiosco Serverless</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font: 10.5pt/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #1c1a17; margin: 0;
+  }
+  h1 { font-size: 22pt; margin: 0 0 6pt; line-height: 1.2; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid #1f6f4a; color: #143d2a; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #1f6f4a; page-break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  ul, ol { margin: 0 0 8pt 16pt; padding: 0; }
+  li { margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d8cfbe; padding: 4pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #f1ece1; font-weight: 600; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.8pt; background: #f5f1e8; padding: 0 2pt; border-radius: 2pt; }
+  pre { background: #f5f1e8; border: 1px solid #e2d9c8; border-radius: 4pt; padding: 7pt 8pt; font-size: 8.5pt; overflow: hidden; page-break-inside: avoid; }
+  figure { margin: 8pt 0 10pt; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #e2d9c8; border-radius: 4pt; }
+  figcaption { font-size: 8.5pt; color: #6b6357; margin-top: 3pt; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .eyebrow { font-size: 9pt; letter-spacing: .18em; text-transform: uppercase; color: #1f6f4a; font-weight: 700; }
+  .cover .sub { font-size: 13pt; color: #4a453c; margin-top: 10pt; }
+  .cover .meta { margin-top: 24pt; font-size: 9.5pt; color: #6b6357; line-height: 1.7; }
+  .kpis { display: flex; gap: 8pt; margin: 8pt 0 12pt; }
+  .kpi { flex: 1; border: 1px solid #d8cfbe; border-radius: 5pt; padding: 7pt; background: #faf7f0; }
+  .kpi b { display: block; font-size: 16pt; color: #1f6f4a; line-height: 1.1; }
+  .kpi span { font-size: 8pt; color: #6b6357; }
+  .callout { border-left: 3pt solid #1f6f4a; background: #f3f8f5; padding: 7pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .warn { border-left-color: #b3261e; background: #fdf1f0; }
+  .two { display: flex; gap: 12pt; }
+  .two > div { flex: 1; }
+  .page-break { page-break-before: always; }
+  .small { font-size: 8.8pt; color: #6b6357; }
+  footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 7.5pt; color: #9a9284; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<footer><span>Kiosco Serverless — Informe técnico de migración</span><span>Diciembre 2026</span></footer>
+
+<section class="cover">
+  <div class="eyebrow">Informe técnico · Migración de plataforma</div>
+  <h1>De IBM LinuxONE a AWS serverless:<br>el kiosco que dejó de tener servidores</h1>
+  <p class="sub">Migración completa de una aplicación Flask + DB2 + COBOL a una arquitectura
+  serverless con DynamoDB y un data lake en Parquet, sin perder una sola regla de negocio.</p>
+  <div class="meta">
+    <b>Proyecto:</b> Kiosco Serverless (inventario y ventas FEFO)<br>
+    <b>Repositorio:</b> github.com/AlexeyFernandezSuarez/kiosco-serverless<br>
+    <b>Demo:</b> d1auin308obwv.cloudfront.net<br>
+    <b>Autores:</b> Alexey Fernández Suárez · Florencia Sombra (aplicación original)<br>
+    <b>Fecha:</b> 14 de diciembre de 2026
+  </div>
+</section>
+
+<h2>1. Resumen ejecutivo</h2>
+<p>La aplicación original corría en una VM de IBM LinuxONE: Flask atendía el escaneo y las ventas
+contra un DB2 en Docker, y un módulo COBOL procesaba ficheros planos de noche porque GnuCOBOL en
+s390x no soporta <span class="mono">EXEC SQL</span>. La migración conserva las pantallas, las rutas y
+las reglas —FEFO, costo promedio ponderado, alertas de vencimiento— y reemplaza la infraestructura
+por servicios gestionados de AWS.</p>
+
+<div class="kpis">
+  <div class="kpi"><b>5</b><span>features implementadas y desplegadas</span></div>
+  <div class="kpi"><b>131</b><span>pruebas automatizadas</span></div>
+  <div class="kpi"><b>14/14</b><span>comprobaciones end-to-end</span></div>
+  <div class="kpi"><b>0</b><span>servidores que administrar</span></div>
+</div>
+
+<p>El resultado es un sistema que escala a cero, cuesta centavos por día y conserva la trazabilidad:
+cada venta descuenta el lote que vence primero, cada cambio de precio deja historial y cada noche se
+generan Parquet consultables con SQL desde Athena. El batch corre en AWS Glue y fue verificado en la
+cuenta real: <b>SUCCEEDED en 73 segundos</b>, tres particiones escritas y las tres consultas de
+Athena respondiendo con los números esperados.</p>
+
+<div class="callout">
+  <b>La decisión que ordena todo:</b> DynamoDB para lo transaccional y S3 + Parquet para lo analítico.
+  No se intentó hacer analítica en la base operativa ni transacciones en el lake. Esa separación es la
+  que permite que el batch sea barato y que la venta siga respondiendo en milisegundos.
+</div>
+
+<h2 class="page-break">2. Punto de partida y por qué migrar</h2>
+<table>
+  <tr><th>Componente</th><th>Original (LinuxONE)</th><th>Problema práctico</th></tr>
+  <tr><td>Aplicación web</td><td>Flask sobre una VM s390x</td><td>Un servidor que hay que parchear, monitorear y pagar por hora</td></tr>
+  <tr><td>Base de datos</td><td>DB2 en contenedor Docker</td><td>Estado dentro de un contenedor: respaldo y recuperación manuales</td></tr>
+  <tr><td>Batch</td><td>COBOL sin SQL embebido</td><td>Integración por ficheros planos (<span class="mono">costos.dat</span>, <span class="mono">vencimientos.dat</span>) y reinyección por script</td></tr>
+  <tr><td>Orquestación</td><td>Cron en el host</td><td>Sin reintentos, sin historial de corridas, sin alertas</td></tr>
+  <tr><td>Despliegue</td><td>Manual</td><td>Sin infraestructura como código: reproducir el entorno era un documento aparte</td></tr>
+</table>
+
+<p>Nada de eso era un error de la aplicación: era el costo de la plataforma. La migración no buscó
+“modernizar por moda”, sino quitar tres cosas concretas: el servidor, el estado en contenedores y el
+intercambio por archivos.</p>
+
+<h2>3. Mapa de migración, componente por componente</h2>
+<table>
+  <tr><th>Componente</th><th>Antes</th><th>Ahora</th><th>Por qué</th></tr>
+  <tr><td>Web</td><td>Flask en VM s390x</td><td>Flask + Mangum en Lambda detrás de API Gateway HTTP y CloudFront</td><td>Sin servidor; las 20 rutas y las plantillas Jinja se conservan</td></tr>
+  <tr><td>Datos</td><td>DB2 en Docker</td><td>DynamoDB tabla única + 4 GSIs</td><td>On-demand, sin VPC, transacciones atómicas</td></tr>
+  <tr><td>Batch</td><td>COBOL sobre ficheros planos</td><td>PySpark en Glue sobre Parquet en S3</td><td>Mismo cálculo, sin ficheros intermedios y con esquema</td></tr>
+  <tr><td>Consulta analítica</td><td>Reportes leídos de DB2</td><td>Athena sobre el lake, con partition projection</td><td>Sin crawler ni clúster; costo por bytes escaneados</td></tr>
+  <tr><td>Orquestación</td><td>Cron del host</td><td>EventBridge Scheduler 03:00 ART → Step Functions → Glue</td><td>Reintentos, historial y una sola ejecución concurrente</td></tr>
+  <tr><td>Escáner</td><td>QuaggaJS desde CDN</td><td>QuaggaJS vendorizado, servido por CloudFront</td><td>La política CSP no permite CDN; además quita una dependencia externa</td></tr>
+  <tr><td>Seguridad</td><td>Sesión Flask + DB2</td><td>Igual, con usuarios en DynamoDB, CSRF, RBAC y auditoría append-only</td><td>Se mantiene el modelo probado; se agrega trazabilidad</td></tr>
+  <tr><td>Infraestructura</td><td>Pasos manuales</td><td>AWS CDK en Python: 4 stacks</td><td>Reproducible y revisable en el repositorio</td></tr>
+</table>
+
+<h3>Qué se conservó a propósito</h3>
+<ul>
+  <li><b>Las pantallas y las rutas</b>: la migración no reescribió la interfaz, así que el
+  comportamiento visible es el mismo.</li>
+  <li><b>El hash <span class="mono">pbkdf2:sha256</span></b> y el modelo de sesión firmada.</li>
+  <li><b>La regla de una unidad por escaneo</b>, igual que el original, para que las comparaciones
+  sean válidas.</li>
+  <li><b>Los nombres del dominio</b> (<span class="mono">PRODUCTO</span>, <span class="mono">LOTE</span>,
+  <span class="mono">VENTA</span>, <span class="mono">ALERTA_VENCIMIENTO</span>) en el modelo de datos.</li>
+</ul>
+
+<h2 class="page-break">4. Arquitectura objetivo</h2>
+<figure>
+  <img src="../diagrams/02-containers.png" alt="Diagrama de contenedores">
+  <figcaption>Contenedores: del navegador al data lake. CloudFront sirve la SPA y enruta el API al mismo origen.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Servicio</th><th>Función en el sistema</th></tr>
+  <tr><td>CloudFront</td><td>Punto de entrada único, TLS y caché del borde; oculta el origen del API</td></tr>
+  <tr><td>API Gateway (HTTP)</td><td>Rutas, autorizador JWT y límites</td></tr>
+  <tr><td>Lambda</td><td>Flask completo (compatibilidad) con rol IAM propio</td></tr>
+  <tr><td>DynamoDB</td><td>Estado transaccional: usuarios, productos, lotes, ventas, alertas, ofertas, auditoría</td></tr>
+  <tr><td>S3</td><td>Lake en Parquet (costos, ventas, vencimientos) y resultados de Athena</td></tr>
+  <tr><td>Glue</td><td>Job PySpark que reemplaza al COBOL</td></tr>
+  <tr><td>Step Functions</td><td>Orquesta el job con reintentos y timeout</td></tr>
+  <tr><td>EventBridge Scheduler</td><td>Dispara a las 03:00 hora de Argentina</td></tr>
+  <tr><td>Athena + Glue Catalog</td><td>Consultas SQL sobre el lake, sin crawler</td></tr>
+  <tr><td>Secrets Manager</td><td>Clave de firma de sesión y CSRF</td></tr>
+  <tr><td>CloudWatch</td><td>Logs estructurados y alarmas</td></tr>
+  <tr><td>IAM + Resource Groups</td><td>Mínimo privilegio por función y grupo por etiqueta para ver todo el proyecto</td></tr>
+</table>
+
+<h2>5. Modelo de datos</h2>
+<div class="two">
+  <div>
+    <figure><img src="../diagrams/05-er-model.png" alt="Modelo entidad-relación"><figcaption>Entidades y cardinalidades del negocio.</figcaption></figure>
+  </div>
+  <div>
+    <figure><img src="../diagrams/06-dynamodb-table.png" alt="Tabla DynamoDB y GSIs"><figcaption>Claves y GSIs: la forma física del mismo modelo.</figcaption></figure>
+  </div>
+</div>
+
+<h3>Decisiones que explican el rendimiento</h3>
+<ul>
+  <li><b>FEFO en la sort key</b>: el lote se identifica como <span class="mono">LOT#&lt;vencimiento&gt;#&lt;id&gt;</span>,
+  así que “el que vence primero” es la primera fila de una consulta ordenada, no un <span class="mono">ORDER BY</span>
+  sobre toda la tabla.</li>
+  <li><b>Una transacción por venta</b>: lote (−1 con condición <span class="mono">quantity &gt; 0</span>), cabecera,
+  línea y auditoría. Si algo falla, no hay venta ni descuento.</li>
+  <li><b>Índices con proyección mínima</b>: la escritura es barata; cuando hace falta el ítem completo se
+  lee por clave. Es una decisión explícita, documentada, y origen de dos bugs corregidos.</li>
+  <li><b>Dinero en centavos</b>: ningún monto pasa por punto flotante; el redondeo es half-up y ocurre
+  una sola vez, al calcular el precio.</li>
+</ul>
+
+<h2 class="page-break">6. La venta FEFO en detalle</h2>
+<figure><img src="../diagrams/07-fefo-sequence.png" alt="Secuencia de venta FEFO"><figcaption>Secuencia completa de una venta, incluida la condición que resuelve la concurrencia.</figcaption></figure>
+<p>La regla del negocio es simple de enunciar y difícil de implementar bien: <b>siempre sale el lote
+que vence primero</b>. El original lo resolvía con <span class="mono">ORDER BY FECHAVENCIMIENTO ASC</span> y
+descontaba una unidad. Acá el orden lo da la clave, y el descuento está condicionado: si dos cajas
+venden la última unidad al mismo tiempo, DynamoDB acepta solo una y la otra recibe un 409 con un
+mensaje humano. Los lotes vencidos se saltean y se informan al empleado, en lugar de venderse en
+silencio.</p>
+
+<h2>7. Batch y data lake</h2>
+<figure><img src="../diagrams/08-batch-pipeline.png" alt="Pipeline nocturno"><figcaption>Scheduler → Step Functions → Glue → Parquet en S3 → Athena.</figcaption></figure>
+<p>El job de PySpark reemplaza al COBOL y hace tres cosas: costo promedio ponderado por producto,
+agregado diario de ventas y detección de lotes por vencer. Escribe una partición por fecha
+(<span class="mono">costs/dt=YYYY-MM-DD/</span>) y actualiza DynamoDB con el costo promedio y las alertas.
+Repetir una fecha es seguro: la partición se sobrescribe y las alertas usan una clave determinística.</p>
+
+<table>
+  <tr><th>Consulta verificada en Athena</th><th>Resultado real</th></tr>
+  <tr><td><span class="mono">SELECT * FROM costs WHERE dt='2026-12-13'</span></td><td><span class="mono">avg_cost_cents=120000</span>, <span class="mono">total_units=15</span></td></tr>
+  <tr><td><span class="mono">SELECT ... FROM sales WHERE dt='2026-12-13'</span></td><td>2 unidades, ingreso 360000, margen 120000</td></tr>
+  <tr><td><span class="mono">SELECT ... FROM expiry WHERE dt='2026-12-13'</span></td><td>Leche entera 1L, 2026-12-18, 5 unidades</td></tr>
+</table>
+
+<div class="callout">
+  <b>Detalle técnico que ahorra una clase de bugs:</b> DynamoDB guarda los números como tipo <span class="mono">N</span>;
+  es boto3 el que los devuelve como <span class="mono">Decimal</span>. Si eso llega a Spark sin normalizar,
+  el Parquet queda como <span class="mono">decimal(38,18)</span> y Athena no puede leerlo como
+  <span class="mono">bigint</span>. El job normaliza en el borde y declara el esquema; el cast defensivo
+  dejó de ser necesario.
+</div>
+
+<h2 class="page-break">8. Seguridad</h2>
+<ul>
+  <li><b>Contraseñas</b>: <span class="mono">pbkdf2:sha256</span> con 260 000 iteraciones y sal por usuario,
+  igual que el original, con el costo de hashing fijado explícitamente.</li>
+  <li><b>Sesiones</b>: cookie firmada, <span class="mono">HttpOnly</span>, <span class="mono">SameSite=Lax</span>,
+  <span class="mono">Secure</span> en producción y vida útil absoluta de 8 horas. En cada petición protegida
+  se revalida el usuario en DynamoDB: un usuario borrado o deshabilitado pierde el acceso de inmediato.</li>
+  <li><b>Autorización</b>: roles <span class="mono">JEFE</span> y <span class="mono">EMPLEADO</span> verificados
+  en la capa de aplicación (no ocultando botones) y RBAC probado con 403.</li>
+  <li><b>CSRF</b>: token en todos los formularios y en las llamadas JSON.</li>
+  <li><b>Auditoría</b>: append-only, con actor, acción, objetivo, fecha e IP; incluye login, login fallido,
+  alta de usuario, cambio de precio, compra, venta, oferta y resolución de alerta.</li>
+  <li><b>Acceso a AWS</b>: grupo <span class="mono">kiosco-developers</span> con permisos acotados al proyecto,
+  MFA obligatoria (sin segundo factor no se puede hacer nada) y sin claves de acceso permanentes.</li>
+</ul>
+
+<h2>9. Calidad: qué se probó y qué se rompió en el camino</h2>
+<div class="kpis">
+  <div class="kpi"><b>131</b><span>pruebas automatizadas</span></div>
+  <div class="kpi"><b>14</b><span>comprobaciones E2E por HTTP</span></div>
+  <div class="kpi"><b>3</b><span>consultas Athena verificadas</span></div>
+  <div class="kpi"><b>73 s</b><span>duración del batch real</span></div>
+</div>
+
+<p>La prueba end-to-end recorre el sistema como una persona: login con CSRF, alta de producto,
+proveedor, compra de un lote que vence en tres días, escaneo, venta con el lote más próximo,
+verificación de que el stock bajó, aparición de la alerta, sugerencia de combo con margen, guardado de
+la oferta, resolución y logout. <b>14 de 14 comprobaciones en verde</b> contra el entorno desplegado.</p>
+
+<p>Ninguna de las pruebas unitarias habría encontrado los siguientes problemas: todos aparecieron
+ejecutando el sistema real, y cada uno dejó una prueba de regresión.</p>
+
+<table>
+  <tr><th>#</th><th>Síntoma</th><th>Causa</th><th>Corrección</th></tr>
+  <tr><td>1</td><td>La venta devolvía 500</td><td><span class="mono">table.meta.client</span> re-serializa los valores y DynamoDB veía un Map donde esperaba un número</td><td>Cliente de bajo nivel propio + prueba de integración con moto</td></tr>
+  <tr><td>2</td><td>La búsqueda por código explotaba</td><td>El GSI proyecta solo tres atributos y se leía el producto desde el índice</td><td>Leer el ítem completo por clave</td></tr>
+  <tr><td>3</td><td>La vista de alertas devolvía 500</td><td>Índice <span class="mono">KEYS_ONLY</span>: la consulta no trae nombre ni vencimiento</td><td>Leer cada alerta por su clave</td></tr>
+  <tr><td>4</td><td>El batch fallaba al arrancar en Glue</td><td><span class="mono">SystemExit(0)</span> se interpreta como error</td><td>Llamada directa sin <span class="mono">SystemExit</span></td></tr>
+  <tr><td>5</td><td>ImportError en Glue</td><td><span class="mono">datetime.UTC</span> no existe en Python 3.10 (el runtime)</td><td><span class="mono">timezone.utc</span> y regla de lint fijada</td></tr>
+  <tr><td>6</td><td>El agregado de ventas daba cero</td><td>La línea de venta no guardaba <span class="mono">business_date</span></td><td>Se agregó al ítem y se completó el histórico</td></tr>
+  <tr><td>7</td><td>La corrida quedaba en <span class="mono">RUNNING</span></td><td>El estado se marcaba después de escribir el registro</td><td>Marcar antes de persistir</td></tr>
+  <tr><td>8</td><td>Athena no encontraba la columna <span class="mono">dt</span></td><td>Faltaba declarar la partition key en el catálogo</td><td><span class="mono">partition_keys</span> en la tabla</td></tr>
+  <tr><td>9</td><td>Athena no podía leer el Parquet</td><td>Spark infería <span class="mono">decimal(38,18)</span> desde los <span class="mono">Decimal</span> de boto3</td><td>Normalizar en el borde + esquema explícito</td></tr>
+  <tr><td>10</td><td>ModuleNotFound en Glue</td><td>El zip se armaba con una lista fija de archivos</td><td>Empaquetar todo <span class="mono">pipelines/*.py</span></td></tr>
+</table>
+
+<h2 class="page-break">10. Operación</h2>
+<table>
+  <tr><th>Necesidad</th><th>Comando</th></tr>
+  <tr><td>Desplegar todo</td><td><span class="mono">cd infra &amp;&amp; cdk deploy --all</span></td></tr>
+  <tr><td>Pruebas</td><td><span class="mono">pytest</span> · <span class="mono">python scripts/e2e.py --url ... --user flor --password ...</span></td></tr>
+  <tr><td>Repetir el batch de una fecha</td><td><span class="mono">aws glue start-job-run --job-name kiosco-nightly --arguments '{"--BUSINESS_DATE":"2026-12-14"}'</span></td></tr>
+  <tr><td>Consultar el lake</td><td>Athena, workgroup <span class="mono">kiosco</span>, base <span class="mono">kiosco_lake</span></td></tr>
+  <tr><td>Crear el primer dueño</td><td><span class="mono">python scripts/seed_owner.py --username ... --password ...</span></td></tr>
+  <tr><td>Ver todo el proyecto</td><td>Resource Group <span class="mono">kiosco-serverless</span> · <span class="mono">python scripts/audit_resources.py</span></td></tr>
+</table>
+
+<h3>Costo estimado (mensual, uso de un kiosco)</h3>
+<table>
+  <tr><th>Servicio</th><th>Supuesto</th><th>Estimado</th></tr>
+  <tr><td>Lambda + API Gateway</td><td>~10 000 peticiones</td><td>&lt; 0,10 USD</td></tr>
+  <tr><td>DynamoDB</td><td>on-demand, 1 GB</td><td>&lt; 1,00 USD</td></tr>
+  <tr><td>Glue</td><td>1 corrida diaria, 2 DPU, ~2 min</td><td>~2,20 USD</td></tr>
+  <tr><td>S3 + Athena</td><td>1 GB Parquet, 1 GB escaneado</td><td>&lt; 0,10 USD</td></tr>
+  <tr><td>CloudFront + CloudWatch</td><td>tráfico bajo, logs 14 días</td><td>&lt; 1,00 USD</td></tr>
+</table>
+
+<h2>11. Riesgos y pendientes</h2>
+<ul>
+  <li><b>Backfill histórico</b>: las líneas de venta anteriores a la corrección de <span class="mono">business_date</span>
+  se completaron a mano en la demo; en producción corresponde un script idempotente.</li>
+  <li><b>Límite de intentos de login</b>: decidido (5 intentos / 15 minutos con TTL), todavía no implementado.</li>
+  <li><b>Venta multi-unidad</b>: fuera del MVP, igual que el original; el camino está preparado en el dominio.</li>
+  <li><b>Cognito</b>: documentado como alternativa si el proyecto crece a múltiples locales.</li>
+  <li><b>Notificación del batch por correo</b>: pendiente (SES), no bloquea la operación.</li>
+</ul>
+
+<h2>12. Anexos</h2>
+<h3>Endpoints principales</h3>
+<table>
+  <tr><th>Ruta</th><th>Método</th><th>Qué hace</th></tr>
+  <tr><td><span class="mono">/index</span></td><td>GET/POST</td><td>Login con CSRF y redirección por rol</td></tr>
+  <tr><td><span class="mono">/productos</span></td><td>GET/POST</td><td>Catálogo y alta de producto</td></tr>
+  <tr><td><span class="mono">/registrar_compra</span></td><td>GET/POST</td><td>Recepción de lote con costo y vencimiento</td></tr>
+  <tr><td><span class="mono">/scanner/lookup</span></td><td>POST JSON</td><td>Precio, stock y lote FEFO sin descontar</td></tr>
+  <tr><td><span class="mono">/venta/confirmar</span></td><td>POST JSON</td><td>Venta atómica con condición de stock</td></tr>
+  <tr><td><span class="mono">/alerta_vencimiento</span></td><td>GET</td><td>Cola de productos por vencer</td></tr>
+  <tr><td><span class="mono">/api/oferta_candidatos/&lt;id&gt;</span></td><td>POST JSON</td><td>Combo con margen calculado en el servidor</td></tr>
+</table>
+
+<h3>Índice de especificaciones</h3>
+<table>
+  <tr><th>Spec</th><th>Qué define</th><th>Estado</th></tr>
+  <tr><td>001</td><td>Autenticación, roles y auditoría</td><td>Implementada</td></tr>
+  <tr><td>002</td><td>Catálogo, proveedores y lotes</td><td>Implementada</td></tr>
+  <tr><td>003</td><td>Venta FEFO con escaneo móvil</td><td>Implementada</td></tr>
+  <tr><td>004</td><td>Alertas de vencimiento y combos</td><td>Implementada</td></tr>
+  <tr><td>005</td><td>Batch nocturno y data lake</td><td>Implementada</td></tr>
+</table>
+
+<p class="small">Documentación completa en el repositorio: <span class="mono">specs/</span> (constitución,
+features y validaciones), <span class="mono">docs/</span> (arquitectura, modelo de datos, pipeline, ADRs,
+calidad y diagramas). English summary available in <span class="mono">README.md</span>.</p>
+
+</body>
+</html>
