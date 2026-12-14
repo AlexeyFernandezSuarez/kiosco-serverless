@@ -89,6 +89,7 @@
     let lastError = "";
     let initTimer = null;
     let dispositivosVistos = [];
+    let camaraElegidaId = "";
 
     // Motor nativo
     let stream = null;
@@ -425,7 +426,10 @@
           } catch (error) {
             continue;
           }
-          if (esTrasera(prueba) === true) return prueba;
+          if (esTrasera(prueba) === true) {
+            camaraElegidaId = camara.deviceId;
+            return prueba;
+          }
           prueba.getTracks().forEach((t) => t.stop());
         }
         return null;
@@ -461,7 +465,29 @@
       }
 
       refrescarDispositivos();
-      if (esTrasera(abierta) === true) return abierta;
+      if (esTrasera(abierta) === true) {
+        const pistaOk = abierta.getVideoTracks()[0];
+        const ajustesOk = (pistaOk && pistaOk.getSettings && pistaOk.getSettings()) || {};
+        camaraElegidaId = ajustesOk.deviceId || "";
+        if (!camaraElegidaId) {
+          // En algunas tablets getSettings no trae deviceId: se busca por etiqueta.
+          try {
+            const equipos = await navigator.mediaDevices.enumerateDevices();
+            const etiqueta = (pistaOk && pistaOk.label) || "";
+            const coincidencia = equipos
+              .filter(function (equipo) {
+                return equipo.kind === "videoinput";
+              })
+              .filter(function (equipo) {
+                return etiqueta && equipo.label === etiqueta;
+              })[0];
+            if (coincidencia) camaraElegidaId = coincidencia.deviceId || "";
+          } catch (error) {
+            /* sin id: Quagga usará facingMode */
+          }
+        }
+        return abierta;
+      }
 
       // No se pudo confirmar que sea trasera: se libera y se prueban los equipos.
       const pista = abierta.getVideoTracks()[0];
@@ -471,6 +497,7 @@
       const trasera = await probarDispositivos(actual);
       if (trasera) return trasera;
 
+      camaraElegidaId = actual;
       // No apareció una trasera: se reabre la que había (por id si se conoce).
       return pedir(
         actual ? { deviceId: { exact: actual } } : { facingMode: { ideal: "environment" } }
@@ -572,7 +599,10 @@
       try {
         var prueba = await abrirCamara();
         var pista = prueba.getVideoTracks()[0];
-        deviceId = (pista && pista.getSettings && pista.getSettings().deviceId) || "";
+        deviceId =
+          camaraElegidaId ||
+          (pista && pista.getSettings && pista.getSettings().deviceId) ||
+          "";
         prueba.getTracks().forEach(function (t) {
           t.stop();
         });

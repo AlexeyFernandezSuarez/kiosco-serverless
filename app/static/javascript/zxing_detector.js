@@ -25,6 +25,11 @@
       window.__zxingError = "librería ZXing no disponible";
       return;
     }
+    if (!ZX.BarcodeFormat || !ZX.MultiFormatReader || !ZX.DecodeHintType) {
+      window.__zxingError =
+        window.__zxingLibError || "ZXing cargó incompleta (BarcodeFormat ausente)";
+      return;
+    }
 
     var FORMATOS = {
       ean_13: ZX.BarcodeFormat.EAN_13,

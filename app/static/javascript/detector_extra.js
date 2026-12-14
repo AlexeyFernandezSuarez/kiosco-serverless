@@ -29,7 +29,19 @@
     });
   }
 
-  window.__detectorListo = cargar("/static/vendor/zxing.min.js")
+  window.addEventListener("error", function (evento) {
+    var archivo = evento.filename || "";
+    if (/zxing\.min\.js/.test(archivo)) {
+      window.__zxingLibError = evento.message || "error al ejecutar ZXing";
+    } else if (/zxing_detector\.js/.test(archivo)) {
+      window.__zxingError = evento.message || "error al cargar el adaptador";
+    }
+  });
+
+  window.__detectorListo = cargar("/static/javascript/polyfills_lector.js")
+    .then(function () {
+      return cargar("/static/vendor/zxing.min.js");
+    })
     .then(function () {
       return cargar("/static/javascript/zxing_detector.js");
     })

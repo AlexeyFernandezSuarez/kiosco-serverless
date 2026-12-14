@@ -99,8 +99,11 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 - La barra inferior usa **flex** y no grid: hay WebViews que no respetan `grid-auto-flow: column` y
   apilaban los destinos en vertical.
 - Cámara: se pide `facingMode: exact environment`; si no se identifica como trasera, se prueban hasta
-  cuatro `deviceId` **sin restricciones de tamaño** hasta encontrar `environment`. Quagga también
-  recibe ese `deviceId`. `?debug=1` lista `dispositivos` y el estado del adaptador `ZXing` (ES5).
+  cuatro `deviceId` **sin restricciones de tamaño** hasta encontrar `environment`. El id elegido se
+  conserva aparte (getSettings puede no traerlo) y Quagga lo recibe. `?debug=1` lista `dispositivos`,
+  el estado de `ZXing` y el error real de librería/adaptador.
+- El adaptador de ZXing es ES5 y se cargan polyfills (Array.from, find/includes, Object.*, TextDecoder)
+  para WebViews antiguos: sin ellos la librería cargaba pero `BarcodeFormat` quedaba undefined.
 - Los mensajes de la cámara van **arriba** del visor: en tablet el área de video es grande y el aviso
   quedaba debajo del pliegue, por lo que parecía que el botón no hacía nada.
 - El arranque espera al detector como máximo 3 s; si no llegó, sigue con Quagga en vez de quedarse
