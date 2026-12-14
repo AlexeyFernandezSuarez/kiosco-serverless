@@ -23,7 +23,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Estados vacíos explícitos y botón de envío con “Guardando…” (evita el doble envío).
 - Errores de formulario junto al campo (con `aria-invalid`), sin perder lo escrito.
 - Compatibilidad verificada de 320 a 2560 px (docs/quality/responsive.md); Lighthouse a11y 100.
-- Corte escritorio/tablet: ancho ≥ 640 px **y** alto ≥ 460 px (teléfono apaisado = barra inferior).
+- Corte escritorio/tablet: ancho ≥ **900 px** y alto ≥ 460 px (tablet vertical y teléfono = barra inferior).
+- Separación de menús con márgenes, no `gap` de flex (motores viejos lo ignoran y pegan los ítems).
+- Cámara: se pide `facingMode: exact environment`; si falla, se elige por etiqueta la trasera.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.

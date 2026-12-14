@@ -92,6 +92,11 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 
 - Sin desborde horizontal en ninguno de los 17 tamaños (se midió `scrollWidth` contra `clientWidth`).
 - Todos los controles táctiles ≥ 44 px de alto.
+- Los espacios de la barra superior usan márgenes, no `gap` de flex: hay motores que lo ignoran y
+  dejaban “VenderProductos…” y “AlexeySalir” pegados.
+- Tablets verticales (768/800 px) usan la barra inferior; desde 900 px de ancho, la superior.
+- Cámara: se pide `facingMode: exact environment`; si el equipo no lo declara, se elige por etiqueta
+  la cámara trasera y se reabre por `deviceId`.
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).
 - Tablas como tarjetas por debajo de 640 px y como tabla desde 640 px.
 - Lighthouse móvil: accesibilidad 100, buenas prácticas 100.
