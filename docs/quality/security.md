@@ -64,6 +64,10 @@ denegadas sin MFA y `iam:PassRole` sobre un rol ajeno denegado.
 
 No guardar contraseñas, claves ni tokens en este repositorio ni en la documentación.
 
+**Excepción deliberada:** la cuenta de demostración (`flor`) se publica en el README para que el
+jurado pueda entrar sin fricción. No tiene datos reales, no puede administrar la plataforma y se
+rota al terminar el evento. Cualquier otra credencial sigue la regla general.
+
 ## Validación de entrada y salida
 - Todo formulario se valida en servidor; los montos se parsean como enteros en centavos.
 - Códigos de barras: `^[0-9]{8,14}$`; se rechaza cualquier otra cosa antes de tocar la base.
