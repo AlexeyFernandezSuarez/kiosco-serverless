@@ -7,8 +7,8 @@
 2. **Dónde se valida el rol.** El original lo comprueba dentro del cuerpo de la ruta. Decisión: un
    decorador `@require_role("JEFE")` en la capa de aplicación, aplicado a toda ruta protegida, para
    poder probarse sin renderizar plantillas.
-3. **Duración de sesión.** El original no tiene caducidad. Decisión: 8 horas absolutas, renovadas
-   por actividad hasta el máximo de 8 horas desde el ingreso.
+3. **Duración de sesión.** El original no tiene caducidad. Decisión: 8 horas absolutas desde el
+   ingreso, sin renovación por actividad; pasado ese plazo se pide autenticarse de nuevo.
 
 ## Contradicciones
 - Ninguna encontrada entre `legacy/` y esta spec.

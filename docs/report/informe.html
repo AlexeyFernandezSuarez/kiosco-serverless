@@ -220,7 +220,8 @@ Repetir una fecha es seguro: la partición se sobrescribe y las alertas usan una
   <li><b>Contraseñas</b>: <span class="mono">pbkdf2:sha256</span> con 260 000 iteraciones y sal por usuario,
   igual que el original, con el costo de hashing fijado explícitamente.</li>
   <li><b>Sesiones</b>: cookie firmada, <span class="mono">HttpOnly</span>, <span class="mono">SameSite=Lax</span>,
-  <span class="mono">Secure</span> en producción y cookie no persistente (expira al cerrar el navegador). En cada petición protegida
+  <span class="mono">Secure</span> en producción, cookie no persistente y caducidad absoluta de 8 horas desde
+  el ingreso. En cada petición protegida
   se revalida el usuario en DynamoDB: un usuario borrado o deshabilitado pierde el acceso de inmediato.</li>
   <li><b>Autorización</b>: roles <span class="mono">JEFE</span> y <span class="mono">EMPLEADO</span> verificados
   en la capa de aplicación (no ocultando botones) y RBAC probado con 403.</li>

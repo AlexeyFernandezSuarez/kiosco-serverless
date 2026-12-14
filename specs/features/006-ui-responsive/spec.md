@@ -66,7 +66,8 @@ acertó hasta que aparece el resultado.
 - Pantalla girada a horizontal: el recuadro se recalcula al cambiar el tamaño.
 
 ## Fuera de alcance
-- Reemplazar QuaggaJS por `BarcodeDetector` (evaluado; Quagga funciona y está vendorizado).
+- Reemplazar Quagga en los navegadores sin detector nativo: Safari no expone `BarcodeDetector`,
+  así que Quagga se mantiene como respaldo.
 - Modo oscuro.
 - Internacionalización de la interfaz (sigue en español).
 

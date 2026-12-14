@@ -49,7 +49,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   evento Código Facilito (México). Alternativa descartada: inglés canónico.
 - 2026-12-14 — Mantener `legacy/` intacto dentro del repo — referencia de comportamiento para las
   pruebas de paridad y para la historia de la migración.
-- 2026-12-14 — Flask + Mangum en Lambda en vez de reescribir la interfaz — conserva las 20 rutas y
+- 2026-12-14 — Flask + Mangum en Lambda en vez de reescribir la interfaz — conserva las 18 rutas y
   las plantillas Jinja; el riesgo de la migración queda en la capa de datos.
 - 2026-12-14 — DynamoDB tabla única con `LOT#<vencimiento>#<id>` — FEFO pasa a ser una consulta
   ordenada en vez de un `ORDER BY` con scan. Alternativa: Aurora Serverless v2 (más caro, más frío).
@@ -78,7 +78,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 
 ## Próximos pasos
 - [x] Las seis features implementadas y fusionadas en `develop` (la 006 entró con 12 commits).
-- [x] Diagramas drawio generados (falta exportar PNG).
+- [x] Diagramas drawio generados y PNG exportados.
 - [x] Repositorio público creado con `main` + `develop`.
 - [ ] Validar el escáner en iPhone real (Safari) y grabar el vídeo (≤ 5:00).
 - [ ] Release: `git flow release start 1.0` → `main` + tag `v1.0`.

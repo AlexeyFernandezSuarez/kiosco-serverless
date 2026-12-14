@@ -7,11 +7,12 @@ combos sugeridos e inteligencia de negocio nocturna.
 
 ## Demo
 
-- URL: **https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com**
+- URL: **https://d1auin308obwv.cloudfront.net**
 - Usuario demo: `flor` · contraseña: `kiosco-flor-2026` (rol dueño). También existe `alex` para pruebas
-  del equipo. Son cuentas de demostración
-  con datos ficticios: se rota y se retira al terminar el evento.
-- Estado: login, alta de personal y tableros por rol (feature 001). Catálogo, ventas, alertas y reportes llegan con las features 002 a 005.
+  del equipo. Son cuentas de demostración con datos ficticios: se rotan y se retiran al terminar el evento.
+- Estado: **las 6 features implementadas y desplegadas** — autenticación y roles, catálogo y lotes,
+  venta FEFO con escáner (detector nativo del navegador + Quagga de respaldo), alertas y combos,
+  batch nocturno con data lake, e interfaz responsive con tablero del dueño.
 
 ## Inicio rápido
 1. Requisitos: Python 3.12, Node 22 (solo para diagramas), AWS CLI v2, AWS CDK v2

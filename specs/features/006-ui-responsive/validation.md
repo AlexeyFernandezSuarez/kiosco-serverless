@@ -1,7 +1,7 @@
 # Validación — Spec 006
 
 ## Entorno
-- Rama: `feature/ui-responsive`
+- Rama: `feature/ui-responsive` (fusionada en `develop` el 14/12)
 - Fecha: 2026-12-14
 - Verificación: capturas a 500 px (mínimo de ventana que impone Chrome) y 1280 px con Chrome DevTools;
   prueba end-to-end `14/14` con el usuario `alex`.

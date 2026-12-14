@@ -11,7 +11,8 @@ negocio nocturna sin administrar servidores.
 - Última actualización: 2026-12-14
 
 ## Stack y estructura
-- Stack: Python 3.12, Flask 3, Mangum, Jinja2, QuaggaJS; AWS CDK (Python) para infraestructura
+- Stack: Python 3.12, Flask 3, Mangum, Jinja2, QuaggaJS y `BarcodeDetector` nativo; AWS CDK (Python)
+  para infraestructura
 - Datos: DynamoDB (tabla única + GSIs) para OLTP; S3 + Parquet + Glue + Athena para analítica
 - Batch: PySpark en AWS Glue, orquestado por EventBridge Scheduler + Step Functions
 - Arquitectura: monolito modular por capas (interfaz → aplicación → dominio → infraestructura)

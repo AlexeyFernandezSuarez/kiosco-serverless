@@ -12,13 +12,15 @@
 
 ## Comandos
 ```bash
-pytest                       # 131 pruebas (unidad, aplicación, contrato, integración)
+pytest                       # 151 pruebas: 139 de app (unidad, aplicación, contrato, integración) y 12 de pipelines
 pytest tests/domain          # solo reglas puras, sin AWS
 pytest tests/pipelines       # transformaciones Spark (requiere pyspark y Java)
 ruff check . && ruff format --check .
+node --check app/static/javascript/*.js   # sintaxis del JavaScript
+python scripts/cleanup_demo.py            # borra los datos que deja el E2E
 
 # End-to-end contra el entorno real (no corre en CI: necesita credenciales y datos)
-python scripts/e2e.py --url https://d1auin308obwv.cloudfront.net --user flor --password ...
+python scripts/e2e.py --url https://d1auin308obwv.cloudfront.net --user alex --password ...
 ```
 
 ### End-to-end
