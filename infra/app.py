@@ -21,6 +21,7 @@ import os
 
 import aws_cdk as cdk
 from stacks.api_stack import KioscoApiStack
+from stacks.batch_stack import KioscoBatchStack
 from stacks.data_stack import KioscoDataStack
 from stacks.inventory_stack import KioscoInventoryStack
 
@@ -50,6 +51,14 @@ KioscoApiStack(
     data=data_stack,
     env=environment,
     description="API HTTP (Flask + Mangum) y CloudFront para inventario y ventas",
+)
+
+KioscoBatchStack(
+    app,
+    "KioscoBatch",
+    data=data_stack,
+    env=environment,
+    description="Glue + Step Functions + Scheduler + Athena: batch nocturno y lake",
 )
 
 KioscoInventoryStack(

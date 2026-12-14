@@ -7,7 +7,7 @@ puede detectar eso; moto sí, porque ejecuta la transacción de verdad.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 import boto3
 import pytest
@@ -61,7 +61,7 @@ def _sale() -> tuple[Sale, SaleLine]:
         revenue_cents=1_500,
         cost_cents=1_000,
         business_date=date(2026, 12, 14),
-        at=datetime(2026, 12, 14, 15, 0, tzinfo=UTC),
+        at=datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc),
     )
     line = SaleLine(
         product_id="prd_1", lot_id="lot_1", units=1, price_cents=1_500, cost_cents=1_000

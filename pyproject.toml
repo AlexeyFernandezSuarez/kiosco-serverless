@@ -6,7 +6,10 @@ exclude = ["legacy", ".venv", "cdk.out", ".git"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["E501"]  # el largo de línea lo controla el formateador
+ignore = [
+    "E501",  # el largo de línea lo controla el formateador
+    "UP017",  # datetime.UTC no existe en Python 3.10 (runtime de Glue)
+]
 
 [tool.ruff.format]
 quote-style = "double"

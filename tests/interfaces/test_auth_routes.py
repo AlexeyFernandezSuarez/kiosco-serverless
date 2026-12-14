@@ -6,7 +6,7 @@ códigos de error sin levantar un servidor.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.config import Config
 from app.domain.audit import AuditAction
@@ -103,7 +103,7 @@ def test_sesion_caducada_pide_login_otra_vez(client) -> None:
     login(client, "juan", "empleado-123")
 
     with client.session_transaction() as session:
-        session["started_at"] = (datetime.now(UTC) - timedelta(hours=9)).isoformat()
+        session["started_at"] = (datetime.now(timezone.utc) - timedelta(hours=9)).isoformat()
 
     response = client.get("/rol_empleado")
 

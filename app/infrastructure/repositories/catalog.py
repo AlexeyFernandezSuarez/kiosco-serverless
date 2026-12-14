@@ -13,7 +13,7 @@ sale del orden natural, sin filtros ni ordenamientos en memoria.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 from uuid import uuid4
 
 from app.domain.catalog import Lot, Product, Supplier
@@ -71,7 +71,7 @@ class DynamoProductRepository:
             }
         )
         if previous_price_cents is not None and previous_price_cents != product.sale_price_cents:
-            now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+            now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
             self._table.put_item(
                 Item={
                     "pk": f"PRODUCT#{product.product_id}",
@@ -155,7 +155,7 @@ class DynamoLotRepository:
                 "expiry_date": expiry,
                 "location": lot.location,
                 "status": lot.status,
-                "received_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                "received_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
                 "gsi2pk": f"EXPIRY#{expiry}",
                 "gsi2sk": f"LOT#{lot.lot_id}#{lot.product_id}",
             }

@@ -49,6 +49,23 @@ Reglas: Snappy, `dt=` como última partición, sin carpetas vacías sin esquema.
 - Las alertas se escriben con clave determinista `ALERT#<lot_id>`: repetir no duplica.
 - `batch_runs` registra cada intento; el estado final es el último.
 
+## Notas de implementación (verificadas en AWS)
+
+- **Ruta con partición**: el job escribe en `costs/dt=YYYY-MM-DD/` con `mode=overwrite`.
+  La partición va en la ruta, no con `partitionBy`, porque cada corrida reescribe solo
+  su carpeta y repetir una fecha deja exactamente las mismas filas.
+- **Tipos**: DynamoDB guarda números como `N`; el `Decimal` aparece recién al
+  deserializar con boto3. El job normaliza en el borde (`pipelines/normalize.py`) y
+  declara el esquema de Spark, para que el Parquet sea `bigint` y coincida con Athena.
+- **Athena sin crawler**: las tres tablas usan *partition projection* sobre `dt`, con
+  `dt` declarado como partition key. Sin esa clave, la columna no existe para Athena.
+- **Runtime**: Glue 4.0 corre Python 3.10; el código no debe usar APIs de 3.11+
+  (`datetime.UTC`) ni depender de paquetes fuera del zip.
+- **Empaquetado**: `scripts/build_pipelines.py` zipea todo `pipelines/*.py` como
+  `--extra-py-files`; el `--script` es `pipelines/entry.py`.
+- **Sin `SystemExit` en el entrypoint**: Glue lo interpreta como corrida fallida aunque
+  el trabajo haya terminado.
+
 ## Fallos
 | Fallo | Comportamiento |
 |---|---|

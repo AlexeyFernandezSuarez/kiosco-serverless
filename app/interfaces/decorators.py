@@ -8,7 +8,7 @@ cliente de pruebas de Flask.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from functools import wraps
 from typing import Any
 
@@ -53,7 +53,7 @@ def _session_is_valid() -> bool:
         started_at = datetime.fromisoformat(started_raw)
     except ValueError:
         return False
-    if session_expired(started_at, datetime.now(UTC)):
+    if session_expired(started_at, datetime.now(timezone.utc)):
         return False
 
     # El usuario pudo ser eliminado, deshabilitado o tener las sesiones revocadas.

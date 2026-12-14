@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -16,7 +16,7 @@ from app.application.catalog import (
 from app.domain.audit import AuditAction
 from app.domain.errors import ConflictError, ForbiddenError, NotFoundError, ValidationError
 
-NOW = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
+NOW = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
 
 
 def _product(catalog, actor, **overrides):

@@ -91,6 +91,7 @@ class DynamoSaleRepository:
                                 "units": _attr(line.units),
                                 "price_cents": _attr(line.price_cents),
                                 "cost_cents": _attr(line.cost_cents),
+                                "business_date": _attr(sale.business_date.isoformat()),
                             },
                         }
                     },

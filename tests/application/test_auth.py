@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -11,7 +11,7 @@ from app.domain.audit import AuditAction
 from app.domain.errors import AuthError, ConflictError, ForbiddenError, ValidationError
 from app.domain.user import Role, User
 
-NOW = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
+NOW = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
 
 
 def test_login_correcto_devuelve_usuario_y_audita(users, audit, employee) -> None:

@@ -6,7 +6,7 @@ Los errores de dominio ya traen su código; el manejador global los convierte.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from flask import (
     Blueprint,
@@ -41,7 +41,7 @@ LANDING_BY_ROLE = {
 
 def _now() -> datetime:
     """Momento actual en UTC. Se aísla para poder falsearlo en pruebas."""
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _source_ip() -> str:

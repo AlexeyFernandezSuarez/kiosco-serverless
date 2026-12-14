@@ -7,7 +7,7 @@ Los errores previstos se muestran con su código HTTP real (409 para duplicados,
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 from flask import (
     Blueprint,
@@ -35,7 +35,7 @@ bp = Blueprint("catalog", __name__)
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _ip() -> str:

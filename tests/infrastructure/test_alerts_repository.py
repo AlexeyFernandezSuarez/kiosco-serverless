@@ -7,7 +7,7 @@ Un doble en memoria no reproduce la proyección del índice; moto sí.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 import boto3
 import pytest
@@ -59,7 +59,7 @@ def _alert(alert_id: str = "alrt_lot_1") -> dict:
         "expiry_date": date(2026, 12, 18),
         "quantity": 5,
         "status": "OPEN",
-        "created_at": datetime(2026, 12, 14, 15, 0, tzinfo=UTC),
+        "created_at": datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc),
     }
 
 

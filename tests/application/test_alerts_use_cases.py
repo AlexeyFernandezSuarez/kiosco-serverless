@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -17,7 +17,7 @@ from app.application.alerts import (
 from app.application.catalog import create_product, create_supplier, receive_purchase
 from app.domain.errors import ForbiddenError, NotFoundError
 
-NOW = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+NOW = datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc)
 TODAY = date(2026, 12, 14)
 
 

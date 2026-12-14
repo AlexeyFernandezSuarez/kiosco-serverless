@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 from app.domain.catalog import Lot, Product
 from app.domain.sales import build_sale, business_date, choose_lot
@@ -73,7 +73,7 @@ def test_si_todo_esta_vencido_no_hay_lote() -> None:
 def test_la_venta_congela_precio_del_producto_y_costo_del_lote() -> None:
     product = _product(price=1_500)
     lot = _lot("a", date(2026, 12, 20), cost=1_100)
-    now = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+    now = datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc)
 
     sale, line = build_sale(sale_id="sale_1", product=product, lot=lot, user_id="usr_1", now=now)
 
@@ -86,6 +86,6 @@ def test_la_venta_congela_precio_del_producto_y_costo_del_lote() -> None:
 
 def test_la_fecha_comercial_es_la_del_kiosco_no_utc() -> None:
     """A las 02:00 UTC del día 15 en Buenos Aires todavía es el día 14."""
-    now = datetime(2026, 12, 15, 2, 0, tzinfo=UTC)
+    now = datetime(2026, 12, 15, 2, 0, tzinfo=timezone.utc)
 
     assert business_date(now) == date(2026, 12, 14)

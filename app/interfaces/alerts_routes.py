@@ -9,7 +9,7 @@ Referencia: `specs/features/004-alertas-ofertas/spec.md`.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from flask import (
     Blueprint,
@@ -40,7 +40,7 @@ bp = Blueprint("alerts", __name__)
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _actor() -> User:

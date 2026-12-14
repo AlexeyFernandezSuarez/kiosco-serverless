@@ -5,9 +5,12 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- Features 001 a 004 implementadas (auth, catálogo, venta FEFO y alertas/combos): 111 pruebas.
+- **Las cinco features implementadas y desplegadas**: 130 pruebas (114 app + 16 pipelines).
+- Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
+  `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
+- Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: feature 005 (batch PySpark + data lake: costos promedio, históricos y Athena).
+- Siguiente: revisar el guion de demo/video y el README con el estado final.
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
   API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `flor`).
 - Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.
@@ -39,6 +42,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La consulta FEFO original usa `ORDER BY FECHAVENCIMIENTO ASC`; en DynamoDB eso va en la sort key.
 - Glue tarda 1–3 min en arrancar: nunca presentar el batch como síncrono en una demo.
 - CloudFront + API Gateway + Lambda: los estáticos salen de S3, no atraviesan Flask.
+- Glue 4.0 corre Python 3.10: nada de `datetime.UTC` (ruff lo reescribe si el target es 3.12).
+- El índice KEYS_ONLY devuelve solo claves: hay que leer el ítem completo (pasó 2 veces).
+- El zip de Glue debe incluir todo `pipelines/*.py`; una lista hardcodeada dejó afuera un módulo.
 - `zoneinfo` no tiene base de zonas en Windows: la fecha comercial usa un huso fijo UTC-3
   (Argentina sin horario de verano desde 2009).
 - El GSI `barcode-index` proyecta solo claves + 3 atributos: la búsqueda devuelve el
@@ -47,7 +53,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
 
 ## Próximos pasos
-- [x] Features 001 a 004 implementadas con 111 pruebas (ver `validation.md`).
+- [x] Las cinco features implementadas (ver `validation.md` de cada spec).
 - [x] Diagramas drawio generados (falta exportar PNG).
 - [x] Repositorio público creado con `main` + `develop`.
 

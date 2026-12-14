@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 from app.application.alerts import list_open, refresh_alerts
 from app.application.catalog import create_product, create_supplier, receive_purchase
 
-NOW = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+NOW = datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc)
 TODAY = date(2026, 12, 14)
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -64,7 +64,7 @@ def test_contrasena_en_el_limite_se_acepta() -> None:
 
 def test_sesion_vigente_y_caducada() -> None:
     """La caducidad es absoluta: 8 horas desde el inicio."""
-    now = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
+    now = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
 
     assert not session_expired(now - timedelta(hours=7), now)
     assert session_expired(now - timedelta(hours=8), now)

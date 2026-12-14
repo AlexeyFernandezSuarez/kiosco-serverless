@@ -9,7 +9,7 @@ Referencia: `specs/features/003-venta-fefo/spec.md`.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
@@ -24,7 +24,7 @@ bp = Blueprint("sales", __name__)
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _actor() -> User:
