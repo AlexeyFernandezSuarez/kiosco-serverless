@@ -40,6 +40,8 @@ acertó hasta que aparece el resultado.
   correspondiente además del aviso general.
 - FR-7: EL SISTEMA DEBE respetar `prefers-reduced-motion` y mantener un contraste mínimo AA en textos
   y controles.
+- FR-9: CUANDO el dueño inicia sesión, EL SISTEMA DEBE mostrarle un resumen con las ventas del
+  día, los productos por reponer y los que están por vencer, con acceso directo a cada pantalla.
 - FR-8: CUANDO el dueño va a crear un producto, EL SISTEMA DEBE permitir leer el código de barras con
   la cámara del dispositivo y DEBE completar el campo sin que se escriba a mano, cerrando la cámara
   al confirmar la lectura.

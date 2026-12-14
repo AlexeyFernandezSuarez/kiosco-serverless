@@ -8,6 +8,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - **Seis features implementadas y desplegadas**: 121 pruebas de app + 12 de pipelines (133).
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
+- Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
+- Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.

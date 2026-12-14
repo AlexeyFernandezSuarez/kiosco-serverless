@@ -111,6 +111,13 @@ class FakeSaleRepository:
         self.sales: list[Sale] = []
         self.fail_with_conflict = False
 
+    def list_by_date(self, business_date) -> list[dict]:
+        return [
+            {"sale_id": sale.sale_id, "units": sale.units, "revenue_cents": sale.revenue_cents}
+            for sale in self.sales
+            if sale.business_date == business_date
+        ]
+
     def register(self, sale: Sale, line: SaleLine, lot: Lot) -> None:
         if self.fail_with_conflict:
             raise ConflictError("Ese producto se quedó sin stock. Volvé a escanear.")

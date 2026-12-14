@@ -38,5 +38,6 @@
 APPROVED con dos verificaciones pendientes en teléfono real (recuadro y contraste).
 
 ## Pendientes
-- Confirmar el recuadro en un teléfono con cámara.
+- Confirmar el recuadro y el escaneo de alta de producto en un teléfono con cámara.
 - Llevar los errores de formulario junto al campo (hoy van arriba, como aviso general).
+- Medir contraste AA con herramienta (hoy estimado a ojo).

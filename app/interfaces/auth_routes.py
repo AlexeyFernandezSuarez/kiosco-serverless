@@ -27,7 +27,10 @@ from app.application.auth import (
 from app.application.auth import (
     logout as logout_use_case,
 )
+from app.application.dashboard import summary as dashboard_summary
 from app.domain.errors import DomainError, ValidationError
+from app.domain.money import format_cents
+from app.domain.sales import business_date
 from app.domain.user import Role
 from app.interfaces.decorators import SESSION_STARTED_AT, current_user, require_role
 
@@ -176,8 +179,21 @@ def _current_domain_user():
 @bp.get("/dashboard/jefe")
 @require_role(Role.JEFE)
 def dashboard_jefe():
-    """Tablero del dueño."""
-    return render_template("dashboard_jefe.html", user=current_user())
+    """Tablero del dueño: stock bajo, vencimientos y ventas del día."""
+    data = dashboard_summary(
+        current_app.extensions["products_repo"],
+        current_app.extensions["lots_repo"],
+        current_app.extensions["alerts_repo"],
+        current_app.extensions["sales_repo"],
+        today=business_date(_now()),
+        now=_now(),
+    )
+    return render_template(
+        "dashboard_jefe.html",
+        user=current_user(),
+        data=data,
+        money=format_cents,
+    )
 
 
 @bp.get("/rol_empleado")

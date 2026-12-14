@@ -163,3 +163,16 @@ def test_las_paginas_html_no_se_cachean(client) -> None:
 def test_el_token_csrf_no_caduca_por_tiempo(app) -> None:
     """El login puede quedar abierto en el mostrador: la sesión marca el límite real."""
     assert app.config["WTF_CSRF_TIME_LIMIT"] is None
+
+
+def test_el_duenio_ve_el_tablero_con_resumen(client) -> None:
+    """La pantalla de entrada muestra ventas del día, reposición y vencimientos."""
+    login(client, "rosa", "duenio-1234")
+
+    response = client.get("/dashboard/jefe")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Ventas de hoy" in html
+    assert "Para reponer" in html
+    assert "Por vencer" in html

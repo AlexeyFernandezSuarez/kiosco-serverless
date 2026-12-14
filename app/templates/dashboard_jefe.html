@@ -1,11 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Tablero · Kiosco{% endblock %}
-{% block content %}
-  <h1>Hola, {{ user.person_name }}</h1>
-  <p class="muted">Tablero del dueño. Las features 002 a 005 agregan catálogo, ventas, alertas y reportes.</p>
 
+{% block content %}
+  {# Textos con cantidad: "1 venta" / "3 ventas", sin paréntesis raros. #}
+  {% macro cuantos(count, one, many) %}{{ count }} {{ one if count == 1 else many }}{% endmacro %}
+
+  <h1>Hola, {{ user.person_name }}</h1>
+  <p class="muted">Así está el kiosco hoy.</p>
+
+  <section class="card">
+    <div class="card-top">
+      <span class="eyebrow">Ventas de hoy</span>
+      <span class="chip high">{{ cuantos(data.today.sales, "venta", "ventas") }}</span>
+    </div>
+    <h2 style="margin:0">$ {{ money(data.today.revenue_cents) }}</h2>
+    <p class="muted" style="margin:0">
+      {{ cuantos(data.today.units, "unidad vendida", "unidades vendidas") }} ·
+      {{ cuantos(data.products, "producto en catálogo", "productos en catálogo") }}
+    </p>
+  </section>
+
+  <h2>Para reponer{% if data.low_stock_count %} <span class="muted small">({{ data.low_stock_count }})</span>{% endif %}</h2>
+  {% if data.low_stock %}
+    <ul class="menu">
+      {% for item in data.low_stock %}
+        <li><a href="{{ url_for('catalog.products') }}"><div><h3>{{ item.name }}</h3><span>Quedan {{ item.qty }}</span></div><strong>›</strong></a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Nada por debajo de 5 unidades.</p>
+  {% endif %}
+
+  <h2>Por vencer{% if data.alerts_count %} <span class="muted small">({{ data.alerts_count }})</span>{% endif %}</h2>
+  {% if data.alerts %}
+    <ul class="menu">
+      {% for alert in data.alerts %}
+        <li><a href="{{ url_for('alerts.expiry_alerts') }}"><div><h3>{{ alert.product_name }}</h3><span>Vence el {{ alert.expiry_date }} · {{ cuantos(alert.days_left, "día", "días") }}</span></div><strong>›</strong></a></li>
+      {% endfor %}
+    </ul>
+    {% if data.alerts_count > data.alerts|length %}
+      <p class="small"><a href="{{ url_for('alerts.expiry_alerts') }}">Ver todas las alertas</a></p>
+    {% endif %}
+  {% else %}
+    <p class="muted">Sin productos por vencer en los próximos días.</p>
+  {% endif %}
+
+  <h2>Atajos</h2>
   <ul class="menu">
-    <li><a href="{{ url_for('auth.register') }}">Alta de personal</a></li>
-    <li><a href="{{ url_for('auth.rol_empleado') }}">Ir a ventas</a></li>
+    <li><a href="{{ url_for('sales.scanner') }}"><div><h3>Vender</h3><span>Escanear y confirmar</span></div><strong>›</strong></a></li>
+    <li><a href="{{ url_for('catalog.purchase') }}"><div><h3>Recibir compra</h3><span>Cargar un lote con vencimiento</span></div><strong>›</strong></a></li>
+    <li><a href="{{ url_for('catalog.admin') }}"><div><h3>Administración</h3><span>Precios, proveedores y personal</span></div><strong>›</strong></a></li>
   </ul>
 {% endblock %}

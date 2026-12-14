@@ -78,6 +78,9 @@ class LotRepository(Protocol):
 class SaleRepository(Protocol):
     """Registro de ventas con descuento atómico de stock."""
 
+    def list_by_date(self, business_date) -> list[dict]:
+        """Devuelve las ventas (cabeceras) de una fecha comercial."""
+
     def register(self, sale: Sale, line: SaleLine, lot: Lot) -> None:
         """Registra la venta y descuenta una unidad del lote.
 

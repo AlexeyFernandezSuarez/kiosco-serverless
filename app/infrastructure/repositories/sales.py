@@ -36,6 +36,22 @@ class DynamoSaleRepository:
         # cualquier ConditionExpression numérica falla con "operand type: M".
         self._client = boto3.client("dynamodb", region_name=table.meta.client.meta.region_name)
 
+    def list_by_date(self, business_date) -> list[dict]:
+        """Lista las cabeceras de venta de una fecha comercial.
+
+        Es un scan filtrado: el kiosco vende decenas de veces por día, no millones.
+        """
+        response = self._table.scan(
+            FilterExpression="entity = :entity AND business_date = :date",
+            ExpressionAttributeValues={
+                ":entity": "SALE",
+                ":date": business_date.isoformat()
+                if hasattr(business_date, "isoformat")
+                else str(business_date),
+            },
+        )
+        return response.get("Items", [])
+
     def register(self, sale: Sale, line: SaleLine, lot: Lot) -> None:
         """Registra la venta y descuenta una unidad del lote en una transacción.
 
