@@ -52,6 +52,8 @@
     hideMessage();
     resultEl.hidden = true;
     currentBarcode = code;
+    // La consulta tarda: el mensaje evita que parezca que el toque no hizo nada.
+    showMessage("Buscando el código " + code + "…", "info");
     try {
       const data = await api("/scanner/lookup", { barcode: code });
       nameEl.textContent = data.product.name;
@@ -65,6 +67,7 @@
         expiredEl.textContent = data.expired_lots + " lote(s) vencido(s) con stock: revisalos antes de vender.";
       }
       confirmBtn.disabled = data.stock <= 0;
+      hideMessage();
       resultEl.hidden = false;
     } catch (error) {
       showMessage(error.message, "error");
@@ -73,6 +76,8 @@
 
   async function confirmSale() {
     if (!currentBarcode) return;
+    const label = confirmBtn.textContent;
+    confirmBtn.textContent = "Confirmando…";
     confirmBtn.disabled = true;
     try {
       const data = await api("/venta/confirmar", { barcode: currentBarcode });
@@ -82,8 +87,10 @@
       );
       resultEl.hidden = true;
       currentBarcode = "";
+      confirmBtn.textContent = label;
     } catch (error) {
       showMessage(error.message, "error");
+      confirmBtn.textContent = label;
       confirmBtn.disabled = false;
     }
   }

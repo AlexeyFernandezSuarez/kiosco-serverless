@@ -5,7 +5,7 @@
   <h1>Registrar compra</h1>
   <p class="muted">Cada compra crea un lote con su costo y su vencimiento. Ese lote es el que FEFO va a consumir primero.</p>
 
-  <form method="post" action="{{ url_for('catalog.purchase') }}" class="card">
+  <form method="post" action="{{ url_for('catalog.purchase') }}" class="card" data-busy-label="Registrando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="barcode">Código de barras del producto</label>

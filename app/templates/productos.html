@@ -11,26 +11,35 @@
   <h1>Productos</h1>
   <p class="muted">Stock total por producto. El detalle por lote y FEFO llega con la feature 003.</p>
 
-  <table class="table">
-    <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
-    <tbody>
-      {% for row in rows %}
-        <tr>
-          <td data-label="Código">{{ row.product.barcode }}</td>
-          <td data-label="Producto">{{ row.product.name }}</td>
-          <td data-label="Categoría">{{ row.product.category }}</td>
-          <td data-label="Precio">$ {{ money(row.product.sale_price_cents) }}</td>
-          <td data-label="Stock">{{ row.stock }}</td>
-        </tr>
+  {% if rows %}
+    <table class="table">
+      <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td data-label="Código">{{ row.product.barcode }}</td>
+            <td data-label="Producto">{{ row.product.name }}</td>
+            <td data-label="Categoría">{{ row.product.category }}</td>
+            <td data-label="Precio">$ {{ money(row.product.sale_price_cents) }}</td>
+            <td data-label="Stock">{{ row.stock }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty">
+      <p><strong>Todavía no hay productos cargados.</strong></p>
+      {% if can_create %}
+        <p class="muted">Cargá el primero con el formulario de abajo.</p>
       {% else %}
-        <tr><td colspan="5" class="muted">Todavía no hay productos cargados.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+        <p class="muted">Pedile al dueño que cargue el catálogo.</p>
+      {% endif %}
+    </div>
+  {% endif %}
 
   {% if can_create %}
     <h2>Nuevo producto</h2>
-    <form method="post" action="{{ url_for('catalog.products') }}" class="card">
+    <form method="post" action="{{ url_for('catalog.products') }}" class="card" data-busy-label="Creando…">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field-row">
         <label for="barcode">Código de barras</label>

@@ -5,6 +5,12 @@
   <h1>Precios</h1>
   <p class="muted">Cada cambio queda en el historial con su actor y su fecha.</p>
 
+  {% if not products %}
+    <div class="empty">
+      <p><strong>Todavía no hay productos para cambiar de precio.</strong></p>
+      <p class="muted"><a href="{{ url_for('catalog.products') }}">Cargá un producto</a> y volvé a esta pantalla.</p>
+    </div>
+  {% else %}
   <table class="table">
     <thead><tr><th>Producto</th><th>Precio actual</th><th>Nuevo precio</th></tr></thead>
     <tbody>
@@ -14,7 +20,7 @@
           <td data-label="Producto">{{ product.name }}</td>
           <td data-label="Precio actual">$ {{ money(product.sale_price_cents) }}</td>
           <td data-label="Nuevo precio">
-            <form method="post" action="{{ url_for('catalog.prices') }}" class="inline">
+            <form method="post" action="{{ url_for('catalog.prices') }}" class="inline" data-busy-label="Actualizando…">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="product_id" value="{{ product.product_id }}">
               <input name="price" inputmode="decimal" required
@@ -28,9 +34,8 @@
             {% endif %}
           </td>
         </tr>
-      {% else %}
-        <tr><td colspan="3" class="muted">Sin productos cargados.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  {% endif %}
 {% endblock %}

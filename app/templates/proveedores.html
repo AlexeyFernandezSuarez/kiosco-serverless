@@ -4,6 +4,12 @@
 {% block content %}
   <h1>Proveedores</h1>
 
+  {% if not suppliers %}
+    <div class="empty">
+      <p><strong>Todavía no hay proveedores.</strong></p>
+      <p class="muted">Cargá el primero abajo: sin proveedor no se puede registrar una compra.</p>
+    </div>
+  {% else %}
   <table class="table">
     <thead><tr><th>Razón social</th><th>CUIT</th><th>Teléfono</th></tr></thead>
     <tbody>
@@ -13,14 +19,13 @@
           <td data-label="CUIT">{{ supplier.tax_id }}</td>
           <td data-label="Teléfono">{{ supplier.phone or "—" }}</td>
         </tr>
-      {% else %}
-        <tr><td colspan="3" class="muted">Sin proveedores cargados.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  {% endif %}
 
   <h2>Nuevo proveedor</h2>
-  <form method="post" action="{{ url_for('catalog.suppliers') }}" class="card">
+  <form method="post" action="{{ url_for('catalog.suppliers') }}" class="card" data-busy-label="Creando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="business_name">Razón social</label>
     <input id="business_name" name="business_name" required

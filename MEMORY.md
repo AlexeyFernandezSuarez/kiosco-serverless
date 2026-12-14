@@ -10,6 +10,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
+- Estados vacíos explícitos y botón de envío con “Guardando…” (evita el doble envío).
 - Errores de formulario junto al campo (con `aria-invalid`), sin perder lo escrito.
 - Compatibilidad verificada de 320 a 2560 px (docs/quality/responsive.md); Lighthouse a11y 100.
 - Corte escritorio/tablet: ancho ≥ 640 px **y** alto ≥ 460 px (teléfono apaisado = barra inferior).

@@ -166,3 +166,39 @@ def test_el_error_de_precio_aparece_en_la_fila_del_producto(client, catalog) -> 
 
     assert response.status_code == 422
     assert f'id="error-price-{product.product_id}"' in html
+
+
+def test_el_catalogo_vacio_dice_que_hacer(client) -> None:
+    login(client)
+
+    html = client.get("/productos").get_data(as_text=True)
+
+    assert "Todavía no hay productos cargados." in html
+    assert "Cargá el primero" in html
+
+
+def test_precios_sin_productos_muestra_estado_vacio(client) -> None:
+    login(client)
+
+    html = client.get("/precios").get_data(as_text=True)
+
+    assert "Todavía no hay productos para cambiar de precio." in html
+    assert "Cargá un producto" in html
+
+
+def test_proveedores_sin_datos_muestra_estado_vacio(client) -> None:
+    login(client)
+
+    html = client.get("/proveedores").get_data(as_text=True)
+
+    assert "Todavía no hay proveedores." in html
+    assert "sin proveedor no se puede registrar una compra" in html
+
+
+def test_vencimientos_sin_alertas_muestra_estado_vacio(client) -> None:
+    login(client)
+
+    html = client.get("/alerta_vencimiento").get_data(as_text=True)
+
+    assert "Nada por vencer por ahora." in html
+    assert "0 alertas abiertas" in html

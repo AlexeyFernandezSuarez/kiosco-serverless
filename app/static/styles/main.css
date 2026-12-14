@@ -197,6 +197,19 @@ select[aria-invalid="true"] {
   box-shadow: 0 0 0 1px var(--danger);
 }
 
+/* Estado vacío: dice qué falta y qué hacer, en lugar de una tabla sin filas. */
+.empty {
+  margin-top: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.empty p { margin: 0; }
+.empty p + p { margin-top: 6px; }
+.empty a { color: var(--accent); font-weight: 650; }
+
 /* -------------------------------- avisos -------------------------------- */
 
 .flash { padding: 11px 13px; border-radius: 10px; margin: 12px 0; font-size: 0.9rem; }

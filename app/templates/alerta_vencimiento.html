@@ -4,8 +4,17 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <h1>Por vencer</h1>
-  <p class="muted">{{ total }} alerta(s) abierta(s). Los combos se calculan solo si cubren el costo.</p>
+  <p class="muted">
+    {% if total == 1 %}1 alerta abierta{% else %}{{ total }} alertas abiertas{% endif %}.
+    Los combos se calculan solo si cubren el costo.
+  </p>
 
+  {% if not alerts %}
+    <div class="empty">
+      <p><strong>Nada por vencer por ahora.</strong></p>
+      <p class="muted">Acá aparecen los lotes que vencen en los próximos días, con su cantidad.</p>
+    </div>
+  {% else %}
   <table class="table">
     <thead><tr><th>Producto</th><th>Vence</th><th>Días</th><th>Cantidad</th><th>Acciones</th></tr></thead>
     <tbody>
@@ -18,7 +27,7 @@
           <td data-label="Acciones">
             {% if can_decide %}
               <button type="button" class="link" data-suggest="{{ alert.alert_id }}">Sugerir combo</button>
-              <form method="post" action="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" class="inline">
+              <form method="post" action="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" class="inline" data-busy-label="Resolviendo…">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="link">Resolver</button>
               </form>
@@ -34,11 +43,10 @@
             </td>
           </tr>
         {% endif %}
-      {% else %}
-        <tr><td colspan="5" class="muted">No hay productos por vencer en la ventana.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}

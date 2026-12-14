@@ -5,7 +5,7 @@
   <h1>Ingresar</h1>
   <p class="muted">Sistema de inventario y ventas del kiosco.</p>
 
-  <form method="post" action="{{ url_for('auth.index') }}" class="card">
+  <form method="post" action="{{ url_for('auth.index') }}" class="card" data-busy-label="Ingresando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="username">Usuario</label>

@@ -4,7 +4,7 @@
 {% block content %}
   <h1>Alta de personal</h1>
 
-  <form method="post" action="{{ url_for('auth.register') }}" class="card">
+  <form method="post" action="{{ url_for('auth.register') }}" class="card" data-busy-label="Creando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="person_name">Nombre y apellido</label>
