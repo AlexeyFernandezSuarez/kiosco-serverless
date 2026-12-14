@@ -5,7 +5,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- **Seis features implementadas y desplegadas**: 139 pruebas de app + 12 de pipelines (151).
+- **Seis features implementadas y desplegadas**: 140 pruebas de app + 12 de pipelines (152).
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
 - Autoría: Florencia es autora del sistema original y coautora de la migración (aportó negocio,
   revisión y decisiones); el repo se transferirá a su cuenta al cerrar la entrega.
@@ -14,8 +14,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
 - Cámara en formularios: `camara_campo.js` conecta cualquier campo por atributos `data-camara`
   (alta de producto y compra). Un solo componente, sin JavaScript por pantalla.
-- Escáner con dos motores: `BarcodeDetector` nativo (Android/macOS) y Quagga (iOS/Firefox/escritorio),
-  con recuadro por presencia y guía de encuadre. Diagnóstico `?debug=1`.
+- Escáner con tres motores: `BarcodeDetector` nativo (Android/macOS), ZXing en WebKit/Firefox y Quagga
+  de último respaldo; recuadro por presencia y guía. Diagnóstico `?debug=1`.
 - Leche de la demo usa `7791234567898` (EAN-13 válido). Para cambiar datos: leer el ítem **completo** por
   clave (get_item), nunca desde `barcode-index`: la proyección es parcial y un `put` borra atributos.
 - Escáner: la página Vender no cargaba `barcode.js` (cámara muerta); corregido. Área visible antes
@@ -27,7 +27,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
-- Pruebas: 151 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
+- Pruebas: 152 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
 - Informe técnico en `docs/report/Informe-Migracion.pdf` (13 páginas: portada sin número, índice clickeable con
   romanos y cuerpo desde 1; autoría compartida con Florencia como principal).
 - Diagramas exportados a PNG con el CLI de draw.io (`--export --format png --scale 2`).

@@ -98,7 +98,8 @@ app/
   application/     casos de uso y puertos
   infrastructure/  adaptadores DynamoDB/S3
   interfaces/      rutas Flask y plantillas
-  static/          CSS, JS (barcode.js, camara_campo.js, formularios.js, scanner.js), imágenes
+  static/          CSS, JS (barcode.js, detector_extra.js, zxing_detector.js, camara_campo.js,
+                   formularios.js, scanner.js) y vendor (quagga, zxing), imágenes
   templates/       Jinja2
 infra/             stacks CDK
 pipelines/         jobs PySpark + runner local

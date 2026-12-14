@@ -7,7 +7,7 @@ escribe Parquet en S3, consultado con Athena.
 
 ## Lenguajes y versiones
 - Python 3.12 (aplicación, pipelines, infraestructura)
-- JavaScript (ES2020) para el escáner del navegador (`BarcodeDetector` nativo donde existe, QuaggaJS de respaldo)
+- JavaScript (ES2020) para el escáner: `BarcodeDetector` nativo, ZXing donde no existe y Quagga de último respaldo
 - HTML5 + CSS3 (plantillas Jinja2)
 - SQL (Athena) solo para reportes
 
@@ -17,7 +17,7 @@ escribe Parquet en S3, consultado con Athena.
 | Framework web | Flask 3 | Mismas rutas y plantillas que `legacy/` |
 | Adaptador Lambda | Mangum | Envuelve la app WSGI |
 | Plantillas | Jinja2 | Sin cambios |
-| Escaneo de códigos | `BarcodeDetector` + QuaggaJS | Nativo en Android/macOS; Quagga como respaldo en iOS y Firefox. Sin costo de servidor |
+| Escaneo de códigos | `BarcodeDetector` + ZXing + QuaggaJS | Nativo en Android/macOS; ZXing en WebKit y Firefox; Quagga solo si ZXing falla. Sin costo de servidor |
 | Hashing | werkzeug `pbkdf2:sha256` | Igual que el original |
 | CSRF | Flask-WTF | Token en todo formulario que cambia estado |
 | SDK de AWS | boto3 | Solo en la capa de infraestructura |

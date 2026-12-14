@@ -352,7 +352,6 @@
     }
 
     async function iniciarNativo(gen) {
-      backend = "BarcodeDetector (nativo)";
       const soportados = await window.BarcodeDetector.getSupportedFormats();
       const formatos = FORMATOS.filter(function (f) {
         return soportados.includes(f);
@@ -493,6 +492,8 @@
     /* ------------------------------ ciclo de vida -------------------------- */
 
     function fallar(error) {
+      // Cancela cualquier decisión pendiente (por ejemplo, la carga del detector).
+      generacion += 1;
       if (initTimer) {
         clearTimeout(initTimer);
         initTimer = null;
@@ -525,37 +526,46 @@
         if (!active) fallar(new Error("TiempoDeEspera"));
       }, 12000);
 
-      const nativo =
-        typeof window.BarcodeDetector !== "undefined" &&
-        typeof window.BarcodeDetector.getSupportedFormats === "function" &&
-        navigator.mediaDevices &&
-        navigator.mediaDevices.getUserMedia;
+      // En iOS el detector ZXing se carga aparte. Se espera esa carga para no
+      // arrancar con Quagga por una carrera; en Android la promesa ya está resuelta.
+      const decidir = function () {
+        if (gen !== generacion || active) return;
+        const nativo =
+          typeof window.BarcodeDetector !== "undefined" &&
+          typeof window.BarcodeDetector.getSupportedFormats === "function";
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        fallar(new Error("SinSoporte"));
-        return;
-      }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          fallar(new Error("SinSoporte"));
+          return;
+        }
 
-      if (nativo) {
-        iniciarNativo(gen).catch(function (error) {
-          if (gen !== generacion || active) return;
-          const nombre = (error && error.name) || "";
-          // Si la cámara no abrió, reintentar con otra librería no aporta: se informa.
-          if (/NotAllowed|NotFound|NotReadable|Overconstrained|Security/.test(nombre)) {
-            fallar(error);
-            return;
-          }
-          // El detector nativo no sirve en este equipo: se usa Quagga.
-          backend = "Quagga (respaldo)";
-          try {
-            iniciarQuagga(gen);
-          } catch (e) {
-            fallar(error);
-          }
-        });
-      } else {
-        iniciarQuagga(gen);
-      }
+        if (nativo) {
+          backend = window.__zxingPolyfill
+            ? "BarcodeDetector (ZXing)"
+            : "BarcodeDetector (nativo)";
+          iniciarNativo(gen).catch(function (error) {
+            if (gen !== generacion || active) return;
+            const nombre = (error && error.name) || "";
+            // Si la cámara no abrió, reintentar con otra librería no aporta: se informa.
+            if (/NotAllowed|NotFound|NotReadable|Overconstrained|Security/.test(nombre)) {
+              fallar(error);
+              return;
+            }
+            // El detector no sirve en este equipo: se usa Quagga.
+            backend = "Quagga (respaldo)";
+            try {
+              iniciarQuagga(gen);
+            } catch (e) {
+              fallar(error);
+            }
+          });
+        } else {
+          iniciarQuagga(gen);
+        }
+      };
+
+      const listo = window.__detectorListo || Promise.resolve();
+      listo.then(decidir, decidir);
     }
 
     function stop() {

@@ -14,7 +14,7 @@ interrogatorio se redujo a confirmar y precisar. Fuente: `user` salvo donde diga
 | 6 | Batch | PySpark en Glue sobre Parquet en S3 + Athena | user |
 | 7 | Formato del lake | Parquet, particionado por `dt=` | user + auto |
 | 8 | Seguridad | `pbkdf2:sha256`, sesiones, CSRF, RBAC, auditoría | user |
-| 9 | Escaneo | Detector nativo del navegador (`BarcodeDetector`) y QuaggaJS de respaldo, sin costo de servidor | user + auto |
+| 9 | Escaneo | Detector nativo (`BarcodeDetector`), ZXing donde no existe y Quagga de último respaldo, sin costo de servidor | user + auto |
 | 10 | FEFO | Una unidad por escaneo, igual que el original | auto (fidelidad) |
 | 11 | Roles | `JEFE` y `EMPLEADO` | legacy |
 | 12 | Idioma de la documentación | Español (evento Código Facilito, México) | user |

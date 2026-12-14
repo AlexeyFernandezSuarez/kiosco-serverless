@@ -66,11 +66,12 @@ motor. La verificación final necesita un iPhone/Mac real (ver *Pendientes*).
 |---|---|---|
 | Chrome/Edge/Samsung en Android | `BarcodeDetector` nativo | Caja del detector, suavizada |
 | Chrome/Edge en macOS | `BarcodeDetector` nativo | Caja del detector |
-| Chrome/Edge en Windows/Linux | QuaggaJS | Cajas del localizador, sostenidas 600 ms |
-| Firefox (todas las plataformas) | QuaggaJS | Igual |
-| Safari en macOS e iOS | QuaggaJS | Igual |
+| Chrome/Edge en Windows/Linux | ZXing | Caja del resultado, banda sobre la línea leída |
+| Firefox (todas las plataformas) | ZXing | Igual |
+| Safari en macOS e iOS (WebKit) | ZXing | Igual; Quagga solo si ZXing no carga |
 
-Si `BarcodeDetector` existe pero falla repetidamente, el lector cambia a Quagga sin recargar.
+Si `BarcodeDetector` existe pero falla repetidamente, el lector cambia a Quagga sin recargar. Donde no
+existe (WebKit/iOS, Firefox), se carga ZXing; Quagga queda como último respaldo si ZXing no carga.
 Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. Diagnóstico con
 `?debug=1`.
 
@@ -94,7 +95,7 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).
 - Tablas como tarjetas por debajo de 640 px y como tabla desde 640 px.
 - Lighthouse móvil: accesibilidad 100, buenas prácticas 100.
-- `pytest`: 151 pruebas (139 de app + 12 de pipelines) · `scripts/e2e.py`: 14/14.
+- `pytest`: 152 pruebas (140 de app + 12 de pipelines) · `scripts/e2e.py`: 14/14.
 
 ## Pendientes
 

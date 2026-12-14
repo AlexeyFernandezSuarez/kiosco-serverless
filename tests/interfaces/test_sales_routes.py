@@ -110,3 +110,12 @@ def test_la_pantalla_de_venta_carga_el_lector_de_camara(client) -> None:
 
     assert "javascript/barcode.js" in html
     assert "javascript/scanner.js" in html
+
+
+def test_la_pantalla_de_venta_carga_el_detector_para_ios(client) -> None:
+    """Sin BarcodeDetector (iOS) se carga ZXing; el cargador debe estar en la página."""
+    login(client, "juan", "empleado-123")
+
+    html = client.get("/scanner").get_data(as_text=True)
+
+    assert "javascript/detector_extra.js" in html
