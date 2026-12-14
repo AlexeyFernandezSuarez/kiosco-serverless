@@ -9,9 +9,9 @@
     <tbody>
       {% for product in products %}
         <tr>
-          <td>{{ product.name }}</td>
-          <td>$ {{ money(product.sale_price_cents) }}</td>
-          <td>
+          <td data-label="Producto">{{ product.name }}</td>
+          <td data-label="Precio actual">$ {{ money(product.sale_price_cents) }}</td>
+          <td data-label="Nuevo precio">
             <form method="post" action="{{ url_for('catalog.prices') }}" class="inline">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="product_id" value="{{ product.product_id }}">

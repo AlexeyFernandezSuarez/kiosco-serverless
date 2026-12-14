@@ -5,7 +5,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- **Las cinco features implementadas y desplegadas**: 130 pruebas (114 app + 16 pipelines).
+- **Seis features implementadas y desplegadas**: 121 pruebas de app + 12 de pipelines (133).
+- UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
+- Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
@@ -15,7 +17,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Acceso: AWS verificado (usuario en grupo, MFA activa, simulación de permisos OK).
   GitHub: **invitación de colaborador pendiente de aceptación por Flor**.
 - Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: revisar el guion de demo/video y el README con el estado final.
+- Siguiente: confirmar el recuadro del código en un teléfono y grabar el vídeo.
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
   API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `flor`).
 - Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.

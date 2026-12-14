@@ -9,11 +9,11 @@
     <tbody>
       {% for row in rows %}
         <tr>
-          <td>{{ row.product.barcode }}</td>
-          <td>{{ row.product.name }}</td>
-          <td>{{ row.product.category }}</td>
-          <td>$ {{ money(row.product.sale_price_cents) }}</td>
-          <td>{{ row.stock }}</td>
+          <td data-label="Código">{{ row.product.barcode }}</td>
+          <td data-label="Producto">{{ row.product.name }}</td>
+          <td data-label="Categoría">{{ row.product.category }}</td>
+          <td data-label="Precio">$ {{ money(row.product.sale_price_cents) }}</td>
+          <td data-label="Stock">{{ row.stock }}</td>
         </tr>
       {% else %}
         <tr><td colspan="5" class="muted">Todavía no hay productos cargados.</td></tr>

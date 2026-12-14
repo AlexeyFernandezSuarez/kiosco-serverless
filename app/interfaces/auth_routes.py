@@ -35,7 +35,7 @@ bp = Blueprint("auth", __name__)
 
 LANDING_BY_ROLE = {
     Role.JEFE: "auth.dashboard_jefe",
-    Role.EMPLEADO: "auth.rol_empleado",
+    Role.EMPLEADO: "sales.scanner",
 }
 
 

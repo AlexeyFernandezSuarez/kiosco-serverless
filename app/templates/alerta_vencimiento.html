@@ -11,11 +11,11 @@
     <tbody>
       {% for alert in alerts %}
         <tr>
-          <td>{{ alert.product_name }}</td>
-          <td>{{ alert.expiry_date }}</td>
-          <td>{{ alert.days_left }}</td>
-          <td>{{ alert.quantity }}</td>
-          <td>
+          <td data-label="Producto">{{ alert.product_name }}</td>
+          <td data-label="Vence">{{ alert.expiry_date }}</td>
+          <td data-label="Días">{{ alert.days_left }}</td>
+          <td data-label="Cantidad">{{ alert.quantity }}</td>
+          <td data-label="Acciones">
             {% if can_decide %}
               <button type="button" class="link" data-suggest="{{ alert.alert_id }}">Sugerir combo</button>
               <form method="post" action="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" class="inline">

@@ -7,31 +7,40 @@
   <p class="muted">Apuntá la cámara al código o escribilo. El sistema elige el lote que vence primero.</p>
 
   <div class="scanner">
-    <div id="scanner-view" class="scanner-view" aria-label="Vista de la cámara"></div>
-    <div class="scanner-actions">
-      <button type="button" id="scanner-start">Encender cámara</button>
-      <button type="button" id="scanner-stop" class="link" hidden>Apagar</button>
+    <div class="scanner-placeholder" id="scanner-placeholder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4v-10Z" stroke-linejoin="round"/>
+        <circle cx="12" cy="13" r="3.2"/>
+      </svg>
+      <p class="muted">La cámara se enciende solo cuando la necesitás.</p>
+      <button type="button" id="scanner-start" class="btn-block">Encender cámara</button>
     </div>
+
+    <div class="scanner-stage" id="scanner-stage" aria-label="Vista de la cámara"></div>
+
+    <div class="scanner-actions">
+      <button type="button" id="scanner-stop" class="link" hidden>Apagar cámara</button>
+    </div>
+
+    <p class="scanner-msg" id="message" role="status" aria-live="polite" hidden></p>
   </div>
 
   <form id="manual-form" class="card">
     <label for="barcode">Código de barras</label>
     <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="7791234567890">
-    <button type="submit">Buscar</button>
+    <button type="submit" class="btn-block">Buscar</button>
   </form>
-
-  <p id="message" class="flash" hidden></p>
 
   <section id="result" class="card" hidden>
     <div class="card-top">
       <span class="eyebrow">Producto</span>
       <span class="chip high" id="result-stock"></span>
     </div>
-    <h2 id="result-name"></h2>
-    <p class="muted" id="result-price"></p>
-    <p class="muted" id="result-lot"></p>
+    <h2 id="result-name" style="margin:0"></h2>
+    <p class="muted" id="result-price" style="margin:0"></p>
+    <p class="muted" id="result-lot" style="margin:0"></p>
     <p id="result-expired" class="flash flash-error" hidden></p>
-    <button type="button" id="confirm-sale">Confirmar venta</button>
+    <button type="button" id="confirm-sale" class="btn-block">Confirmar venta</button>
   </section>
 {% endblock %}
 

@@ -12,6 +12,7 @@ Cada feature tiene estado (`draft`, `clarifying`, `approved`, `implementing`, `i
 | 003 | Venta FEFO con escaneo móvil | implemented | alta | 002 | `specs/features/003-venta-fefo/spec.md` |
 | 004 | Alertas de vencimiento y combos | implemented | media | 002, 003 | `specs/features/004-alertas-ofertas/spec.md` |
 | 005 | Batch nocturno y data lake | implemented | media | 002, 003 | `specs/features/005-batch-lake/spec.md` |
+| 006 | Interfaz responsive y encuadre del código | implemented | alta | 001-004 | `specs/features/006-ui-responsive/spec.md` |
 
 ## Backlog / ideas
 - Reportes en Athena expuestos por una API de solo lectura (post-MVP).

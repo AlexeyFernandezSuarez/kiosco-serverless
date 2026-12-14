@@ -2,43 +2,72 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Kiosco{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
 </head>
 <body>
+  {%- macro icon(name) -%}
+    {%- if name == "barcode" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v8M14 6v12M17 6v8M20 6v12" stroke-linecap="round"/></svg>
+    {%- elif name == "box" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" stroke-linejoin="round"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9" stroke-linejoin="round"/></svg>
+    {%- elif name == "cart" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h2l2.2 9.2a2 2 0 0 0 2 1.6h6.4a2 2 0 0 0 2-1.6L20 8H7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+    {%- elif name == "clock" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></svg>
+    {%- elif name == "gear" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.8l1.9 1.1M17.2 15.1l1.9 1.1M4.9 16.2l1.9-1.1M17.2 8.9l1.9-1.1" stroke-linecap="round"/></svg>
+    {%- elif name == "camera" -%}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4v-10Z" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2"/></svg>
+    {%- endif -%}
+  {%- endmacro -%}
+
+  {% set is_owner = user and user.role.value == "JEFE" %}
+
   <header class="topbar">
-    <a class="brand" href="{{ url_for('auth.root') }}">Kiosco</a>
+    <a class="brand" href="{{ url_for('auth.root') }}">{{ icon("barcode") }}Kiosco</a>
+
+    <nav class="topnav" aria-label="Navegación principal">
+      <a href="{{ url_for('sales.scanner') }}">Vender</a>
+      <a href="{{ url_for('catalog.products') }}">Productos</a>
+      <a href="{{ url_for('catalog.purchase') }}">Compras</a>
+      <a href="{{ url_for('alerts.expiry_alerts') }}">Vencimientos</a>
+      {% if is_owner %}<a href="{{ url_for('catalog.admin') }}">Administración</a>{% endif %}
+    </nav>
+
     {% if user %}
-      <nav class="links">
-        <a href="{{ url_for('sales.scanner') }}">Vender</a>
-        <a href="{{ url_for('alerts.expiry_alerts') }}">Vencimientos</a>
-        <a href="{{ url_for('catalog.products') }}">Productos</a>
-        <a href="{{ url_for('catalog.purchase') }}">Compras</a>
-        {% if user.role.value == 'JEFE' %}
-          <a href="{{ url_for('catalog.suppliers') }}">Proveedores</a>
-          <a href="{{ url_for('catalog.prices') }}">Precios</a>
-          <a href="{{ url_for('auth.register') }}">Personal</a>
-        {% endif %}
-      </nav>
-      <nav class="who">
-        <span>{{ user.person_name }} · {{ user.role.label }}</span>
+      <div class="who">
+        <span>{{ user.person_name }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="link">Salir</button>
         </form>
-      </nav>
+      </div>
     {% endif %}
   </header>
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
-        <p class="flash flash-{{ category }}">{{ message }}</p>
+        <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
       {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+
+  {% if user %}
+    <nav class="bottomnav" aria-label="Navegación inferior">
+      <a href="{{ url_for('sales.scanner') }}" {% if request.endpoint == 'sales.scanner' %}aria-current="page"{% endif %}>{{ icon("barcode") }}Vender</a>
+      <a href="{{ url_for('catalog.products') }}" {% if request.endpoint == 'catalog.products' %}aria-current="page"{% endif %}>{{ icon("box") }}Productos</a>
+      <a href="{{ url_for('catalog.purchase') }}" {% if request.endpoint == 'catalog.purchase' %}aria-current="page"{% endif %}>{{ icon("cart") }}Compras</a>
+      <a href="{{ url_for('alerts.expiry_alerts') }}" {% if request.endpoint == 'alerts.expiry_alerts' %}aria-current="page"{% endif %}>{{ icon("clock") }}Vencer</a>
+      {% if is_owner %}
+        <a href="{{ url_for('catalog.admin') }}" {% if request.endpoint == 'catalog.admin' %}aria-current="page"{% endif %}>{{ icon("gear") }}Admin</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
   {% block scripts %}{% endblock %}
 </body>
 </html>

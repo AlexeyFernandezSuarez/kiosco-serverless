@@ -23,7 +23,7 @@ def test_login_de_empleado_redirige_a_ventas(client) -> None:
     response = login(client, "juan", "empleado-123")
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/rol_empleado")
+    assert response.headers["Location"].endswith("/scanner")
 
 
 def test_login_de_duenio_redirige_al_tablero(client) -> None:
@@ -95,7 +95,7 @@ def test_logout_limpia_la_sesion_y_audita(client, audit) -> None:
 
     assert response.status_code == 302
     assert AuditAction.LOGOUT in audit.actions
-    assert client.get("/rol_empleado").status_code == 302
+    assert client.get("/scanner").status_code == 302
 
 
 def test_sesion_caducada_pide_login_otra_vez(client) -> None:
@@ -105,7 +105,7 @@ def test_sesion_caducada_pide_login_otra_vez(client) -> None:
     with client.session_transaction() as session:
         session["started_at"] = (datetime.now(timezone.utc) - timedelta(hours=9)).isoformat()
 
-    response = client.get("/rol_empleado")
+    response = client.get("/scanner")
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/index")
@@ -118,11 +118,11 @@ def test_usuario_eliminado_pierde_la_sesion(client, users) -> None:
     dado de baja seguiría entrando hasta que caducara la sesión.
     """
     login(client, "juan", "empleado-123")
-    assert client.get("/rol_empleado").status_code == 200
+    assert client.get("/scanner").status_code == 200
 
     users._items.pop("juan")
 
-    response = client.get("/rol_empleado")
+    response = client.get("/scanner")
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/index")
@@ -135,7 +135,7 @@ def test_usuario_deshabilitado_pierde_la_sesion(client, users) -> None:
     login(client, "juan", "empleado-123")
     users.put(replace(users.get_by_username("juan"), status="INACTIVO"))
 
-    assert client.get("/rol_empleado").status_code == 302
+    assert client.get("/scanner").status_code == 302
 
 
 def test_csrf_obligatorio_cuando_esta_activo(users, audit) -> None:

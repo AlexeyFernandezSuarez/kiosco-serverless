@@ -8,7 +8,8 @@ combos sugeridos e inteligencia de negocio nocturna.
 ## Demo
 
 - URL: **https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com**
-- Usuario demo: `flor` · contraseña: `kiosco-flor-2026` (rol dueño). Es una cuenta de demostración
+- Usuario demo: `flor` · contraseña: `kiosco-flor-2026` (rol dueño). También existe `alex` para pruebas
+  del equipo. Son cuentas de demostración
   con datos ficticios: se rota y se retira al terminar el evento.
 - Estado: login, alta de personal y tableros por rol (feature 001). Catálogo, ventas, alertas y reportes llegan con las features 002 a 005.
 

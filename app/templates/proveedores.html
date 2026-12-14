@@ -8,9 +8,9 @@
     <tbody>
       {% for supplier in suppliers %}
         <tr>
-          <td>{{ supplier.business_name }}</td>
-          <td>{{ supplier.tax_id }}</td>
-          <td>{{ supplier.phone or "—" }}</td>
+          <td data-label="Razón social">{{ supplier.business_name }}</td>
+          <td data-label="CUIT">{{ supplier.tax_id }}</td>
+          <td data-label="Teléfono">{{ supplier.phone or "—" }}</td>
         </tr>
       {% else %}
         <tr><td colspan="3" class="muted">Sin proveedores cargados.</td></tr>

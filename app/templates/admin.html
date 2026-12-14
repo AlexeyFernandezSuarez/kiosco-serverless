@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Administración · Kiosco{% endblock %}
+{% block content %}
+  <h1>Administración</h1>
+  <p class="muted">Lo que no se usa todos los días, en un solo lugar.</p>
+
+  <ul class="menu">
+    <li>
+      <a href="{{ url_for('catalog.prices') }}">
+        <div><h3>Precios</h3><span>Cambiar el precio de venta</span></div>
+        <strong>›</strong>
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('catalog.suppliers') }}">
+        <div><h3>Proveedores</h3><span>Altas y contacto</span></div>
+        <strong>›</strong>
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('auth.register') }}">
+        <div><h3>Personal</h3><span>Crear empleados y dueños</span></div>
+        <strong>›</strong>
+      </a>
+    </li>
+  </ul>
+{% endblock %}

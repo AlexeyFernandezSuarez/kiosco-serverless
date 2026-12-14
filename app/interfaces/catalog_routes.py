@@ -112,6 +112,13 @@ def products():
     )
 
 
+@bp.get("/admin")
+@require_role(Role.JEFE)
+def admin():
+    """Menú de las tareas poco frecuentes: precios, proveedores y personal."""
+    return render_template("admin.html", user=current_user())
+
+
 @bp.route("/proveedores", methods=["GET", "POST"])
 @require_role(Role.JEFE)
 def suppliers():
