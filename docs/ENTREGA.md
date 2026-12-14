@@ -26,7 +26,7 @@ mainframe IBM LinuxONE (Flask + DB2 + COBOL) a AWS serverless. El dueño escanea
 celular, el sistema descuenta siempre el lote que vence primero (FEFO) y avisa antes de que el
 producto se pierda, sugiriendo combos que cubren el costo. El estado transaccional vive en DynamoDB;
 cada noche AWS Glue procesa los datos con PySpark y escribe Parquet en S3, consultable con Athena.
-Incluye 133 pruebas automatizadas y una prueba end-to-end de 14 comprobaciones contra el entorno real.
+Incluye 144 pruebas automatizadas y una prueba end-to-end de 14 comprobaciones contra el entorno real.
 
 ### Descripción corta (si el campo limita a ~200 caracteres)
 
@@ -57,7 +57,7 @@ Step Functions, EventBridge Scheduler, Athena, CloudWatch, Secrets Manager, IAM 
 | 1:00–2:00 | Compra de un lote, **escaneo desde el teléfono** y venta FEFO (se ve el lote elegido) |
 | 2:00–2:40 | Alertas: producto por vencer y combo con margen calculado en el servidor |
 | 2:40–4:00 | Arquitectura: CloudFront → API → Lambda → DynamoDB; Scheduler → Step Functions → Glue → Parquet → Athena (con la consulta real) |
-| 4:00–4:40 | Calidad y migración: 133 pruebas, 14/14 E2E, qué se reemplazó del mainframe |
+| 4:00–4:40 | Calidad y migración: 144 pruebas, 14/14 E2E, qué se reemplazó del mainframe |
 | 4:40–5:00 | Cierre: URL y repo en pantalla |
 
 ## Después del envío

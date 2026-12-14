@@ -80,7 +80,9 @@ def validate_barcode(barcode: str) -> str:
     """
     value = (barcode or "").strip()
     if not BARCODE_PATTERN.match(value):
-        raise ValidationError("El código de barras debe tener entre 8 y 14 dígitos.")
+        raise ValidationError(
+            "El código de barras debe tener entre 8 y 14 dígitos.", field="barcode"
+        )
     return value
 
 
@@ -116,13 +118,13 @@ def build_product(
     """
     clean_name = (name or "").strip()
     if not clean_name:
-        raise ValidationError("El nombre del producto es obligatorio.")
+        raise ValidationError("El nombre del producto es obligatorio.", field="name")
 
     price = (
         sale_price_cents if sale_price_cents is not None else apply_margin(cost_cents, margin_pct)
     )
     if price <= 0:
-        raise ValidationError("El precio de venta debe ser mayor que cero.")
+        raise ValidationError("El precio de venta debe ser mayor que cero.", field="price")
 
     return Product(
         product_id=product_id,
@@ -154,9 +156,9 @@ def build_supplier(
         ValidationError: si falta la razón social o la identificación fiscal.
     """
     if not (business_name or "").strip():
-        raise ValidationError("La razón social es obligatoria.")
+        raise ValidationError("La razón social es obligatoria.", field="business_name")
     if not (tax_id or "").strip():
-        raise ValidationError("La identificación fiscal es obligatoria.")
+        raise ValidationError("La identificación fiscal es obligatoria.", field="tax_id")
     return Supplier(
         supplier_id=supplier_id,
         business_name=business_name.strip(),
@@ -196,11 +198,13 @@ def build_lot(
             vencimiento es anterior a la recepción (FR-5).
     """
     if quantity <= 0:
-        raise ValidationError("La cantidad debe ser mayor que cero.")
+        raise ValidationError("La cantidad debe ser mayor que cero.", field="quantity")
     if unit_cost_cents < 0:
-        raise ValidationError("El costo no puede ser negativo.")
+        raise ValidationError("El costo no puede ser negativo.", field="unit_cost")
     if expiry_date < received_on:
-        raise ValidationError("El vencimiento no puede ser anterior a la fecha de recepción.")
+        raise ValidationError(
+            "El vencimiento no puede ser anterior a la fecha de recepción.", field="expiry"
+        )
 
     return Lot(
         lot_id=lot_id,

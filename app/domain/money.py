@@ -14,7 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.domain.errors import ValidationError
 
 
-def parse_cents(raw: str | int) -> int:
+def parse_cents(raw: str | int, field: str | None = None) -> int:
     """Convierte un monto escrito por una persona a centavos.
 
     Acepta `"1234"`, `"1234.5"`, `"1.234,50"` y `"$ 1.234,50"`. Se usa `Decimal` para
@@ -22,6 +22,7 @@ def parse_cents(raw: str | int) -> int:
 
     Args:
         raw: monto en pesos, con o sin separadores.
+        field: campo del formulario, para mostrar el error junto al control.
 
     Returns:
         int: monto en centavos.
@@ -31,7 +32,7 @@ def parse_cents(raw: str | int) -> int:
     """
     text = str(raw).strip().replace("$", "").replace(" ", "")
     if not text:
-        raise ValidationError("Falta el monto.")
+        raise ValidationError("Falta el monto.", field=field)
 
     # Formato local: punto de miles y coma decimal. Si hay ambas, la última manda.
     if "," in text and "." in text:
@@ -42,10 +43,10 @@ def parse_cents(raw: str | int) -> int:
     try:
         value = Decimal(text)
     except ArithmeticError as exc:
-        raise ValidationError(f"Monto inválido: {raw!r}") from exc
+        raise ValidationError(f"Monto inválido: {raw!r}", field=field) from exc
 
     if value < 0:
-        raise ValidationError("El monto no puede ser negativo.")
+        raise ValidationError("El monto no puede ser negativo.", field=field)
 
     return int((value * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 

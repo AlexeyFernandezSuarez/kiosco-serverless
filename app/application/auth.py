@@ -163,11 +163,11 @@ def register_employee(
 
     normalised_username = (username or "").strip().lower()
     if not normalised_username:
-        raise ValidationError("El nombre de usuario es obligatorio.")
+        raise ValidationError("El nombre de usuario es obligatorio.", field="username")
     if not (person_name or "").strip():
-        raise ValidationError("El nombre de la persona es obligatorio.")
+        raise ValidationError("El nombre de la persona es obligatorio.", field="person_name")
     if users.get_by_username(normalised_username) is not None:
-        raise ConflictError("Ese nombre de usuario ya existe.")
+        raise ConflictError("Ese nombre de usuario ya existe.", field="username")
 
     user = User(
         user_id=new_id("usr"),

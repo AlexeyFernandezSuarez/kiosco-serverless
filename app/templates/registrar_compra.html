@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_forms.html" as forms %}
 {% block title %}Registrar compra · Kiosco{% endblock %}
 {% block content %}
   <h1>Registrar compra</h1>
@@ -8,28 +9,42 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="barcode">Código de barras del producto</label>
-    <input id="barcode" name="barcode" inputmode="numeric" required>
+    <input id="barcode" name="barcode" inputmode="numeric" required
+           value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
+    {{ forms.field_error(errors, 'barcode') }}
 
     <label for="supplier_id">Proveedor</label>
-    <select id="supplier_id" name="supplier_id" required>
+    <select id="supplier_id" name="supplier_id" required{{ forms.invalid(errors, 'supplier_id') }}>
       {% for supplier in suppliers %}
-        <option value="{{ supplier.supplier_id }}">{{ supplier.business_name }}</option>
+        <option value="{{ supplier.supplier_id }}"
+          {%- if values and values.get('supplier_id') == supplier.supplier_id %} selected{% endif %}>
+          {{ supplier.business_name }}
+        </option>
       {% else %}
         <option value="">— cargá un proveedor primero —</option>
       {% endfor %}
     </select>
+    {{ forms.field_error(errors, 'supplier_id') }}
 
     <label for="quantity">Cantidad</label>
-    <input id="quantity" name="quantity" type="number" min="1" required>
+    <input id="quantity" name="quantity" type="number" min="1" required
+           value="{{ forms.value(values, 'quantity') }}"{{ forms.invalid(errors, 'quantity') }}>
+    {{ forms.field_error(errors, 'quantity') }}
 
     <label for="unit_cost">Costo unitario</label>
-    <input id="unit_cost" name="unit_cost" inputmode="decimal" required>
+    <input id="unit_cost" name="unit_cost" inputmode="decimal" required
+           value="{{ forms.value(values, 'unit_cost') }}"{{ forms.invalid(errors, 'unit_cost') }}>
+    {{ forms.field_error(errors, 'unit_cost') }}
 
     <label for="expiry">Vencimiento</label>
-    <input id="expiry" name="expiry" type="date" required>
+    <input id="expiry" name="expiry" type="date" required
+           value="{{ forms.value(values, 'expiry') }}"{{ forms.invalid(errors, 'expiry') }}>
+    {{ forms.field_error(errors, 'expiry') }}
 
     <label for="location">Ubicación</label>
-    <input id="location" name="location" placeholder="góndola A">
+    <input id="location" name="location" placeholder="góndola A"
+           value="{{ forms.value(values, 'location') }}"{{ forms.invalid(errors, 'location') }}>
+    {{ forms.field_error(errors, 'location') }}
 
     <button type="submit">Registrar lote</button>
   </form>

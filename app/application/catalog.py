@@ -81,7 +81,7 @@ def create_product(
     )
 
     if products.get_by_barcode(product.barcode) is not None:
-        raise ConflictError("Ya existe un producto con ese código de barras.")
+        raise ConflictError("Ya existe un producto con ese código de barras.", field="barcode")
 
     products.put(product)
     audit.append(
@@ -125,7 +125,7 @@ def change_price(
     if current is None:
         raise NotFoundError("Ese producto no existe.")
     if sale_price_cents <= 0:
-        raise ValidationError("El precio debe ser mayor que cero.")
+        raise ValidationError("El precio debe ser mayor que cero.", field="price")
 
     updated = Product(
         product_id=current.product_id,
@@ -233,9 +233,9 @@ def receive_purchase(
     """
     product = products.get_by_barcode((barcode or "").strip())
     if product is None:
-        raise NotFoundError("No hay un producto con ese código de barras.")
+        raise NotFoundError("No hay un producto con ese código de barras.", field="barcode")
     if suppliers.get(supplier_id) is None:
-        raise NotFoundError("Ese proveedor no existe.")
+        raise NotFoundError("Ese proveedor no existe.", field="supplier_id")
 
     lot = build_lot(
         lot_id=new_id("lot"),

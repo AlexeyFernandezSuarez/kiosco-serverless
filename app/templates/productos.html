@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_forms.html" as forms %}
 {% block title %}Productos · Kiosco{% endblock %}
 
 {% block scripts %}
@@ -35,20 +36,38 @@
         <label for="barcode">Código de barras</label>
         <button type="button" id="scan-barcode">Escanear con la cámara</button>
       </div>
-      <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required>
+      <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required
+             value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
+      {{ forms.field_error(errors, 'barcode') }}
       <div class="scanner-stage" id="product-scan-stage" aria-label="Vista de la cámara para el código"></div>
       <p class="scanner-msg" id="scan-msg" role="status" aria-live="polite" hidden></p>
+
       <label for="name">Nombre</label>
-      <input id="name" name="name" required>
+      <input id="name" name="name" required
+             value="{{ forms.value(values, 'name') }}"{{ forms.invalid(errors, 'name') }}>
+      {{ forms.field_error(errors, 'name') }}
+
       <label for="category">Categoría</label>
-      <input id="category" name="category" placeholder="GENERAL">
+      <input id="category" name="category" placeholder="GENERAL"
+             value="{{ forms.value(values, 'category') }}"{{ forms.invalid(errors, 'category') }}>
+      {{ forms.field_error(errors, 'category') }}
+
       <label for="cost">Costo</label>
-      <input id="cost" name="cost" inputmode="decimal" required>
+      <input id="cost" name="cost" inputmode="decimal" required
+             value="{{ forms.value(values, 'cost') }}"{{ forms.invalid(errors, 'cost') }}>
+      {{ forms.field_error(errors, 'cost') }}
+
       <label for="margin">Margen (%)</label>
-      <input id="margin" name="margin" inputmode="numeric" value="30" required>
+      <input id="margin" name="margin" inputmode="numeric" required
+             value="{{ forms.value(values, 'margin', '30') }}"{{ forms.invalid(errors, 'margin') }}>
+      {{ forms.field_error(errors, 'margin') }}
       <small class="muted">Si no informás precio, se calcula con el costo y el margen.</small>
+
       <label for="price">Precio de venta (opcional)</label>
-      <input id="price" name="price" inputmode="decimal">
+      <input id="price" name="price" inputmode="decimal"
+             value="{{ forms.value(values, 'price') }}"{{ forms.invalid(errors, 'price') }}>
+      {{ forms.field_error(errors, 'price') }}
+
       <button type="submit">Crear producto</button>
     </form>
   {% endif %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_forms.html" as forms %}
 {% block title %}Proveedores · Kiosco{% endblock %}
 {% block content %}
   <h1>Proveedores</h1>
@@ -22,11 +23,20 @@
   <form method="post" action="{{ url_for('catalog.suppliers') }}" class="card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="business_name">Razón social</label>
-    <input id="business_name" name="business_name" required>
+    <input id="business_name" name="business_name" required
+           value="{{ forms.value(values, 'business_name') }}"{{ forms.invalid(errors, 'business_name') }}>
+    {{ forms.field_error(errors, 'business_name') }}
+
     <label for="tax_id">CUIT / identificación fiscal</label>
-    <input id="tax_id" name="tax_id" required>
+    <input id="tax_id" name="tax_id" required
+           value="{{ forms.value(values, 'tax_id') }}"{{ forms.invalid(errors, 'tax_id') }}>
+    {{ forms.field_error(errors, 'tax_id') }}
+
     <label for="phone">Teléfono</label>
-    <input id="phone" name="phone">
+    <input id="phone" name="phone"
+           value="{{ forms.value(values, 'phone') }}"{{ forms.invalid(errors, 'phone') }}>
+    {{ forms.field_error(errors, 'phone') }}
+
     <button type="submit">Crear proveedor</button>
   </form>
 {% endblock %}

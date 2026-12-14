@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_forms.html" as forms %}
 {% block title %}Precios · Kiosco{% endblock %}
 {% block content %}
   <h1>Precios</h1>
@@ -8,6 +9,7 @@
     <thead><tr><th>Producto</th><th>Precio actual</th><th>Nuevo precio</th></tr></thead>
     <tbody>
       {% for product in products %}
+        {% set row_error = errors.get('price') if errors and error_product_id == product.product_id else None %}
         <tr>
           <td data-label="Producto">{{ product.name }}</td>
           <td data-label="Precio actual">$ {{ money(product.sale_price_cents) }}</td>
@@ -15,9 +17,15 @@
             <form method="post" action="{{ url_for('catalog.prices') }}" class="inline">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="product_id" value="{{ product.product_id }}">
-              <input name="price" inputmode="decimal" required aria-label="Nuevo precio de {{ product.name }}">
+              <input name="price" inputmode="decimal" required
+                     aria-label="Nuevo precio de {{ product.name }}"
+                     value="{{ forms.value(values, 'price') if error_product_id == product.product_id else '' }}"
+                     {%- if row_error %} aria-invalid="true" aria-describedby="error-price-{{ product.product_id }}"{% endif %}>
               <button type="submit">Actualizar</button>
             </form>
+            {% if row_error %}
+              <p class="field-error" id="error-price-{{ product.product_id }}" role="alert">{{ row_error }}</p>
+            {% endif %}
           </td>
         </tr>
       {% else %}

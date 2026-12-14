@@ -1,0 +1,17 @@
+{# Macros compartidos por los formularios.
+   El mensaje de error se pinta junto al campo que lo causó y el control queda
+   marcado con aria-invalid, para que el lector de pantalla lo anuncie. #}
+
+{% macro field_error(errors, name) -%}
+  {%- if errors and errors.get(name) -%}
+    <p class="field-error" id="error-{{ name }}" role="alert">{{ errors[name] }}</p>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro invalid(errors, name) -%}
+  {%- if errors and errors.get(name) %} aria-invalid="true" aria-describedby="error-{{ name }}"{% endif -%}
+{%- endmacro %}
+
+{% macro value(values, name, default="") -%}
+  {{- values.get(name, default) if values else default -}}
+{%- endmacro %}

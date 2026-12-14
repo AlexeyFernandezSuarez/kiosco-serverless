@@ -28,7 +28,7 @@ from app.application.auth import (
     logout as logout_use_case,
 )
 from app.application.dashboard import summary as dashboard_summary
-from app.domain.errors import DomainError, ValidationError
+from app.domain.errors import DomainError
 from app.domain.money import format_cents
 from app.domain.sales import business_date
 from app.domain.user import Role
@@ -104,18 +104,20 @@ def index():
                 source_ip=_source_ip(),
             )
         except DomainError as error:
-            # FR-2: mismo mensaje y mismo código para usuario inexistente, clave
-            # incorrecta o usuario inactivo.
+            # El aviso genérico no dice cuál dato falló: se muestra junto a la
+            # contraseña, que es el único campo que la persona puede corregir.
             return (
                 render_template(
-                    "index.html", error=error.message, username=request.form.get("username", "")
+                    "index.html",
+                    errors={"password": error.message},
+                    values=request.form,
                 ),
                 error.status_code,
             )
         _start_session(authenticated)
         return redirect(_landing_url(SessionUser.from_user(authenticated)))
 
-    return render_template("index.html", error=None, username="")
+    return render_template("index.html", errors={}, values=None)
 
 
 @bp.post("/logout")
@@ -147,14 +149,20 @@ def register():
                 now=_now(),
                 source_ip=_source_ip(),
             )
-        except ValidationError as error:
-            return render_template("register.html", user=current_user(), error=error.message), error.status_code
         except DomainError as error:
-            return render_template("register.html", user=current_user(), error=error.message), error.status_code
+            return (
+                render_template(
+                    "register.html",
+                    user=current_user(),
+                    errors={error.field or "username": error.message},
+                    values=request.form,
+                ),
+                error.status_code,
+            )
         flash("Empleado creado.", "success")
         return redirect(url_for("auth.register"))
 
-    return render_template("register.html", user=current_user(), error=None)
+    return render_template("register.html", user=current_user(), errors={}, values=request.form)
 
 
 def _current_domain_user():

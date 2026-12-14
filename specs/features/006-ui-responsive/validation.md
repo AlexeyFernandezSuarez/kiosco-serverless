@@ -14,7 +14,7 @@
 | FR-3 | `cameraErrorText()` traduce `NotAllowed`, `NotFound`, `NotReadable`, `Overconstrained` y muestra el ingreso manual | PASS | antes el fallo era silencioso |
 | FR-4 | Capturas de Productos y Precios a 500 px: cada fila es una tarjeta con etiqueta; el precio se apila | PASS | `data-label` en las cuatro tablas |
 | FR-5 | Capturas: barra inferior de 5 destinos, 44 px de alto, con íconos SVG | PASS | en escritorio se reemplaza por la barra superior |
-| FR-6 | Mensajes de error en la zona del escáner y `flash` general | PARTIAL | el error no se muestra todavía junto a cada campo de formulario |
+| FR-6 | Cada error de dominio lleva su campo (`field`); la plantilla lo pinta bajo el control con `aria-invalid`/`aria-describedby` y conserva lo escrito. Aviso general: “Revisá los datos marcados.” | PASS | 6 pruebas nuevas; login, alta de producto, compra, precios, proveedores y personal |
 | FR-7 | `@media (prefers-reduced-motion)`; Lighthouse móvil: accesibilidad 100 | PASS | contraste medido con herramienta, no a ojo |
 
 ## Verificaciones manuales

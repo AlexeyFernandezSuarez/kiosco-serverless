@@ -1,31 +1,39 @@
 {% extends "base.html" %}
+{% import "_forms.html" as forms %}
 {% block title %}Alta de personal · Kiosco{% endblock %}
 {% block content %}
   <h1>Alta de personal</h1>
-
-  {% if error %}<p class="flash flash-error">{{ error }}</p>{% endif %}
 
   <form method="post" action="{{ url_for('auth.register') }}" class="card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="person_name">Nombre y apellido</label>
-    <input id="person_name" name="person_name" required>
+    <input id="person_name" name="person_name" required
+           value="{{ forms.value(values, 'person_name') }}"{{ forms.invalid(errors, 'person_name') }}>
+    {{ forms.field_error(errors, 'person_name') }}
 
     <label for="username">Usuario</label>
-    <input id="username" name="username" required autocomplete="off">
+    <input id="username" name="username" required autocomplete="off"
+           value="{{ forms.value(values, 'username') }}"{{ forms.invalid(errors, 'username') }}>
+    {{ forms.field_error(errors, 'username') }}
 
     <label for="password">Contraseña temporal</label>
-    <input id="password" name="password" type="password" required autocomplete="new-password">
+    <input id="password" name="password" type="password" required autocomplete="new-password"
+           {{- forms.invalid(errors, 'password') }}>
+    {{ forms.field_error(errors, 'password') }}
     <small class="muted">Mínimo 10 caracteres, con letras y números.</small>
 
     <label for="role">Rol</label>
-    <select id="role" name="role">
-      <option value="EMPLEADO" selected>Empleado</option>
-      <option value="JEFE">Dueño</option>
+    <select id="role" name="role"{{ forms.invalid(errors, 'role') }}>
+      <option value="EMPLEADO" {% if not values or values.get('role') != 'JEFE' %}selected{% endif %}>Empleado</option>
+      <option value="JEFE" {% if values and values.get('role') == 'JEFE' %}selected{% endif %}>Dueño</option>
     </select>
+    {{ forms.field_error(errors, 'role') }}
 
     <label for="phone">Teléfono (opcional)</label>
-    <input id="phone" name="phone">
+    <input id="phone" name="phone"
+           value="{{ forms.value(values, 'phone') }}"{{ forms.invalid(errors, 'phone') }}>
+    {{ forms.field_error(errors, 'phone') }}
 
     <button type="submit">Crear</button>
   </form>

@@ -98,3 +98,71 @@ def test_compra_sin_proveedor_responde_404(client) -> None:
     )
 
     assert response.status_code == 404
+
+
+def test_el_error_de_codigo_se_muestra_junto_al_campo(client) -> None:
+    """FR-6: el mensaje va junto al control, no solo en el aviso general."""
+    login(client)
+
+    response = client.post("/productos", data={**PRODUCT_FORM, "barcode": "123"})
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 422
+    assert 'id="error-barcode"' in html
+    assert 'aria-invalid="true"' in html
+    assert "8 y 14 dígitos" in html
+    assert "Revisá los datos marcados." in html
+
+
+def test_el_formulario_conserva_lo_escrito_al_fallar(client) -> None:
+    """Un error no debe obligar a reescribir todo el formulario."""
+    login(client)
+
+    response = client.post(
+        "/productos", data={**PRODUCT_FORM, "barcode": "123", "name": "Yerba 1kg"}
+    )
+    html = response.get_data(as_text=True)
+
+    assert 'value="Yerba 1kg"' in html
+    assert 'value="123"' in html
+
+
+def test_el_error_de_vencimiento_apunta_al_campo(client, catalog) -> None:
+    login(client)
+    client.post("/productos", data=PRODUCT_FORM)
+    client.post(
+        "/proveedores",
+        data={"business_name": "Distribuidora Sur", "tax_id": "30-12345678-9", "phone": ""},
+    )
+    supplier = catalog["suppliers"].list_all()[0]
+
+    response = client.post(
+        "/registrar_compra",
+        data={
+            "barcode": "7791234567890",
+            "supplier_id": supplier.supplier_id,
+            "quantity": "5",
+            "unit_cost": "1000",
+            "expiry": "2020-01-01",
+            "location": "góndola A",
+        },
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 422
+    assert 'id="error-expiry"' in html
+    assert "anterior a la fecha de recepción" in html
+
+
+def test_el_error_de_precio_aparece_en_la_fila_del_producto(client, catalog) -> None:
+    login(client)
+    client.post("/productos", data=PRODUCT_FORM)
+    product = catalog["products"].get_by_barcode("7791234567890")
+
+    response = client.post(
+        "/precios", data={"product_id": product.product_id, "price": "no-es-un-precio"}
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 422
+    assert f'id="error-price-{product.product_id}"' in html

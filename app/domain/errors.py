@@ -13,14 +13,17 @@ class DomainError(Exception):
 
     Args:
         message: texto apto para el usuario final (en español).
+        field: nombre del campo del formulario al que pertenece el error, si lo hay.
+            La interfaz lo usa para mostrarlo junto al control y no solo arriba.
     """
 
     code = "domain_error"
     status_code = 400
 
-    def __init__(self, message: str) -> None:
+    def __init__(self, message: str, field: str | None = None) -> None:
         super().__init__(message)
         self.message = message
+        self.field = field
 
 
 class ValidationError(DomainError):

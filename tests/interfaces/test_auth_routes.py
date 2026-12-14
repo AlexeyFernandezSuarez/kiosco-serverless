@@ -187,3 +187,33 @@ def test_el_alta_de_personal_conserva_la_navegacion(client) -> None:
     assert "Salir" in html
     assert 'class="bottomnav"' in html
     assert "Administración" in html
+
+
+def test_el_login_fallido_marca_el_campo_de_la_contrasena(client) -> None:
+    """FR-6: el aviso genérico se muestra junto a la contraseña."""
+    response = login(client, "juan", "clave-mala-1")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 401
+    assert 'id="error-password"' in html
+    assert 'value="juan"' in html
+
+
+def test_el_alta_de_personal_muestra_el_error_junto_al_campo(client) -> None:
+    login(client, "rosa", "duenio-1234")
+
+    response = client.post(
+        "/register",
+        data={
+            "person_name": "Ana Gómez",
+            "username": "ana",
+            "password": "corta",
+            "role": "EMPLEADO",
+            "phone": "",
+        },
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 422
+    assert 'id="error-password"' in html
+    assert 'value="ana"' in html

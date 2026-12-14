@@ -90,7 +90,7 @@ def normalise_role(raw: str) -> Role:
     try:
         return Role(candidate)
     except ValueError as exc:
-        raise ValidationError(f"Rol desconocido: {raw!r}") from exc
+        raise ValidationError(f"Rol desconocido: {raw!r}", field="role") from exc
 
 
 def validate_password_policy(plain: str) -> None:
@@ -104,10 +104,10 @@ def validate_password_policy(plain: str) -> None:
     """
     if len(plain or "") < MIN_PASSWORD_LENGTH:
         raise ValidationError(
-            f"La contraseña debe tener al menos {MIN_PASSWORD_LENGTH} caracteres."
+            f"La contraseña debe tener al menos {MIN_PASSWORD_LENGTH} caracteres.", field="password"
         )
     if not re.search(r"[A-Za-z]", plain) or not re.search(r"\d", plain):
-        raise ValidationError("La contraseña debe combinar letras y números.")
+        raise ValidationError("La contraseña debe combinar letras y números.", field="password")
 
 
 def hash_password(plain: str) -> str:

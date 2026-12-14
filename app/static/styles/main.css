@@ -183,6 +183,20 @@ button.link { min-height: auto; padding: 4px 0; color: var(--accent); background
 
 .btn-block { width: 100%; }
 
+/* Errores junto al campo: el mensaje queda pegado al control que lo causó. */
+.field-error {
+  margin: -2px 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
 /* -------------------------------- avisos -------------------------------- */
 
 .flash { padding: 11px 13px; border-radius: 10px; margin: 12px 0; font-size: 0.9rem; }
