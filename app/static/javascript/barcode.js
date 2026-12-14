@@ -90,6 +90,7 @@
     let initTimer = null;
     let dispositivosVistos = [];
     let camaraElegidaId = "";
+    let brilloVideo = null;
 
     // Motor nativo
     let stream = null;
@@ -122,6 +123,25 @@
         v && v.srcObject && v.srcObject.getVideoTracks ? v.srcObject.getVideoTracks()[0] : null;
       const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
       const estiloVideo = v ? getComputedStyle(v) : null;
+      if (v && v.readyState >= 2) {
+        // Se mide el frame real: si el brillo es 0, la cámara entrega negro;
+        // si es alto, el problema es de pintado del navegador.
+        try {
+          const muestra = document.createElement("canvas");
+          muestra.width = 16;
+          muestra.height = 16;
+          const ctxMuestra = muestra.getContext("2d", { willReadFrequently: true });
+          ctxMuestra.drawImage(v, 0, 0, 16, 16);
+          const datos = ctxMuestra.getImageData(0, 0, 16, 16).data;
+          let suma = 0;
+          for (let i = 0; i < datos.length; i += 4) {
+            suma += (datos[i] + datos[i + 1] + datos[i + 2]) / 3;
+          }
+          brilloVideo = Math.round(suma / (datos.length / 4));
+        } catch (error) {
+          brilloVideo = "?";
+        }
+      }
       const rectCentro = stage.getBoundingClientRect();
       const encima = document.elementFromPoint(
         rectCentro.left + rectCentro.width / 2,
@@ -161,6 +181,7 @@
           " · filtro " + (estiloVideo ? estiloVideo.filter : "—"),
         "encima: " + (encima ? encima.tagName + "." + (encima.className || "") : "—"),
         "centro alfa: " + alfaCentro,
+        "brillo video: " + (brilloVideo === null ? "—" : brilloVideo),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
         "lecturas: " + reads,
