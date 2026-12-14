@@ -5,7 +5,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- **Seis features implementadas y desplegadas**: 132 pruebas de app + 12 de pipelines (144).
+- **Seis features implementadas y desplegadas**: 139 pruebas de app + 12 de pipelines (151).
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
@@ -25,15 +25,15 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
-- Pruebas: 131 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
+- Pruebas: 151 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
 - Informe técnico en `docs/report/Informe-Migracion.pdf` (12 páginas, con diagramas).
 - Diagramas exportados a PNG con el CLI de draw.io (`--export --format png --scale 2`).
 - Acceso: AWS verificado (usuario en grupo, MFA activa, simulación de permisos OK).
-  GitHub: **invitación de colaborador pendiente de aceptación por Flor**.
-- Nueve diagramas drawio en `docs/diagrams/` (falta exportar los PNG desde draw.io).
-- Siguiente: confirmar el recuadro del código en un teléfono y grabar el vídeo.
+  GitHub: Florencia es colaboradora con permiso `write` (invitación aceptada).
+- Nueve diagramas drawio en `docs/diagrams/`, con PNG exportados.
+- Siguiente: validar el escáner en iPhone real, grabar el vídeo y publicar la release v1.0.
 - Desplegado en AWS: stacks `KioscoData` y `KioscoApi`.
-  API y demo: https://6h4c7eiyd9.execute-api.us-east-1.amazonaws.com (usuario demo `flor`).
+  Demo: https://d1auin308obwv.cloudfront.net (usuarios `alex` y `flor`).
 - Lambda `kiosco-api` (Python 3.12, x86_64) empaquetada con `scripts/build_lambda.py`.
 - CloudFront delante del API (WTF_CSRF_SSL_STRICT=false porque reescribe el Host).
 - La sesión se valida contra DynamoDB en cada petición protegida: usuario borrado o
@@ -74,9 +74,12 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - La contraseña temporal de un usuario IAM nunca va al repositorio ni a la documentación.
 
 ## Próximos pasos
-- [x] Las cinco features implementadas (ver `validation.md` de cada spec).
+- [x] Las seis features implementadas y fusionadas en `develop` (la 006 entró con 12 commits).
 - [x] Diagramas drawio generados (falta exportar PNG).
 - [x] Repositorio público creado con `main` + `develop`.
+- [ ] Validar el escáner en iPhone real (Safari) y grabar el vídeo (≤ 5:00).
+- [ ] Release: `git flow release start 1.0` → `main` + tag `v1.0`.
+- Ramas locales de respaldo del reescrito de autores: `backup/pre-fix-*` (se pueden borrar).
 
 ## Enlaces
 - Spec activa: `specs/features/001-auth-rbac/spec.md`

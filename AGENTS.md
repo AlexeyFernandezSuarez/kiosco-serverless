@@ -6,7 +6,7 @@ para dueños y empleados de kioscos que necesitan control de stock, ventas FEFO 
 negocio nocturna sin administrar servidores.
 
 ## Estado
-- Fase: MVP implementado y desplegado en AWS (5 de 5 features)
+- Fase: MVP implementado y desplegado en AWS (6 de 6 features)
 - Pruebas: 151 automatizadas (139 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
 - Última actualización: 2026-12-14
 
