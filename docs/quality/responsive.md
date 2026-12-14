@@ -104,6 +104,8 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
   el estado de `ZXing` y el error real de librería/adaptador.
 - El adaptador de ZXing es ES5 y se cargan polyfills (globalThis, Array.from, find/includes, Object.*, TextDecoder)
   para WebViews antiguos: sin ellos la librería cargaba pero `BarcodeFormat` quedaba undefined.
+- La atenuación de fuera del recuadro se aplica solo con el detector nativo (Android). En ZXing se
+  dibuja solo el marco: una caja mal mapeada oscurecía todo el visor y parecía que la cámara se apagaba.
 - Los mensajes de la cámara van **arriba** del visor: en tablet el área de video es grande y el aviso
   quedaba debajo del pliegue, por lo que parecía que el botón no hacía nada.
 - El arranque espera al detector como máximo 3 s; si no llegó, sigue con Quagga en vez de quedarse

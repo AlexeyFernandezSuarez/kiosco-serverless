@@ -264,10 +264,14 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      // Fuera del código se oscurece: la mirada va sola al recuadro.
-      ctx.fillStyle = confirmado ? "rgba(0, 0, 0, 0.38)" : "rgba(0, 0, 0, 0.22)";
-      ctx.fillRect(0, 0, rect.width, rect.height);
-      ctx.clearRect(x, y, w, h);
+      // La atenuación se mantiene solo en el detector nativo de Android. En ZXing
+      // o Quagga una caja mal mapeada oscurecía todo el visor y parecía que la
+      // cámara se apagaba a los 1-2 segundos. Allí se dibuja solo el marco.
+      if (confirmado && backend === "BarcodeDetector (nativo)") {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.clearRect(x, y, w, h);
+      }
 
       ctx.strokeStyle = "#22c55e";
       ctx.lineWidth = confirmado ? 2.5 : 2;
