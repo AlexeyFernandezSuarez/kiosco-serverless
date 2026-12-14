@@ -29,7 +29,20 @@ El acceso se otorga a personas, no al código:
 | Límites de IAM | `CreateRole`/`PassRole` solo sobre roles `kiosco-*` y `Kiosco*`; `PassRole` al rol de ejecución de CloudFormation; no puede crear usuarios, grupos ni políticas |
 | Bootstrap | `sts:AssumeRole` sobre `arn:aws:iam::123536463822:role/cdk-*` para que CDK despliegue |
 | MFA | **Obligatoria**: una sentencia de denegación bloquea todo sin segundo factor |
-| Claves de acceso | No se crean por defecto. El acceso por CLI usa credenciales temporales de `sts:get-session-token` con el código MFA |
+| Claves de acceso | Cada desarrollador **puede crear la suya, solo con MFA activa y solo para su propio usuario**. Sirve únicamente para pedir credenciales temporales con `sts:get-session-token`; las llamadas a la API siguen exigiendo MFA |
+
+### Uso de la clave de acceso (CLI)
+
+La clave de acceso **no abre el proyecto por sí sola**: la política exige MFA, y una clave de largo
+plazo no aporta ese contexto. El flujo es:
+
+```bash
+aws sts get-session-token   --serial-number arn:aws:iam::123536463822:mfa/<dispositivo>   --token-code <código>          # devuelve credenciales temporales
+export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_SESSION_TOKEN=...
+```
+
+Rotación: borrar la clave vieja (`iam:DeleteAccessKey` está permitido para el propio usuario) antes de
+crear la nueva. La clave secreta se muestra una sola vez y no se guarda en el repositorio.
 
 ### Excepción de arranque para el MFA
 Una política que niega todo sin MFA tiene un problema de huevo y gallina: el usuario no puede
