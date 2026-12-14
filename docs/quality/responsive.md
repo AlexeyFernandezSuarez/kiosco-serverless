@@ -100,6 +100,10 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
   apilaban los destinos en vertical.
 - Cámara: se pide `facingMode: exact environment`; si el equipo no lo declara, se elige por etiqueta
   la cámara trasera y se reabre por `deviceId`.
+- Los mensajes de la cámara van **arriba** del visor: en tablet el área de video es grande y el aviso
+  quedaba debajo del pliegue, por lo que parecía que el botón no hacía nada.
+- El arranque espera al detector como máximo 3 s; si no llegó, sigue con Quagga en vez de quedarse
+  en “Encendiendo…” indefinidamente.
 - No se usan atajos modernos en posicionamiento: `inset` se reemplazó por `top/right/bottom/left`
   porque WebViews antiguos lo ignoran y la barra fija quedaba como un botón en una esquina.
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).

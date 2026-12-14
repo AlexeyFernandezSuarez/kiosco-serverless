@@ -610,8 +610,17 @@
         }
       };
 
+      // La carga del detector (ZXing) no puede bloquear el encendido: si en 3 s
+      // no está, se sigue con Quagga. Antes, una carga colgada dejaba el botón sin
+      // respuesta aparente.
       const listo = window.__detectorListo || Promise.resolve();
-      listo.then(decidir, decidir);
+      const conLimite = Promise.race([
+        Promise.resolve(listo).catch(function () {}),
+        new Promise(function (resolver) {
+          setTimeout(resolver, 3000);
+        }),
+      ]);
+      conLimite.then(decidir, decidir);
     }
 
     function stop() {

@@ -18,8 +18,8 @@
     <input id="barcode" name="barcode" inputmode="numeric" required
            value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
     {{ forms.field_error(errors, 'barcode') }}
-    <div class="scanner-stage" id="purchase-scan-stage" aria-label="Vista de la cámara para el código"></div>
     <p class="scanner-msg" id="purchase-scan-msg" role="status" aria-live="polite" hidden></p>
+    <div class="scanner-stage" id="purchase-scan-stage" aria-label="Vista de la cámara para el código"></div>
 
     <label for="supplier_id">Proveedor</label>
     <select id="supplier_id" name="supplier_id" required{{ forms.invalid(errors, 'supplier_id') }}>

@@ -29,6 +29,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Separación de menús con márgenes, no `gap` de flex, y posicionamiento con top/right/bottom/left en vez
   de `inset` (WebViews viejos ignoran ambos y la barra inferior quedaba como un botón en la esquina).
 - Cámara: se pide `facingMode: exact environment`; si falla, se elige por etiqueta la trasera.
+- Mensajes de cámara arriba del visor (en tablet quedaban bajo el pliegue) y espera máxima de 3 s
+  al detector; si no llega, Quagga. El botón siempre reacciona.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.

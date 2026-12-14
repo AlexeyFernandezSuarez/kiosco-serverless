@@ -52,8 +52,8 @@
       <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required
              value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
       {{ forms.field_error(errors, 'barcode') }}
-      <div class="scanner-stage" id="product-scan-stage" aria-label="Vista de la cámara para el código"></div>
       <p class="scanner-msg" id="scan-msg" role="status" aria-live="polite" hidden></p>
+      <div class="scanner-stage" id="product-scan-stage" aria-label="Vista de la cámara para el código"></div>
 
       <label for="name">Nombre</label>
       <input id="name" name="name" required

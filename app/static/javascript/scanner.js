@@ -99,7 +99,13 @@
     if (lector && lector.isActive()) return;
 
     hideMessage();
-    lector = window.BarcodeScanner({
+    if (!window.BarcodeScanner) {
+      showMessage("El lector no cargó. Recargá la página o escribí el código abajo.", "error");
+      return;
+    }
+
+    try {
+      lector = window.BarcodeScanner({
       stage: stage,
       onCode: function (code) {
         barcodeInput.value = code;
@@ -115,9 +121,14 @@
       onCandidate: hideMessage,
     });
 
-    placeholder.hidden = true;
-    stopBtn.hidden = false;
-    lector.start();
+      placeholder.hidden = true;
+      stopBtn.hidden = false;
+      lector.start();
+    } catch (error) {
+      placeholder.hidden = false;
+      stopBtn.hidden = true;
+      showMessage("No pudimos iniciar el lector. Recargá la página o escribí el código.", "error");
+    }
   }
 
   function stopScanner() {

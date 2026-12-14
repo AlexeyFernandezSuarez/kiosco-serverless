@@ -55,7 +55,13 @@
       }
 
       ocultar();
-      lector = window.BarcodeScanner({
+      if (!window.BarcodeScanner) {
+        mostrar("El lector no cargó. Recargá la página o escribí el código.", "error");
+        return;
+      }
+
+      try {
+        lector = window.BarcodeScanner({
         stage: area,
         onCode: function (codigo) {
           // Ya se leyó: se ignora otra lectura mientras se muestra el recuadro.
@@ -73,10 +79,14 @@
         },
       });
 
-      boton.textContent = "Detener cámara";
-      lector.start();
-      // En el teléfono el área de video puede quedar debajo del pliegue.
-      area.scrollIntoView({ block: "center", behavior: "smooth" });
+        boton.textContent = "Detener cámara";
+        lector.start();
+        // En el teléfono el área de video puede quedar debajo del pliegue.
+        area.scrollIntoView({ block: "center", behavior: "smooth" });
+      } catch (error) {
+        mostrar("No pudimos iniciar el lector. Recargá la página o escribí el código.", "error");
+        detener();
+      }
     });
 
     // Si se sale de la página con la cámara encendida, se apaga.

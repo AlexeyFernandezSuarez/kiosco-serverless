@@ -408,6 +408,7 @@ form.inline button { flex: 0 0 auto; }
     flex-basis: 100%;
     justify-content: space-between;
     margin-top: 6px;
+    padding: 0 48px;
   }
   .topnav a + a { margin-left: 0; }
 }
