@@ -29,7 +29,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
 - Pruebas: 151 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
 - Informe técnico en `docs/report/Informe-Migracion.pdf` (12 páginas, con diagramas, autoría compartida
-  con Florencia como principal y sin encabezado fijo que se pise con el texto y con pie numerado).
+  con Florencia como principal y sin encabezado fijo que se pise con el texto, pie numerado y portada sin pie).
 - Diagramas exportados a PNG con el CLI de draw.io (`--export --format png --scale 2`).
 - Acceso: AWS verificado (usuario en grupo, MFA activa, simulación de permisos OK).
   GitHub: Florencia es colaboradora con permiso `write` (invitación aceptada).
