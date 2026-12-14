@@ -105,9 +105,9 @@ p { margin: 0 0 10px; }
   bottom: 0;
   left: 0;
   z-index: 30;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* Flex y no grid: hay WebViews que no respetan `grid-auto-flow: column` y
+     apilaban los destinos en vertical. */
+  display: flex;
   align-items: center;
   height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -116,6 +116,8 @@ p { margin: 0 0 10px; }
 }
 
 .bottomnav a {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -395,7 +397,22 @@ form.inline button { flex: 0 0 auto; }
    el teléfono apaisado conserva la barra inferior en lugar de apiñar siete
    elementos en el encabezado. Las tablets verticales (768/800 px) también usan
    la barra inferior: con cinco enlaces, marca y usuario el encabezado se partía. */
-@media (min-width: 900px) and (min-height: 460px) {
+/* Tablets verticales: marca y usuario en la primera fila, menú distribuido a todo
+   el ancho en la segunda. Evita apiñar cinco enlaces junto al usuario. */
+@media (min-width: 640px) and (max-width: 1023.98px) and (min-height: 460px) {
+  .topbar { flex-wrap: wrap; padding-bottom: 8px; }
+  .brand { order: 1; }
+  .who { order: 2; }
+  .topnav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .topnav a + a { margin-left: 0; }
+}
+
+@media (min-width: 640px) and (min-height: 460px) {
   body { padding-bottom: 24px; }
   .bottomnav { display: none; }
   .topnav { display: flex; }

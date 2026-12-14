@@ -23,7 +23,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Estados vacíos explícitos y botón de envío con “Guardando…” (evita el doble envío).
 - Errores de formulario junto al campo (con `aria-invalid`), sin perder lo escrito.
 - Compatibilidad verificada de 320 a 2560 px (docs/quality/responsive.md); Lighthouse a11y 100.
-- Corte escritorio/tablet: ancho ≥ **900 px** y alto ≥ 460 px (tablet vertical y teléfono = barra inferior).
+- Corte: desde 640 px de ancho y 460 px de alto, barra superior (tablet en dos filas hasta 1024;
+  después una sola). Teléfonos apaisados (alto <460) conservan la barra inferior.
+- La barra inferior usa flex, no grid (WebViews viejos apilaban los destinos).
 - Separación de menús con márgenes, no `gap` de flex, y posicionamiento con top/right/bottom/left en vez
   de `inset` (WebViews viejos ignoran ambos y la barra inferior quedaba como un botón en la esquina).
 - Cámara: se pide `facingMode: exact environment`; si falla, se elige por etiqueta la trasera.

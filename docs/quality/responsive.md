@@ -20,9 +20,9 @@ Fecha: 2026-12-14 · Rama: `develop` (fusionada desde `feature/ui-responsive`) �
 | MacBook Air | 1440×900 @2x | Safari (UA) | superior | OK |
 | MacBook 13" | 1280×800 @2x | Safari (UA) | superior | OK |
 | Portátil chico | 1024×600 | Edge | superior | OK |
-| iPad 10.2" vertical | 768×1024 @2x | Safari iPad (UA) | inferior | OK |
+| iPad 10.2" vertical | 768×1024 @2x | Safari iPad (UA) | superior (dos filas) | OK |
 | iPad 10.2" apaisado | 1024×768 @2x | Safari iPad (UA) | superior | OK |
-| Tablet Android | 800×1280 @2x | Chrome Android (UA) | inferior | OK |
+| Tablet Android | 800×1280 @2x | Chrome Android (UA) | superior (dos filas) | OK |
 | iPhone 13/14 | 390×844 @3x | Safari iOS (UA) | inferior | OK |
 | iPhone SE 2ª | 375×667 @2x | Safari iOS (UA) | inferior | OK |
 | iPhone SE 1ª | 320×568 @2x | Safari iOS (UA) | inferior | OK |
@@ -94,7 +94,10 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 - Todos los controles táctiles ≥ 44 px de alto.
 - Los espacios de la barra superior usan márgenes, no `gap` de flex: hay motores que lo ignoran y
   dejaban “VenderProductos…” y “AlexeySalir” pegados.
-- Tablets verticales (768/800 px) usan la barra inferior; desde 900 px de ancho, la superior.
+- Tablets verticales (768/800 px) muestran el menú **arriba en dos filas**: marca y usuario en la
+  primera, enlaces distribuidos a todo el ancho en la segunda. Desde 1024 px vuelve a una sola fila.
+- La barra inferior usa **flex** y no grid: hay WebViews que no respetan `grid-auto-flow: column` y
+  apilaban los destinos en vertical.
 - Cámara: se pide `facingMode: exact environment`; si el equipo no lo declara, se elige por etiqueta
   la cámara trasera y se reabre por `deviceId`.
 - No se usan atajos modernos en posicionamiento: `inset` se reemplazó por `top/right/bottom/left`
