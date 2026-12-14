@@ -7,6 +7,8 @@ blueprints y traducción de errores de dominio a HTTP.
 
 from __future__ import annotations
 
+import os
+
 from flask import Flask, jsonify, render_template, request
 from flask_wtf.csrf import CSRFProtect
 
@@ -31,6 +33,24 @@ from app.interfaces.sales_routes import bp as sales_bp
 CSRF = CSRFProtect()
 
 
+def _asset_version(carpeta: str) -> str:
+    """Versión de los estáticos para invalidar la caché tras cada despliegue.
+
+    Se toma la fecha de modificación más reciente del árbol `static`. El valor se
+    agrega como `?v=` a CSS y JavaScript: sin esto, un navegador puede seguir
+    ejecutando una copia vieja después de corregir un archivo.
+    """
+    try:
+        ultimo = max(
+            os.path.getmtime(os.path.join(raiz, nombre))
+            for raiz, _, nombres in os.walk(carpeta)
+            for nombre in nombres
+        )
+        return str(int(ultimo))
+    except ValueError:
+        return "1"
+
+
 def create_app(
     config: Config | None = None,
     users_repo: UserRepository | None = None,
@@ -52,6 +72,7 @@ def create_app(
     cfg = config or Config.from_env()
 
     app = Flask(__name__, static_folder="static", template_folder="templates")
+    app.jinja_env.globals["asset_v"] = _asset_version(app.static_folder)
     app.config.update(
         SECRET_KEY=cfg.secret_key,
         SESSION_COOKIE_HTTPONLY=True,

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6ee">
   <meta name="description" content="Kiosco Serverless: inventario, ventas FEFO y alertas de vencimiento para kioscos de barrio.">
   <title>{% block title %}Kiosco{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css', v=asset_v) }}">
 </head>
 <body>
   {%- macro icon(name) -%}
@@ -71,6 +71,6 @@
   {% endif %}
 
   {% block scripts %}{% endblock %}
-  <script src="{{ url_for('static', filename='javascript/formularios.js') }}"></script>
+  <script src="{{ url_for('static', filename='javascript/formularios.js', v=asset_v) }}"></script>
 </body>
 </html>

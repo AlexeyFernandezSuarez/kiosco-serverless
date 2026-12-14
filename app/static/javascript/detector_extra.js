@@ -18,6 +18,16 @@
     return;
   }
 
+  // Se hereda la versión (`?v=`) del propio script para que los tres archivos
+  // que carga (polyfills, ZXing y adaptador) no queden en caché vieja.
+  var version = "";
+  try {
+    var coincidencia = /[?&]v=([^&]+)/.exec(document.currentScript.src);
+    if (coincidencia) version = "?v=" + coincidencia[1];
+  } catch (error) {
+    /* sin versión */
+  }
+
   function cargar(src) {
     return new Promise(function (listo) {
       const script = document.createElement("script");
@@ -38,12 +48,12 @@
     }
   });
 
-  window.__detectorListo = cargar("/static/javascript/polyfills_lector.js")
+  window.__detectorListo = cargar("/static/javascript/polyfills_lector.js" + version)
     .then(function () {
-      return cargar("/static/vendor/zxing.min.js");
+      return cargar("/static/vendor/zxing.min.js" + version);
     })
     .then(function () {
-      return cargar("/static/javascript/zxing_detector.js");
+      return cargar("/static/javascript/zxing_detector.js" + version);
     })
     .catch(function () {
       /* se sigue con Quagga */
