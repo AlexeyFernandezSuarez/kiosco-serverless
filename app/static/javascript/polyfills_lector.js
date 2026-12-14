@@ -10,6 +10,11 @@
 (function () {
   "use strict";
 
+  // ZXing referencia `globalThis` directamente; en WebViews viejos no existe.
+  if (typeof globalThis === "undefined") {
+    window.globalThis = window;
+  }
+
   if (!Object.assign) {
     Object.assign = function (destino) {
       if (destino == null) throw new TypeError("No se puede convertir undefined o null");

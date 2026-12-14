@@ -133,7 +133,10 @@
           : window.__zxingPolyfill
             ? "ok"
             : "cargado, adaptador falló: " + (window.__zxingError || "sin detalle")),
-        "video: " + (v ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) : "sin elemento"),
+        "video: " + (v
+          ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) +
+            " · listo=" + (v.readyState || 0) + (v.paused ? " · pausado" : "")
+          : "sin elemento"),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
         "lecturas: " + reads,

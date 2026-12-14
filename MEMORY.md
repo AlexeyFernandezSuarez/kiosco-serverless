@@ -31,7 +31,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   `Object.assign`. Los márgenes/posiciones van explícitos.
 - Cámara: se abre con `exact environment`; si no se confirma trasera, se prueban hasta 4 `deviceId`
   **sin exigir resolución**. El id elegido se guarda aparte (getSettings puede no traerlo) y Quagga lo
-  recibe. Adaptador ZXing en **ES5** + polyfills ES2015 (Array.from, find/includes, Object.*, TextDecoder):
+  recibe. Adaptador ZXing en **ES5** + polyfills ES2015 (globalThis, Array.from, find/includes, Object.*, TextDecoder):
   en la tablet ZXing inicializaba a medias y `BarcodeFormat` quedaba undefined. `?debug=1` muestra
   `dispositivos`, `ZXing` y el error real de la librería/adaptador.
 - Mensajes de cámara arriba del visor (en tablet quedaban bajo el pliegue) y espera máxima de 3 s
