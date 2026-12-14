@@ -54,6 +54,8 @@ negocio nocturna sin administrar servidores.
 - Una tarea a la vez; pruebas primero; parar al terminar.
 - Actualizar `MEMORY.md` al final de cada tarea o sesión.
 - Git flow: `main` es producción, `develop` integra; se trabaja en `feature/*`.
+- **Nunca hacer merge, `git flow feature finish` ni tocar `develop`/`main` sin pedido explícito
+  del usuario.** El trabajo se deja commiteado en la rama de la feature y se espera instrucción.
 
 ## Idioma (requisito permanente)
 - **Toda la documentación se escribe en español** (español neutro de México), incluidos `AGENTS.md`,
