@@ -127,7 +127,11 @@
         "cámara: " + (active ? "encendida" : "apagada"),
         "cámara física: " + (ajustes.facingMode || "—") + " · " + ((pista && pista.label) || "sin etiqueta"),
         "dispositivos: " + (dispositivosVistos.join(" | ") || "—"),
-        "ZXing: " + (typeof window.ZXing === "undefined" ? "no cargado" : "ok"),
+        "ZXing: " + (typeof window.ZXing === "undefined"
+          ? "no cargado"
+          : window.__zxingPolyfill
+            ? "ok"
+            : "cargado, adaptador falló: " + (window.__zxingError || "sin detalle")),
         "video: " + (v ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) : "sin elemento"),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
@@ -558,20 +562,42 @@
       });
     }
 
-    function iniciarQuagga(gen) {
+    async function iniciarQuagga(gen) {
       backend = "Quagga";
       bindQuagga();
+
+      // Se resuelve primero la cámara trasera y se guarda su deviceId; si se deja
+      // solo `facingMode`, Quagga elige la frontal en algunas tablets.
+      var deviceId = "";
+      try {
+        var prueba = await abrirCamara();
+        var pista = prueba.getVideoTracks()[0];
+        deviceId = (pista && pista.getSettings && pista.getSettings().deviceId) || "";
+        prueba.getTracks().forEach(function (t) {
+          t.stop();
+        });
+      } catch (error) {
+        /* sin permiso o sin cámara: Quagga informará el error */
+      }
+      if (gen !== generacion) return;
+
+      var restricciones = {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      };
+      if (deviceId) {
+        delete restricciones.facingMode;
+        restricciones.deviceId = { exact: deviceId };
+      }
+
       window.Quagga.init(
         {
           inputStream: {
             type: "LiveStream",
             target: stage,
             // Resolución alta: con 320x240 los códigos chicos no se decodifican.
-            constraints: {
-              facingMode: { ideal: "environment" },
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-            },
+            constraints: restricciones,
           },
           locator: { patchSize: "medium", halfSample: false },
           decoder: {
@@ -668,14 +694,14 @@
             }
             // El detector no sirve en este equipo: se usa Quagga.
             backend = "Quagga (respaldo)";
-            try {
-              iniciarQuagga(gen);
-            } catch (e) {
-              fallar(error);
-            }
+            iniciarQuagga(gen).catch(function () {
+              if (gen === generacion) fallar(error);
+            });
           });
         } else {
-          iniciarQuagga(gen);
+          iniciarQuagga(gen).catch(function (error) {
+            if (gen === generacion) fallar(error);
+          });
         }
       };
 
