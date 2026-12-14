@@ -151,3 +151,15 @@ def test_csrf_obligatorio_cuando_esta_activo(users, audit) -> None:
     response = client.post("/index", data={"username": "juan", "password": "empleado-123"})
 
     assert response.status_code == 400
+
+
+def test_las_paginas_html_no_se_cachean(client) -> None:
+    """Un formulario cacheado trae un token CSRF viejo (bug reportado por el usuario)."""
+    response = client.get("/index")
+
+    assert response.headers["Cache-Control"].startswith("no-store")
+
+
+def test_el_token_csrf_no_caduca_por_tiempo(app) -> None:
+    """El login puede quedar abierto en el mostrador: la sesión marca el límite real."""
+    assert app.config["WTF_CSRF_TIME_LIMIT"] is None

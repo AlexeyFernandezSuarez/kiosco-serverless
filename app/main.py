@@ -63,6 +63,11 @@ def create_app(
         # El token CSRF se sigue validando; solo se desactiva la comprobación de
         # referer, que es la que depende de que el proxy preserve el Host.
         WTF_CSRF_SSL_STRICT=False,
+        # El formulario de login puede quedar abierto en el mostrador durante horas.
+        # Con el límite por defecto (1 h) el token caducaba y el empleado veía
+        # "The CSRF token has expired". La firma sigue atada a la SECRET_KEY y a la
+        # sesión; el control de duración real es el TTL de 8 h de la sesión.
+        WTF_CSRF_TIME_LIMIT=None,
     )
 
     CSRF.init_app(app)
@@ -89,6 +94,13 @@ def create_app(
     app.extensions["sales_repo"] = catalog_repos["sales"]
     app.extensions["alerts_repo"] = catalog_repos["alerts"]
     app.extensions["offers_repo"] = catalog_repos["offers"]
+
+    @app.after_request
+    def avoid_stale_pages(response):
+        """Las páginas HTML no se cachean: un formulario viejo trae un token viejo."""
+        if response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-store, max-age=0"
+        return response
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(catalog_bp)
