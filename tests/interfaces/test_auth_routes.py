@@ -176,3 +176,14 @@ def test_el_duenio_ve_el_tablero_con_resumen(client) -> None:
     assert "Ventas de hoy" in html
     assert "Para reponer" in html
     assert "Por vencer" in html
+
+
+def test_el_alta_de_personal_conserva_la_navegacion(client) -> None:
+    """La pantalla de alta de personal mantiene barra inferior y salida de sesión."""
+    login(client, "rosa", "duenio-1234")
+
+    html = client.get("/register").get_data(as_text=True)
+
+    assert "Salir" in html
+    assert 'class="bottomnav"' in html
+    assert "Administración" in html

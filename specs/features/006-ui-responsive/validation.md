@@ -15,7 +15,7 @@
 | FR-4 | Capturas de Productos y Precios a 500 px: cada fila es una tarjeta con etiqueta; el precio se apila | PASS | `data-label` en las cuatro tablas |
 | FR-5 | Capturas: barra inferior de 5 destinos, 44 px de alto, con íconos SVG | PASS | en escritorio se reemplaza por la barra superior |
 | FR-6 | Mensajes de error en la zona del escáner y `flash` general | PARTIAL | el error no se muestra todavía junto a cada campo de formulario |
-| FR-7 | `@media (prefers-reduced-motion)` y contraste calculado a mano | PARTIAL | falta medición con herramienta de accesibilidad |
+| FR-7 | `@media (prefers-reduced-motion)`; Lighthouse móvil: accesibilidad 100 | PASS | contraste medido con herramienta, no a ojo |
 
 ## Verificaciones manuales
 - [x] Login con `alex` y navegación por las seis pantallas en ancho móvil.
@@ -37,7 +37,14 @@
 ## Veredicto
 APPROVED con dos verificaciones pendientes en teléfono real (recuadro y contraste).
 
+## Compatibilidad (14/12/2026)
+- 17 tamaños emulados entre 320×568 y 2560×1440, en vertical y apaisado: sin desborde horizontal.
+- Todos los controles táctiles ≥ 44 px; campos visibles a 16 px (sin zoom en iOS).
+- Corregidos: `/register` sin sesión, objetivos táctiles chicos, teléfono apaisado apiñado,
+  `backdrop-filter` en Safari y `aspect-ratio` para iOS 14.
+- Detalle y límites (Safari no se puede ejecutar en Windows): `docs/quality/responsive.md`.
+
 ## Pendientes
 - Confirmar el recuadro y el escaneo de alta de producto en un teléfono con cámara.
 - Llevar los errores de formulario junto al campo (hoy van arriba, como aviso general).
-- Medir contraste AA con herramienta (hoy estimado a ojo).
+- Probar Safari, Chrome Android y Firefox en dispositivos reales (aquí solo emulación).

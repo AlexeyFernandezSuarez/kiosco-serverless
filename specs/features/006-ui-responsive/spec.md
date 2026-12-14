@@ -47,6 +47,8 @@ acertó hasta que aparece el resultado.
   al confirmar la lectura.
 
 ## Requisitos no funcionales
+- Compatibilidad: la interfaz debe funcionar sin desbordes entre 320 px y 2560 px de ancho y en
+  Chrome, Edge, Firefox y Safari (iOS 15+), con respaldo para iOS 14 en el área de la cámara.
 - Sin dependencias nuevas: CSS propio e íconos SVG inline (la CSP no permite CDN).
 - La detección y el dibujo no deben bloquear el hilo principal: el recuadro se actualiza en el evento
   de procesamiento de cada cuadro.

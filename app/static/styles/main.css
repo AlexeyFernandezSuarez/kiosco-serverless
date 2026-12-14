@@ -54,8 +54,9 @@ p { margin: 0 0 10px; }
   gap: 12px;
   min-height: var(--topbar-h);
   padding: 8px 16px;
-  background: rgba(250, 246, 238, 0.94);
-  backdrop-filter: blur(6px);
+  /* Fondo sólido a propósito: backdrop-filter se repinta mal en Safari/iOS
+     cuando el encabezado es sticky, y el desenfoque no aporta legibilidad. */
+  background: var(--paper);
   border-bottom: 1px solid var(--border);
 }
 
@@ -78,6 +79,16 @@ p { margin: 0 0 10px; }
 .topnav { display: none; gap: 18px; }
 .topnav a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
 .topnav a:hover { text-decoration: underline; }
+
+/* Objetivos táctiles. En tablet y teléfono apaisado manda la barra superior,
+   así que sus enlaces también necesitan 44 px de alto. */
+@media (pointer: coarse) {
+  .brand, .topnav a, .who button.link { display: inline-flex; align-items: center; min-height: 44px; }
+  .who button.link { padding: 8px 6px; }
+}
+
+/* Acciones dentro de tablas (Resolver, Sugerir combo): nunca por debajo de 44 px. */
+.table .link, .table button { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* --------------------------- barra inferior ----------------------------- */
 
@@ -138,7 +149,7 @@ p { margin: 0 0 10px; }
 label { font-weight: 600; font-size: 0.9rem; }
 
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.field-row button { min-height: auto; padding: 4px 0; color: var(--accent); background: none; font-weight: 650; font-size: 0.9rem; }
+.field-row button { min-height: 44px; padding: 4px 0; color: var(--accent); background: none; font-weight: 650; font-size: 0.9rem; }
 
 input, select {
   width: 100%;
@@ -248,6 +259,12 @@ form.inline button { flex: 0 0 auto; }
 
 .scanner-msg { min-height: 22px; margin-top: 10px; font-size: 0.9rem; }
 
+/* iOS 14 y anteriores no entienden aspect-ratio: se replica con padding. */
+@supports not (aspect-ratio: 4 / 3) {
+  .scanner-stage { height: 0; padding-bottom: 75%; }
+  .scanner-stage video, .scanner-stage canvas { position: absolute; inset: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .scanner-stage.is-active { animation: fade-in 180ms ease-out; }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -295,7 +312,11 @@ form.inline button { flex: 0 0 auto; }
 
 /* ------------------------------ escritorio ------------------------------ */
 
-@media (min-width: 640px) {
+/* El ancho no alcanza para distinguir un teléfono de una tablet: un teléfono
+   apaisado mide 844x390 y una tablet 768x1024. La altura sí los separa, y así
+   el teléfono apaisado conserva la barra inferior en lugar de apiñar siete
+   elementos en el encabezado. */
+@media (min-width: 640px) and (min-height: 460px) {
   body { padding-bottom: 24px; }
   .bottomnav { display: none; }
   .topnav { display: flex; }

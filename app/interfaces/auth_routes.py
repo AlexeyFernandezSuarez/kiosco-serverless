@@ -148,13 +148,13 @@ def register():
                 source_ip=_source_ip(),
             )
         except ValidationError as error:
-            return render_template("register.html", error=error.message), error.status_code
+            return render_template("register.html", user=current_user(), error=error.message), error.status_code
         except DomainError as error:
-            return render_template("register.html", error=error.message), error.status_code
+            return render_template("register.html", user=current_user(), error=error.message), error.status_code
         flash("Empleado creado.", "success")
         return redirect(url_for("auth.register"))
 
-    return render_template("register.html", error=None)
+    return render_template("register.html", user=current_user(), error=None)
 
 
 def _current_domain_user():

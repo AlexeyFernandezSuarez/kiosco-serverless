@@ -41,6 +41,7 @@ negocio nocturna sin administrar servidores.
 | `docs/batch-pipeline.md` | Pipeline nocturno de PySpark y layout del lake |
 | `docs/quality/testing.md` | Pirámide de pruebas y comandos |
 | `docs/quality/security.md` | Autenticación, secretos y auditoría |
+| `docs/quality/responsive.md` | Tamaños, navegadores y objetivos táctiles verificados |
 | `docs/harness/README.md` | Skills, MCPs y comandos disponibles |
 | `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (para el equipo) |
 | `docs/discovery/answers.md` | Decisiones tomadas con el usuario |

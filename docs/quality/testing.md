@@ -60,3 +60,9 @@ hasta que una spec diga lo contrario.
 2. Confirmar que falla por la razón correcta (no por un import roto).
 3. Arreglar.
 4. Dejar la prueba como regresión.
+
+
+## Compatibilidad de interfaz
+
+La matriz de dispositivos, navegadores y objetivos táctiles verificados está en
+`docs/quality/responsive.md`.

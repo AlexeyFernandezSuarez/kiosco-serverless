@@ -10,6 +10,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
+- Compatibilidad verificada de 320 a 2560 px (docs/quality/responsive.md); Lighthouse a11y 100.
+- Corte escritorio/tablet: ancho ≥ 640 px **y** alto ≥ 460 px (teléfono apaisado = barra inferior).
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
