@@ -211,7 +211,7 @@ function reescribir(cuerpo, mapa) {
 }
 
 /** Une varios PDFs en uno, en el orden recibido. */
-function unir(documentos) {
+function unir(documentos, enlaces = []) {
   let siguiente = 1;
   const mapas = documentos.map((doc) => {
     const mapa = new Map();
@@ -253,19 +253,50 @@ function unir(documentos) {
       "/Creator (scripts/build_report.js) >>"
   );
 
+  // Enlaces internos: cada fila del índice apunta a la página de su sección.
+  let ultimo = infoId;
+  const anotaciones = new Map();
+  for (const enlace of enlaces) {
+    const destino = documentos[enlace.destinoDoc];
+    const idDestino = mapas[enlace.destinoDoc].get(destino.paginas[enlace.destinoPagina]);
+    const idPagina = mapas[enlace.docIndice].get(
+      documentos[enlace.docIndice].paginas[enlace.paginaIndice]
+    );
+    if (!idDestino || !idPagina) continue;
+    const idAnot = (ultimo += 1);
+    const rect = enlace.rect.map((n) => n.toFixed(2)).join(" ");
+    salida.set(
+      idAnot,
+      `<< /Type /Annot /Subtype /Link /Rect [${rect}] /Border [0 0 0] ` +
+        `/Dest [${idDestino} 0 R /XYZ 0 842 0] >>`
+    );
+    if (!anotaciones.has(idPagina)) anotaciones.set(idPagina, []);
+    anotaciones.get(idPagina).push(idAnot);
+  }
+  for (const [idPagina, ids] of anotaciones) {
+    const pagina = salida.get(idPagina) || "";
+    const lista = ids.map((id) => `${id} 0 R`).join(" ");
+    salida.set(
+      idPagina,
+      /\/Annots\s*\[/.test(pagina)
+        ? pagina.replace(/\/Annots\s*\[([^\]]*)\]/, (todo, dentro) => `/Annots [${dentro} ${lista}]`)
+        : pagina.replace(/\s*>>\s*$/, ` /Annots [${lista}] >>`)
+    );
+  }
+
   let pdf = "%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";
   const offsets = [];
-  for (let id = 1; id <= infoId; id += 1) {
+  for (let id = 1; id <= ultimo; id += 1) {
     offsets[id] = Buffer.byteLength(pdf, "latin1");
     const contenido = salida.get(id);
     pdf += contenido === undefined ? `${id} 0 obj\nnull\nendobj\n` : `${id} 0 obj${contenido}endobj\n`;
   }
   const xref = Buffer.byteLength(pdf, "latin1");
-  pdf += `xref\n0 ${infoId + 1}\n0000000000 65535 f \n`;
-  for (let id = 1; id <= infoId; id += 1) {
+  pdf += `xref\n0 ${ultimo + 1}\n0000000000 65535 f \n`;
+  for (let id = 1; id <= ultimo; id += 1) {
     pdf += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
   }
-  pdf += `trailer\n<< /Size ${infoId + 1} /Root ${catalogoId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  pdf += `trailer\n<< /Size ${ultimo + 1} /Root ${catalogoId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(pdf, "latin1");
 }
 
@@ -309,6 +340,7 @@ const CSS_INDICE = `
   .indice-titulo { margin-top: 0; }
   table.indice { width: 100%; border-collapse: collapse; margin-top: 14pt; font-size: 10.5pt; }
   table.indice td { border: 0; padding: 4pt 0; vertical-align: bottom; }
+  table.indice tr { page-break-inside: avoid; }
   table.indice .titulo { white-space: nowrap; padding-right: 4pt; }
   table.indice .puntos { border-bottom: 1px dotted #b8ae9c; width: 100%; }
   table.indice .pagina { text-align: right; width: 2.5em; padding-left: 4pt; }
@@ -381,10 +413,29 @@ async function main() {
     const entradas = leerIndice(docCuerpo);
     if (!entradas.length) throw new Error("Chrome no generó el esquema del cuerpo");
 
-    // Índice: se pagina solo y cada página lleva su romano.
+    // Índice: se pagina solo, cada página lleva su romano y cada fila, su enlace.
     fs.writeFileSync(archivos.indice, documentoHtml(css, htmlIndice(entradas), CSS_INDICE));
+    await enviar("Emulation.setDeviceMetricsOverride", {
+      width: 673, // 178 mm de contenido a 96 dpi
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     await enviar("Page.navigate", { url: "file:///" + archivos.indice.replace(/\\/g, "/") });
     await esperar(1500);
+    const medido = await enviar("Runtime.evaluate", {
+      expression:
+        'JSON.stringify([...document.querySelectorAll("table.indice tr")].map((tr) => {' +
+        " const r = tr.getBoundingClientRect();" +
+        " return { top: r.top + window.scrollY, height: r.height }; }))",
+      returnByValue: true,
+    });
+    const filas = JSON.parse(medido.result.value);
+    await enviar("Emulation.clearDeviceMetricsOverride");
+    if (filas.length !== entradas.length) {
+      throw new Error(`El índice tiene ${filas.length} filas y ${entradas.length} secciones`);
+    }
+
     const imprimirIndice = (extra) =>
       enviar("Page.printToPDF", {
         printBackground: true,
@@ -407,19 +458,52 @@ async function main() {
       paginasIndice.push(Buffer.from(data, "base64"));
     }
 
-    const documento = unir([
-      leerPdf(portadaPdf),
-      ...paginasIndice.map(leerPdf),
-      docCuerpo,
-    ]);
+    // Rectángulos de cada fila en puntos PDF para las anotaciones de enlace.
+    const PT = 72 / 96;
+    const ALTO_PT = 841.89;
+    const ANCHO_PT = 595.28;
+    const MARGEN_SUP_PT = (18 * 72) / 25.4;
+    const MARGEN_IZQ_PT = (16 * 72) / 25.4;
+    const ALTO_CONTENIDO_PX = ((297 - 18 - 20) * 96) / 25.4;
+    const enlaces = filas.map((fila, i) => {
+      const paginaToc = Math.min(totalIndice - 1, Math.floor(fila.top / ALTO_CONTENIDO_PX));
+      const top = fila.top - paginaToc * ALTO_CONTENIDO_PX;
+      const y1 = ALTO_PT - MARGEN_SUP_PT - top * PT;
+      const y0 = y1 - fila.height * PT;
+      return {
+        docIndice: 1 + paginaToc,
+        paginaIndice: 0,
+        rect: [MARGEN_IZQ_PT, y0, ANCHO_PT - MARGEN_IZQ_PT, y1],
+        destinoDoc: 1 + totalIndice,
+        destinoPagina: Math.min(docCuerpo.paginas.length - 1, entradas[i].pagina - 1),
+      };
+    });
+
+    const documento = unir(
+      [leerPdf(portadaPdf), ...paginasIndice.map(leerPdf), docCuerpo],
+      enlaces
+    );
     fs.writeFileSync(PDF, documento);
+
+    // Verificación: cada enlace tiene que caer en la página que anuncia el índice.
+    const finalDoc = leerPdf(documento);
+    const destinos = [...finalDoc.objetos.values()]
+      .filter((cuerpo) => cuerpo.includes("/Subtype /Link"))
+      .map((cuerpo) => {
+        const destino = cuerpo.match(/\/Dest \[(\d+) 0 R/);
+        return destino ? finalDoc.paginas.indexOf(Number(destino[1])) - totalIndice : -1;
+      });
+    const esperadas = entradas.map((e) => e.pagina);
+    if (JSON.stringify(destinos) !== JSON.stringify(esperadas)) {
+      throw new Error(`Enlaces del índice no coinciden: ${destinos} vs ${esperadas}`);
+    }
 
     const total = leerPdf(documento).paginas.length;
     console.log("PDF generado:", PDF);
     console.log(
       `páginas: ${total} (portada 1 + índice ${totalIndice} + cuerpo ${docCuerpo.paginas.length})`
     );
-    console.log("secciones en el índice:", entradas.length);
+    console.log("secciones en el índice:", entradas.length, "| enlaces verificados:", destinos.length);
 
     cdp.cerrar();
   } finally {

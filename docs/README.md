@@ -31,7 +31,7 @@ Todo en español (requisito del evento). Los identificadores y rutas se mantiene
 | `docs/memory/README.md` | Protocolo de memoria entre sesiones |
 | `docs/harness/README.md` | Skills, MCPs, comandos y subagentes |
 | `docs/diagrams/` | Diagramas `.drawio` y `.png`: contexto, contenedores, casos de uso, clases, ER, DynamoDB, FEFO, batch, AWS |
-| `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (stack, diagramas, pruebas, operación). Se regenera con `node scripts/build_report.js` (portada sin número, índice romano y cuerpo desde 1) |
+| `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (stack, diagramas, pruebas, operación). Se regenera con `node scripts/build_report.js` (portada sin número, índice romano clickeable y cuerpo desde 1) |
 | `specs/` | Constitución, features y plantillas |
 
 ## Convención de diagramas

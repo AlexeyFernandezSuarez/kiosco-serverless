@@ -47,7 +47,7 @@ contra la implementación de referencia.
 
 ## Documentación
 
-- Regenerar el informe técnico: `node scripts/build_report.js` (portada sin número, índice en romanos y cuerpo desde 1).
+- Regenerar el informe técnico: `node scripts/build_report.js` (portada sin número, índice clickeable en romanos y cuerpo desde 1).
 - Producto: `specs/constitution/mission.md`
 - Roadmap: `specs/constitution/roadmap.md`
 - Stack: `specs/constitution/tech-stack.md`
