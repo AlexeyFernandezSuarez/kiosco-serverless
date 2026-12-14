@@ -74,6 +74,9 @@ negocio nocturna sin administrar servidores.
 ## Convenciones
 - Nombres: `snake_case` en Python, `PascalCase` en constructos CDK, `kebab-case` en specs.
 - Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`), mensaje en español.
+- Autoría: Alexey `123957257+AlexeyFernandezSuarez@users.noreply.github.com`; Florencia
+  `101722962+florenciasombra@users.noreply.github.com`. Un correo `@users.noreply.github.com` sin
+  ID y usuario pertenece a otra cuenta y GitHub atribuye los commits a un desconocido.
 - Sin secretos en el repositorio; usar `.env` y `.env.example`.
 
 ## Límites
