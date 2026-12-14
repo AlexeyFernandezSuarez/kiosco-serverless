@@ -39,12 +39,9 @@
   .two > div { flex: 1; }
   .page-break { page-break-before: always; }
   .small { font-size: 8.8pt; color: #6b6357; }
-  footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 7.5pt; color: #9a9284; display: flex; justify-content: space-between; }
 </style>
 </head>
 <body>
-
-<footer><span>Kiosco Serverless — Informe técnico de migración</span><span>Diciembre 2026</span></footer>
 
 <section class="cover">
   <div class="eyebrow">Informe técnico · Migración de plataforma</div>
@@ -55,10 +52,28 @@
     <b>Proyecto:</b> Kiosco Serverless (inventario y ventas FEFO)<br>
     <b>Repositorio:</b> github.com/AlexeyFernandezSuarez/kiosco-serverless<br>
     <b>Demo:</b> d1auin308obwv.cloudfront.net<br>
-    <b>Autores:</b> Alexey Fernández Suárez · Florencia Sombra (aplicación original)<br>
+    <b>Autoría principal:</b> Florencia Sombra — sistema original del kiosco<br>
+    <b>Migración a AWS:</b> Florencia Sombra y Alexey Fernández Suárez<br>
     <b>Fecha:</b> 14 de diciembre de 2026
   </div>
 </section>
+
+<h2>Equipo y roles</h2>
+<table>
+  <tr><th>Integrante</th><th>Aporte</th></tr>
+  <tr>
+    <td><b>Florencia Sombra</b><br><span class="small">Autoría principal</span></td>
+    <td>Autora del sistema original del kiosco: inventario, ventas y control de vencimientos. Coautora de
+    la migración a AWS: orientación de negocio, revisión funcional, validación con el kiosco y aprobación
+    de las decisiones técnicas.</td>
+  </tr>
+  <tr>
+    <td><b>Alexey Fernández Suárez</b></td>
+    <td>Coautor de la migración a AWS: arquitectura serverless, datos, pipelines, infraestructura y
+    documentación.</td>
+  </tr>
+</table>
+<p>El alcance, las reglas de negocio y las decisiones de arquitectura se definieron en conjunto.</p>
 
 <h2>1. Resumen ejecutivo</h2>
 <p>La aplicación original corría en una VM de IBM LinuxONE: Flask atendía el escaneo y las ventas
@@ -68,8 +83,8 @@ las reglas —FEFO, costo promedio ponderado, alertas de vencimiento— y reempl
 por servicios gestionados de AWS.</p>
 
 <div class="kpis">
-  <div class="kpi"><b>5</b><span>features implementadas y desplegadas</span></div>
-  <div class="kpi"><b>131</b><span>pruebas automatizadas</span></div>
+  <div class="kpi"><b>6</b><span>features implementadas y desplegadas</span></div>
+  <div class="kpi"><b>151</b><span>pruebas automatizadas</span></div>
   <div class="kpi"><b>14/14</b><span>comprobaciones end-to-end</span></div>
   <div class="kpi"><b>0</b><span>servidores que administrar</span></div>
 </div>
@@ -103,12 +118,12 @@ intercambio por archivos.</p>
 <h2>3. Mapa de migración, componente por componente</h2>
 <table>
   <tr><th>Componente</th><th>Antes</th><th>Ahora</th><th>Por qué</th></tr>
-  <tr><td>Web</td><td>Flask en VM s390x</td><td>Flask + Mangum en Lambda detrás de API Gateway HTTP y CloudFront</td><td>Sin servidor; las 20 rutas y las plantillas Jinja se conservan</td></tr>
+  <tr><td>Web</td><td>Flask en VM s390x</td><td>Flask + Mangum en Lambda detrás de API Gateway HTTP y CloudFront</td><td>Sin servidor; las 18 rutas y las plantillas Jinja se conservan</td></tr>
   <tr><td>Datos</td><td>DB2 en Docker</td><td>DynamoDB tabla única + 4 GSIs</td><td>On-demand, sin VPC, transacciones atómicas</td></tr>
   <tr><td>Batch</td><td>COBOL sobre ficheros planos</td><td>PySpark en Glue sobre Parquet en S3</td><td>Mismo cálculo, sin ficheros intermedios y con esquema</td></tr>
   <tr><td>Consulta analítica</td><td>Reportes leídos de DB2</td><td>Athena sobre el lake, con partition projection</td><td>Sin crawler ni clúster; costo por bytes escaneados</td></tr>
   <tr><td>Orquestación</td><td>Cron del host</td><td>EventBridge Scheduler 03:00 ART → Step Functions → Glue</td><td>Reintentos, historial y una sola ejecución concurrente</td></tr>
-  <tr><td>Escáner</td><td>QuaggaJS desde CDN</td><td>QuaggaJS vendorizado, servido por CloudFront</td><td>La política CSP no permite CDN; además quita una dependencia externa</td></tr>
+  <tr><td>Escáner</td><td>QuaggaJS desde CDN</td><td><span class="mono">BarcodeDetector</span> nativo donde existe (Android, macOS) y QuaggaJS vendorizado como respaldo (iOS, Firefox)</td><td>Mejor detección en Android sin dependencia externa; el respaldo mantiene iOS y escritorio</td></tr>
   <tr><td>Seguridad</td><td>Sesión Flask + DB2</td><td>Igual, con usuarios en DynamoDB, CSRF, RBAC y auditoría append-only</td><td>Se mantiene el modelo probado; se agrega trazabilidad</td></tr>
   <tr><td>Infraestructura</td><td>Pasos manuales</td><td>AWS CDK en Python: 4 stacks</td><td>Reproducible y revisable en el repositorio</td></tr>
 </table>
@@ -127,13 +142,13 @@ intercambio por archivos.</p>
 <h2 class="page-break">4. Arquitectura objetivo</h2>
 <figure>
   <img src="../diagrams/02-containers.png" alt="Diagrama de contenedores">
-  <figcaption>Contenedores: del navegador al data lake. CloudFront sirve la SPA y enruta el API al mismo origen.</figcaption>
+  <figcaption>Contenedores: del navegador al data lake. CloudFront sirve los estáticos y enruta el API al mismo origen.</figcaption>
 </figure>
 
 <table>
   <tr><th>Servicio</th><th>Función en el sistema</th></tr>
   <tr><td>CloudFront</td><td>Punto de entrada único, TLS y caché del borde; oculta el origen del API</td></tr>
-  <tr><td>API Gateway (HTTP)</td><td>Rutas, autorizador JWT y límites</td></tr>
+  <tr><td>API Gateway (HTTP)</td><td>Rutas y límites; la sesión y los roles se validan en la aplicación</td></tr>
   <tr><td>Lambda</td><td>Flask completo (compatibilidad) con rol IAM propio</td></tr>
   <tr><td>DynamoDB</td><td>Estado transaccional: usuarios, productos, lotes, ventas, alertas, ofertas, auditoría</td></tr>
   <tr><td>S3</td><td>Lake en Parquet (costos, ventas, vencimientos) y resultados de Athena</td></tr>
@@ -205,7 +220,7 @@ Repetir una fecha es seguro: la partición se sobrescribe y las alertas usan una
   <li><b>Contraseñas</b>: <span class="mono">pbkdf2:sha256</span> con 260 000 iteraciones y sal por usuario,
   igual que el original, con el costo de hashing fijado explícitamente.</li>
   <li><b>Sesiones</b>: cookie firmada, <span class="mono">HttpOnly</span>, <span class="mono">SameSite=Lax</span>,
-  <span class="mono">Secure</span> en producción y vida útil absoluta de 8 horas. En cada petición protegida
+  <span class="mono">Secure</span> en producción y cookie no persistente (expira al cerrar el navegador). En cada petición protegida
   se revalida el usuario en DynamoDB: un usuario borrado o deshabilitado pierde el acceso de inmediato.</li>
   <li><b>Autorización</b>: roles <span class="mono">JEFE</span> y <span class="mono">EMPLEADO</span> verificados
   en la capa de aplicación (no ocultando botones) y RBAC probado con 403.</li>
@@ -218,7 +233,7 @@ Repetir una fecha es seguro: la partición se sobrescribe y las alertas usan una
 
 <h2>9. Calidad: qué se probó y qué se rompió en el camino</h2>
 <div class="kpis">
-  <div class="kpi"><b>131</b><span>pruebas automatizadas</span></div>
+  <div class="kpi"><b>151</b><span>pruebas automatizadas</span></div>
   <div class="kpi"><b>14</b><span>comprobaciones E2E por HTTP</span></div>
   <div class="kpi"><b>3</b><span>consultas Athena verificadas</span></div>
   <div class="kpi"><b>73 s</b><span>duración del batch real</span></div>
@@ -228,6 +243,12 @@ Repetir una fecha es seguro: la partición se sobrescribe y las alertas usan una
 proveedor, compra de un lote que vence en tres días, escaneo, venta con el lote más próximo,
 verificación de que el stock bajó, aparición de la alerta, sugerencia de combo con margen, guardado de
 la oferta, resolución y logout. <b>14 de 14 comprobaciones en verde</b> contra el entorno desplegado.</p>
+
+<p>La interfaz también se verificó más allá de las pruebas automáticas: los seis tamaños de pantalla
+desde 320 px (teléfono chico) hasta 2560 px (monitor grande), en vertical y apaisado, sin desbordes
+ni solapamientos; todos los controles táctiles de 44 px como mínimo; y Lighthouse móvil con
+<b>100 en accesibilidad</b> y 100 en buenas prácticas. La cámara se probó en un teléfono Android real:
+detector nativo, recuadro verde al enfocar y lectura confirmada.</p>
 
 <p>Ninguna de las pruebas unitarias habría encontrado los siguientes problemas: todos aparecieron
 ejecutando el sistema real, y cada uno dejó una prueba de regresión.</p>
@@ -275,6 +296,8 @@ ejecutando el sistema real, y cada uno dejó una prueba de regresión.</p>
   <li><b>Venta multi-unidad</b>: fuera del MVP, igual que el original; el camino está preparado en el dominio.</li>
   <li><b>Cognito</b>: documentado como alternativa si el proyecto crece a múltiples locales.</li>
   <li><b>Notificación del batch por correo</b>: pendiente (SES), no bloquea la operación.</li>
+  <li><b>Escáner en iPhone</b>: Safari no expone <span class="mono">BarcodeDetector</span>, así que allí
+  se usa Quagga; falta la prueba en un iPhone real. En Android está verificado con el detector nativo.</li>
 </ul>
 
 <h2>12. Anexos</h2>
@@ -282,7 +305,9 @@ ejecutando el sistema real, y cada uno dejó una prueba de regresión.</p>
 <table>
   <tr><th>Ruta</th><th>Método</th><th>Qué hace</th></tr>
   <tr><td><span class="mono">/index</span></td><td>GET/POST</td><td>Login con CSRF y redirección por rol</td></tr>
-  <tr><td><span class="mono">/productos</span></td><td>GET/POST</td><td>Catálogo y alta de producto</td></tr>
+  <tr><td><span class="mono">/dashboard/jefe</span></td><td>GET</td><td>Tablero del dueño: ventas del día, reposición y vencimientos</td></tr>
+  <tr><td><span class="mono">/productos</span></td><td>GET/POST</td><td>Catálogo y alta de producto con cámara</td></tr>
+  <tr><td><span class="mono">/admin</span></td><td>GET</td><td>Menú de precios, proveedores y personal</td></tr>
   <tr><td><span class="mono">/registrar_compra</span></td><td>GET/POST</td><td>Recepción de lote con costo y vencimiento</td></tr>
   <tr><td><span class="mono">/scanner/lookup</span></td><td>POST JSON</td><td>Precio, stock y lote FEFO sin descontar</td></tr>
   <tr><td><span class="mono">/venta/confirmar</span></td><td>POST JSON</td><td>Venta atómica con condición de stock</td></tr>
@@ -298,6 +323,7 @@ ejecutando el sistema real, y cada uno dejó una prueba de regresión.</p>
   <tr><td>003</td><td>Venta FEFO con escaneo móvil</td><td>Implementada</td></tr>
   <tr><td>004</td><td>Alertas de vencimiento y combos</td><td>Implementada</td></tr>
   <tr><td>005</td><td>Batch nocturno y data lake</td><td>Implementada</td></tr>
+  <tr><td>006</td><td>Interfaz responsive y escáner con encuadre</td><td>Implementada</td></tr>
 </table>
 
 <p class="small">Documentación completa en el repositorio: <span class="mono">specs/</span> (constitución,
