@@ -68,6 +68,9 @@ La documentación y los comentarios del código están en **español** (requisit
 Facilito, México). Los identificadores, rutas y comandos se mantienen en inglés. La interfaz de
 usuario está en español (es-AR), igual que en la aplicación original.
 
+## Equipo
+- Alexey Fernández Suárez — desarrollo, infraestructura y documentación.
+
 ## Contribuir
 Abrir una rama `feature/*` desde `develop`, usar Conventional Commits y actualizar la spec activa y
 `MEMORY.md` en el mismo pull request.
