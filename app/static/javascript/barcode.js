@@ -121,6 +121,24 @@
       const pista =
         v && v.srcObject && v.srcObject.getVideoTracks ? v.srcObject.getVideoTracks()[0] : null;
       const ajustes = (pista && pista.getSettings && pista.getSettings()) || {};
+      const estiloVideo = v ? getComputedStyle(v) : null;
+      const rectCentro = stage.getBoundingClientRect();
+      const encima = document.elementFromPoint(
+        rectCentro.left + rectCentro.width / 2,
+        rectCentro.top + rectCentro.height / 2
+      );
+      let alfaCentro = "—";
+      if (overlay) {
+        try {
+          alfaCentro = String(
+            overlay
+              .getContext("2d")
+              .getImageData(Math.floor(overlay.width / 2), Math.floor(overlay.height / 2), 1, 1).data[3]
+          );
+        } catch (error) {
+          alfaCentro = "?";
+        }
+      }
       return [
         "seguro (https): " + (window.isSecureContext ? "sí" : "NO"),
         "motor: " + backend,
@@ -139,6 +157,10 @@
             " · listo=" + (v.readyState || 0) + (v.paused ? " · pausado" : "") +
             " · t=" + (v.currentTime || 0).toFixed(1)
           : "sin elemento"),
+        "video css: opacidad " + (estiloVideo ? estiloVideo.opacity : "—") +
+          " · filtro " + (estiloVideo ? estiloVideo.filter : "—"),
+        "encima: " + (encima ? encima.tagName + "." + (encima.className || "") : "—"),
+        "centro alfa: " + alfaCentro,
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
         "lecturas: " + reads,

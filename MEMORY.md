@@ -34,6 +34,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   recibe. Adaptador ZXing en **ES5** + polyfills ES2015 (globalThis, Array.from, find/includes, Object.*, TextDecoder):
   en la tablet ZXing inicializaba a medias y `BarcodeFormat` quedaba undefined. `?debug=1` muestra
   `dispositivos`, `ZXing` y el error real de la librería/adaptador.
+- Video del escáner promovido a capa GPU (`translateZ(0)`): en WebViews Android el video se ponía
+  negro al dibujar el canvas del recuadro encima, aunque siguiera entregando frames.
 - Estáticos con `?v=<mtime>` (Jinja `asset_v`) y el cargador de ZXing hereda la versión: sin esto
   el navegador seguía ejecutando JS viejo después de cada corrección.
 - Atenuación del recuadro solo en el detector nativo de Android: en ZXing una caja mal mapeada

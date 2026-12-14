@@ -270,6 +270,16 @@ form.inline button { flex: 0 0 auto; }
 }
 
 .scanner-stage.is-active { display: block; }
+
+/* En algunos WebViews Android el video se pone negro cuando una capa (el canvas
+   del recuadro) se dibuja encima. Promoverlo a su propia capa GPU lo evita. */
+.scanner-stage video {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.scanner-overlay { z-index: 2; }
 .scanner-stage video, .scanner-stage canvas { width: 100% !important; height: 100% !important; object-fit: cover; }
 
 /* Capa del recuadro: se dibuja sobre la imagen, nunca la reemplaza. */

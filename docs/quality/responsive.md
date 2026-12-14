@@ -104,6 +104,8 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
   el estado de `ZXing` y el error real de librería/adaptador.
 - El adaptador de ZXing es ES5 y se cargan polyfills (globalThis, Array.from, find/includes, Object.*, TextDecoder)
   para WebViews antiguos: sin ellos la librería cargaba pero `BarcodeFormat` quedaba undefined.
+- El video del escáner se promueve a capa GPU (`translateZ(0)`): en algunos WebViews Android el
+  video se ponía negro al dibujar el canvas del recuadro encima, pese a seguir entregando frames.
 - Los estáticos se sirven con `?v=<mtime>` para invalidar la caché tras cada despliegue; el cargador
   de ZXing hereda esa versión para polyfills, librería y adaptador.
 - La atenuación de fuera del recuadro se aplica solo con el detector nativo (Android). En ZXing se
