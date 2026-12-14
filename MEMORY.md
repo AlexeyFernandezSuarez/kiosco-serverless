@@ -7,6 +7,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
 - **Seis features implementadas y desplegadas**: 139 pruebas de app + 12 de pipelines (151).
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
+- Autoría: Florencia es autora del sistema original y coautora de la migración (aportó negocio,
+  revisión y decisiones); el repo se transferirá a su cuenta al cerrar la entrega.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.

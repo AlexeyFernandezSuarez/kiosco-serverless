@@ -69,7 +69,14 @@ Facilito, México). Los identificadores, rutas y comandos se mantienen en inglé
 usuario está en español (es-AR), igual que en la aplicación original.
 
 ## Equipo
-- Alexey Fernández Suárez — desarrollo, infraestructura y documentación.
+
+- **Florencia Sombra** — autora del sistema original del kiosco: inventario, ventas y
+  control de vencimientos. Coautora de la migración a AWS: orientación de negocio,
+  revisión funcional, validación con el kiosco y aprobación de las decisiones técnicas.
+- **Alexey Fernández Suárez** — coautor de la migración a AWS: arquitectura serverless,
+  datos, pipelines, infraestructura y documentación.
+
+El alcance, las reglas de negocio y las decisiones de arquitectura se definieron en conjunto.
 
 ## Contribuir
 Abrir una rama `feature/*` desde `develop`, usar Conventional Commits y actualizar la spec activa y
