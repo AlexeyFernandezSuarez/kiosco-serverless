@@ -368,7 +368,12 @@
     async function abrirCamara() {
       const base = { width: { ideal: 1280 }, height: { ideal: 720 } };
       const pedir = (extra) =>
-        navigator.mediaDevices.getUserMedia({ audio: false, video: { ...base, ...extra } });
+        navigator.mediaDevices.getUserMedia({
+          audio: false,
+          // Object.assign y no spread: hay WebViews viejos que no aceptan `{...x}`
+          // y el archivo entero dejaba de ejecutarse (el botón decía "lector no cargó").
+          video: Object.assign({}, base, extra),
+        });
 
       try {
         return await pedir({ facingMode: { exact: "environment" } });

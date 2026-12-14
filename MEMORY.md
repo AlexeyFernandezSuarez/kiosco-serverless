@@ -26,8 +26,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Corte: desde 640 px de ancho y 460 px de alto, barra superior (tablet en dos filas hasta 1024;
   después una sola). Teléfonos apaisados (alto <460) conservan la barra inferior.
 - La barra inferior usa flex, no grid (WebViews viejos apilaban los destinos).
-- Separación de menús con márgenes, no `gap` de flex, y posicionamiento con top/right/bottom/left en vez
-  de `inset` (WebViews viejos ignoran ambos y la barra inferior quedaba como un botón en la esquina).
+- Compatibilidad con WebViews viejos: sin `gap` de flex, sin `inset` y **sin spread de objetos**
+  (`{...x}`): rompía el archivo entero de `barcode.js` y el botón decía “el lector no cargó”. Usar
+  `Object.assign`. Los márgenes/posiciones van explícitos.
 - Cámara: se pide `facingMode: exact environment`; si falla, se elige por etiqueta la trasera.
 - Mensajes de cámara arriba del visor (en tablet quedaban bajo el pliegue) y espera máxima de 3 s
   al detector; si no llega, Quagga. El botón siempre reacciona.

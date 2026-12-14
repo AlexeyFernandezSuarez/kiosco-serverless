@@ -104,6 +104,8 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
   quedaba debajo del pliegue, por lo que parecía que el botón no hacía nada.
 - El arranque espera al detector como máximo 3 s; si no llegó, sigue con Quagga en vez de quedarse
   en “Encendiendo…” indefinidamente.
+- Tampoco se usa *spread* de objetos (`{...x}`) en el JavaScript del lector: hay WebViews que lo
+  rechazan y el archivo completo deja de ejecutarse. Se usa `Object.assign`.
 - No se usan atajos modernos en posicionamiento: `inset` se reemplazó por `top/right/bottom/left`
   porque WebViews antiguos lo ignoran y la barra fija quedaba como un botón en una esquina.
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).
