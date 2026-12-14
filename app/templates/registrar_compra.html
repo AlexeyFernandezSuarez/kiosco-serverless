@@ -8,10 +8,18 @@
   <form method="post" action="{{ url_for('catalog.purchase') }}" class="card" data-busy-label="Registrando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <label for="barcode">Código de barras del producto</label>
+    <div class="field-row">
+      <label for="barcode">Código de barras del producto</label>
+      <button type="button" id="scan-barcode"
+              data-camara="#barcode"
+              data-camara-stage="#purchase-scan-stage"
+              data-camara-msg="#purchase-scan-msg">Escanear con la cámara</button>
+    </div>
     <input id="barcode" name="barcode" inputmode="numeric" required
            value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
     {{ forms.field_error(errors, 'barcode') }}
+    <div class="scanner-stage" id="purchase-scan-stage" aria-label="Vista de la cámara para el código"></div>
+    <p class="scanner-msg" id="purchase-scan-msg" role="status" aria-live="polite" hidden></p>
 
     <label for="supplier_id">Proveedor</label>
     <select id="supplier_id" name="supplier_id" required{{ forms.invalid(errors, 'supplier_id') }}>
@@ -48,4 +56,10 @@
 
     <button type="submit">Registrar lote</button>
   </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/quagga.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='javascript/barcode.js') }}"></script>
+  <script src="{{ url_for('static', filename='javascript/camara_campo.js') }}"></script>
 {% endblock %}

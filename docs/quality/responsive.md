@@ -94,7 +94,7 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).
 - Tablas como tarjetas por debajo de 640 px y como tabla desde 640 px.
 - Lighthouse móvil: accesibilidad 100, buenas prácticas 100.
-- `pytest`: 137 pruebas · `scripts/e2e.py`: 14/14.
+- `pytest`: 139 pruebas · `scripts/e2e.py`: 14/14.
 
 ## Pendientes
 

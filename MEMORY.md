@@ -10,6 +10,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
+- Cámara en formularios: `camara_campo.js` conecta cualquier campo por atributos `data-camara`
+  (alta de producto y compra). Un solo componente, sin JavaScript por pantalla.
 - Escáner con dos motores: `BarcodeDetector` nativo (Android/macOS) y Quagga (iOS/Firefox/escritorio),
   con recuadro por presencia y guía de encuadre. Diagnóstico `?debug=1`.
 - Leche de la demo usa `7791234567898` (EAN-13 válido). Para cambiar datos: leer el ítem **completo** por

@@ -202,3 +202,24 @@ def test_vencimientos_sin_alertas_muestra_estado_vacio(client) -> None:
 
     assert "Nada por vencer por ahora." in html
     assert "0 alertas abiertas" in html
+
+
+def test_la_compra_permite_escanear_el_codigo(client) -> None:
+    """FR-8: la compra tiene el mismo lector de cámara que el alta de producto."""
+    login(client)
+
+    html = client.get("/registrar_compra").get_data(as_text=True)
+
+    assert "javascript/barcode.js" in html
+    assert "javascript/camara_campo.js" in html
+    assert 'data-camara="#barcode"' in html
+    assert 'id="purchase-scan-stage"' in html
+
+
+def test_el_alta_de_producto_usa_el_componente_comun(client) -> None:
+    login(client)
+
+    html = client.get("/productos").get_data(as_text=True)
+
+    assert "javascript/camara_campo.js" in html
+    assert 'data-camara="#barcode"' in html

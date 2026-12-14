@@ -5,7 +5,7 @@
 {% block scripts %}
   <script src="{{ url_for('static', filename='vendor/quagga.min.js') }}"></script>
   <script src="{{ url_for('static', filename='javascript/barcode.js') }}"></script>
-  <script src="{{ url_for('static', filename='javascript/productos.js') }}"></script>
+  <script src="{{ url_for('static', filename='javascript/camara_campo.js') }}"></script>
 {% endblock %}
 {% block content %}
   <h1>Productos</h1>
@@ -43,7 +43,10 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field-row">
         <label for="barcode">Código de barras</label>
-        <button type="button" id="scan-barcode">Escanear con la cámara</button>
+        <button type="button" id="scan-barcode"
+                data-camara="#barcode"
+                data-camara-stage="#product-scan-stage"
+                data-camara-msg="#scan-msg">Escanear con la cámara</button>
       </div>
       <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required
              value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
