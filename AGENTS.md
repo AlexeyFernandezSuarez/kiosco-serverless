@@ -7,7 +7,7 @@ negocio nocturna sin administrar servidores.
 
 ## Estado
 - Fase: MVP implementado y desplegado en AWS (5 de 5 features)
-- Pruebas: 148 automatizadas (136 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
+- Pruebas: 149 automatizadas (137 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
 - Última actualización: 2026-12-14
 
 ## Stack y estructura

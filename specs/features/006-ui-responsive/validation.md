@@ -9,8 +9,8 @@
 ## Matriz de requisitos
 | FR | Evidencia | Resultado | Notas |
 |---|---|---|---|
-| FR-1 | `scanner.js` → `onDetected` dibuja el recuadro verde y oscurece el resto | PARTIAL | implementado; falta confirmarlo con una cámara real en teléfono |
-| FR-2 | `scanner.js` → `onProcessed` dibuja las cajas candidatas en trazo tenue | PARTIAL | igual que FR-1 |
+| FR-1 | `barcode.js` → `onDetected` dibuja el recuadro verde, oscurece el resto y vibra | PARTIAL | corregido que la página Vender no cargaba el lector; falta prueba en teléfono |
+| FR-2 | `barcode.js` → `onProcessed` dibuja candidatos tenues y limpia el recuadro cuando no hay ninguno | PARTIAL | igual que FR-1 |
 | FR-3 | `cameraErrorText()` traduce `NotAllowed`, `NotFound`, `NotReadable`, `Overconstrained` y muestra el ingreso manual | PASS | antes el fallo era silencioso |
 | FR-4 | Capturas de Productos y Precios a 500 px: cada fila es una tarjeta con etiqueta; el precio se apila | PASS | `data-label` en las cuatro tablas |
 | FR-5 | Capturas: barra inferior de 5 destinos, 44 px de alto, con íconos SVG | PASS | en escritorio se reemplaza por la barra superior |
@@ -36,6 +36,17 @@
 
 ## Veredicto
 APPROVED con dos verificaciones pendientes en teléfono real (recuadro y contraste).
+
+## Escáner (14/12/2026)
+- **Bug real**: la pantalla Vender cargaba `scanner.js` pero no `barcode.js`, así que
+  `window.BarcodeScanner` no existía y la cámara no arrancaba. Prueba nueva que lo impide.
+- El área de video ahora se muestra **antes** de inicializar: con `display:none` el video
+  nacía con tamaño cero y podía no detectar nada.
+- Límite de 12 s: si el navegador nunca responde al pedido de cámara, se informa la causa en
+  lugar de quedar en “Encendiendo…” para siempre.
+- Modo diagnóstico con `?debug=1`: https, Quagga, tamaño del video, cuadros, lecturas,
+  último código y último error.
+- Pendiente: probar en teléfono real (recuadro, permiso, alta de producto).
 
 ## Compatibilidad (14/12/2026)
 - 17 tamaños emulados entre 320×568 y 2560×1440, en vertical y apaisado: sin desborde horizontal.

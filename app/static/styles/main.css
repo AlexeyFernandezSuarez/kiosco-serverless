@@ -269,6 +269,29 @@ form.inline button { flex: 0 0 auto; }
   pointer-events: none;
 }
 
+.scanner-stage[data-estado="encendiendo"]::after {
+  content: "Encendiendo la cámara…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #000;
+  font-weight: 600;
+}
+
+.scanner-debug {
+  margin-top: 10px;
+  padding: 10px 12px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #b7f0cf;
+  background: #1c1a17;
+  border-radius: 10px;
+}
+
 .scanner-placeholder {
   display: grid;
   place-items: center;

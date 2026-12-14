@@ -100,3 +100,13 @@ def test_segunda_venta_cuando_queda_una_unidad(client, catalog, owner) -> None:
     response = client.post("/venta/confirmar", json={"barcode": "7791234567890"})
 
     assert response.status_code == 409
+
+
+def test_la_pantalla_de_venta_carga_el_lector_de_camara(client) -> None:
+    """Sin barcode.js, `window.BarcodeScanner` no existe y la cámara no arranca."""
+    login(client, "juan", "empleado-123")
+
+    html = client.get("/scanner").get_data(as_text=True)
+
+    assert "javascript/barcode.js" in html
+    assert "javascript/scanner.js" in html

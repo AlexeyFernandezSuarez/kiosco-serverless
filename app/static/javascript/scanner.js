@@ -106,6 +106,10 @@
         lookup(code);
       },
       onError: function (error) {
+        // Si la cámara no abre, se vuelve al cartel de instrucciones: dejar el
+        // área vacía haría pensar que la pantalla se rompió.
+        placeholder.hidden = false;
+        stopBtn.hidden = true;
         showMessage(window.cameraErrorText(error), "error");
       },
       onCandidate: hideMessage,
