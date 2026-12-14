@@ -60,6 +60,20 @@ motor. La verificación final necesita un iPhone/Mac real (ver *Pendientes*).
 | `gap` en flex, `inset`, `:focus-visible` | Safari 14.1+ / 15.4+ | Aceptable; hay foco nativo como respaldo |
 | Fuente de inputs < 16 px | iOS hace zoom al enfocar | Verificado: todos los campos visibles a 16 px |
 
+## Escáner por navegador
+
+| Navegador | Motor | Encuadre |
+|---|---|---|
+| Chrome/Edge/Samsung en Android | `BarcodeDetector` nativo | Caja del detector, suavizada |
+| Chrome/Edge en macOS | `BarcodeDetector` nativo | Caja del detector |
+| Chrome/Edge en Windows/Linux | QuaggaJS | Cajas del localizador, sostenidas 600 ms |
+| Firefox (todas las plataformas) | QuaggaJS | Igual |
+| Safari en macOS e iOS | QuaggaJS | Igual |
+
+Si `BarcodeDetector` existe pero falla repetidamente, el lector cambia a Quagga sin recargar.
+Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. Diagnóstico con
+`?debug=1`.
+
 ## Hallazgos y correcciones
 
 1. **`/register` se dibujaba sin sesión**: no recibía `user`, así que perdía barra inferior, “Salir”

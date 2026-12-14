@@ -1,21 +1,30 @@
 /**
- * Lector de códigos de barras reutilizable.
+ * Lector de códigos de barras con encuadre visual.
  *
- * Una sola implementación de cámara para toda la aplicación: la usa la pantalla de
- * venta y también el alta de producto, para no escribir el código a mano.
+ * Dos motores, misma interfaz:
+ *
+ * 1. `BarcodeDetector` (nativo). En Android y ChromeOS detecta EAN/UPC con mucha
+ *    más precisión y velocidad que una librería en JavaScript, y devuelve la caja
+ *    del código, que es justo lo que hace falta para enmarcarlo.
+ * 2. QuaggaJS (respaldo). Se usa cuando el navegador no tiene detector nativo,
+ *    como Safari en iOS.
+ *
+ * La pantalla muestra tres señales:
+ * - Una guía fija para saber dónde poner el código.
+ * - Un recuadro verde con esquinas cuando el código **está a la vista**, aunque
+ *   todavía no se haya decodificado: así quien opera sabe que está apuntando bien.
+ * - Un destello más marcado con un tilde cuando la lectura se confirma.
  *
  * Uso:
  *   const lector = window.BarcodeScanner({ stage, onCode, onError });
- *   lector.start();  // pide la cámara y empieza a leer
- *   lector.stop();   // apaga y limpia el área
- *
- * Dibuja dos cosas sobre el video: un recuadro tenue en las zonas candidatas y uno
- * verde cuando el código se decodifica. El resto se oscurece para que la vista vaya
- * sola al código.
+ *   lector.start();
+ *   lector.stop();
  */
 
 (function () {
   "use strict";
+
+  const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"];
 
   /** Valida el dígito verificador de EAN-13; si no es EAN-13, no bloquea. */
   function isValidEan13(code) {
@@ -28,14 +37,40 @@
     return ((10 - (sum % 10)) % 10) === Number(code[12]);
   }
 
+  /** Traduce el error del navegador a una instrucción concreta para la persona. */
+  function cameraErrorText(error) {
+    // Se miran nombre y mensaje: los errores propios del lector llevan la causa
+    // en el mensaje ("TiempoDeEspera") y los del navegador en el nombre.
+    const name = [error && error.name, error && error.message].filter(Boolean).join(" ");
+    if (name.includes("NotAllowed") || name.includes("Security")) {
+      return "No diste permiso para la cámara. Activalo en el candado de la barra y recargá, o escribí el código a mano.";
+    }
+    if (name.includes("NotFound") || name.includes("DevicesNotFound") || name.includes("SinCamara")) {
+      return "Este dispositivo no tiene cámara disponible. Escribí el código a mano.";
+    }
+    if (name.includes("NotReadable") || name.includes("TrackStart")) {
+      return "La cámara está ocupada por otra aplicación. Cerrala y volvé a intentar.";
+    }
+    if (name.includes("Overconstrained")) {
+      return "La cámara no acepta la configuración pedida. Probá de nuevo o escribí el código.";
+    }
+    if (name.includes("SinSoporte")) {
+      return "Este navegador no permite usar la cámara. Escribí el código a mano o probá con uno actualizado.";
+    }
+    if (name.includes("TiempoDeEspera")) {
+      return "La cámara no respondió a tiempo. Revisá el permiso en el candado de la barra y volvé a intentar, o escribí el código.";
+    }
+    return "No pudimos abrir la cámara (" + (name || "error desconocido") + "). Escribí el código a mano.";
+  }
+
   /**
    * Crea un lector sobre un contenedor.
    *
    * @param {object} options
    * @param {HTMLElement} options.stage  contenedor donde se inyecta el video
    * @param {(code: string) => void} options.onCode  código válido y no repetido
-   * @param {(error: Error) => void} options.onError  fallo real, con nombre de error
-   * @param {() => void} [options.onCandidate]  zona candidata detectada
+   * @param {(error: Error) => void} options.onError  fallo real, con causa
+   * @param {() => void} [options.onCandidate]  zona candidata a la vista
    */
   function createScanner(options) {
     const stage = options.stage;
@@ -44,30 +79,49 @@
     const onCandidate = options.onCandidate || function () {};
 
     let active = false;
+    let generacion = 0;
+    let backend = "—";
     let overlay = null;
+    let guia = null;
     let clearTimer = null;
+    let flashHasta = 0;
     let last = { code: "", at: 0 };
-    let handlersBound = false;
+    let lastError = "";
+    let initTimer = null;
 
-    // Con ?debug=1 se muestra un panel con el estado real del lector. Sirve para
-    // diagnosticar un teléfono concreto sin adivinar: tamaño del video, lecturas,
-    // último error del navegador.
+    // Motor nativo
+    let stream = null;
+    let detector = null;
+    let rafId = null;
+    let video = null;
+    let ultimoEscaneo = 0;
+    let suave = null; // caja suavizada, en coordenadas de video
+    let visto = 0; // última vez que se vio un código
+    let erroresNativo = 0;
+
+    // Motor Quagga
+    let handlersBound = false;
+    let ultimaCajaQuagga = null;
+    let vistoQuagga = 0;
+
+    // Diagnóstico (?debug=1)
     const debugActivo = new URLSearchParams(window.location.search).get("debug") === "1";
     let debugEl = null;
     let debugTimer = null;
     let frames = 0;
     let reads = 0;
-    let lastError = "";
-    let initTimer = null;
+
+    /* ----------------------------- diagnóstico ----------------------------- */
 
     function debugTexto() {
-      const video = stage.querySelector("video");
+      const v = stage.querySelector("video");
       const rect = stage.getBoundingClientRect();
       return [
         "seguro (https): " + (window.isSecureContext ? "sí" : "NO"),
+        "motor: " + backend,
         "librería Quagga: " + (typeof window.Quagga === "undefined" ? "no cargada" : "ok"),
         "cámara: " + (active ? "encendida" : "apagada"),
-        "video: " + (video ? (video.videoWidth || 0) + "x" + (video.videoHeight || 0) : "sin elemento"),
+        "video: " + (v ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) : "sin elemento"),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
         "lecturas: " + reads,
@@ -87,12 +141,21 @@
       debugEl.textContent = debugTexto();
     }
 
-    function ensureOverlay() {
-      if (overlay) return overlay;
-      overlay = document.createElement("canvas");
-      overlay.className = "scanner-overlay";
-      overlay.setAttribute("aria-hidden", "true");
-      stage.appendChild(overlay);
+    /* ------------------------- capa gráfica (encuadre) ---------------------- */
+
+    function ensureElementos() {
+      if (!guia) {
+        guia = document.createElement("div");
+        guia.className = "scanner-guide";
+        guia.setAttribute("aria-hidden", "true");
+        stage.appendChild(guia);
+      }
+      if (!overlay) {
+        overlay = document.createElement("canvas");
+        overlay.className = "scanner-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+        stage.appendChild(overlay);
+      }
       return overlay;
     }
 
@@ -101,10 +164,10 @@
      * `object-fit: cover`, así que hay recorte: se calcula escala y desplazamiento
      * reales en vez de suponer que coinciden.
      */
-    function mapBox(box, video) {
+    function mapBox(box, v) {
       const rect = stage.getBoundingClientRect();
-      const vw = video.videoWidth || rect.width;
-      const vh = video.videoHeight || rect.height;
+      const vw = v.videoWidth || rect.width;
+      const vh = v.videoHeight || rect.height;
       const scale = Math.max(rect.width / vw, rect.height / vh);
       return {
         x: box.x * scale + (rect.width - vw * scale) / 2,
@@ -115,11 +178,66 @@
       };
     }
 
-    function drawBox(box, strong) {
-      const video = stage.querySelector("video");
-      if (!video || !box) return;
-      const canvas = ensureOverlay();
-      const { x, y, w, h, rect } = mapBox(box, video);
+    /** Suaviza la caja para que el recuadro no tiemble con cada cuadro. */
+    function suavizar(box) {
+      const factor = 0.35;
+      if (!suave) {
+        suave = { x: box.x, y: box.y, width: box.width, height: box.height };
+      } else {
+        suave = {
+          x: suave.x + (box.x - suave.x) * factor,
+          y: suave.y + (box.y - suave.y) * factor,
+          width: suave.width + (box.width - suave.width) * factor,
+          height: suave.height + (box.height - suave.height) * factor,
+        };
+      }
+      return suave;
+    }
+
+    function esquinas(ctx, x, y, w, h) {
+      const largo = Math.max(10, Math.min(w, h) * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(x, y + largo);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + largo, y);
+      ctx.moveTo(x + w - largo, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + largo);
+      ctx.moveTo(x + w, y + h - largo);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x + w - largo, y + h);
+      ctx.moveTo(x + largo, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x, y + h - largo);
+      ctx.stroke();
+    }
+
+    function tachar(ctx, cx, cy) {
+      // Tilde en un círculo, arriba a la derecha del código.
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy);
+      ctx.lineTo(cx - 1, cy + 4);
+      ctx.lineTo(cx + 5, cy - 4);
+      ctx.stroke();
+    }
+
+    /**
+     * Dibuja el recuadro sobre el código.
+     *
+     * @param {object} box  caja en coordenadas de video
+     * @param {boolean} confirmado  true cuando la lectura ya se decodificó
+     */
+    function pintarRecuadro(box, confirmado) {
+      const v = stage.querySelector("video");
+      if (!v || !box) return;
+      const canvas = ensureElementos();
+      const { x, y, w, h, rect } = mapBox(suavizar(box), v);
       const dpr = window.devicePixelRatio || 1;
 
       canvas.width = Math.round(rect.width * dpr);
@@ -131,51 +249,193 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      if (strong) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.fillRect(0, 0, rect.width, rect.height);
-        ctx.clearRect(x, y, w, h);
-      }
+      // Fuera del código se oscurece: la mirada va sola al recuadro.
+      ctx.fillStyle = confirmado ? "rgba(0, 0, 0, 0.38)" : "rgba(0, 0, 0, 0.22)";
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.clearRect(x, y, w, h);
 
-      ctx.strokeStyle = strong ? "#22c55e" : "rgba(255, 255, 255, 0.7)";
-      ctx.lineWidth = strong ? 3 : 1.5;
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = confirmado ? 2.5 : 2;
       ctx.strokeRect(x, y, w, h);
-
-      if (clearTimer) clearTimeout(clearTimer);
-      if (strong) clearTimer = setTimeout(clear, 1600);
+      ctx.lineWidth = confirmado ? 6 : 4;
+      esquinas(ctx, x, y, w, h);
+      if (confirmado) tachar(ctx, Math.min(x + w, rect.width - 14), Math.max(y, 14));
     }
 
-    function clear() {
+    function limpiar() {
       if (!overlay) return;
       overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
     }
 
-    function bindHandlers() {
+    /* --------------------------- motor nativo ------------------------------ */
+
+    function pararStream() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach(function (track) {
+          track.stop();
+        });
+        stream = null;
+      }
+      if (video) {
+        video.srcObject = null;
+        video = null;
+      }
+      detector = null;
+    }
+
+    function leerCodigo(lectura) {
+      const code = lectura.rawValue;
+      const box = lectura.boundingBox
+        ? {
+            x: lectura.boundingBox.x,
+            y: lectura.boundingBox.y,
+            width: lectura.boundingBox.width,
+            height: lectura.boundingBox.height,
+          }
+        : null;
+
+      // El encuadre se dibuja por PRESENCIA: aunque el código todavía no se pueda
+      // validar, la persona ve que la cámara está apuntando a un código de barras
+      // y no a otra cosa.
+      if (box) pintarRecuadro(box, false);
+
+      if (!code || !isValidEan13(code)) return;
+      if (box) {
+        pintarRecuadro(box, true);
+        flashHasta = Date.now() + 1200;
+      }
+      const now = Date.now();
+      if (code === last.code && now - last.at < 1500) return;
+      last = { code: code, at: now };
+      reads += 1;
+      pintarDebug();
+      if (navigator.vibrate) navigator.vibrate(60);
+      onCode(code);
+    }
+
+    async function bucleNativo(ts) {
+      if (!active) return;
+      rafId = requestAnimationFrame(bucleNativo);
+      if (ts - ultimoEscaneo < 110) return;
+      ultimoEscaneo = ts;
+      if (!video || video.readyState < 2 || !detector) return;
+      frames += 1;
+      try {
+        const lecturas = await detector.detect(video);
+        if (!active) return;
+        if (lecturas.length) {
+          visto = Date.now();
+          onCandidate();
+          leerCodigo(lecturas[0]);
+        } else if (Date.now() - visto > 350 && Date.now() > flashHasta) {
+          limpiar();
+        }
+      } catch (error) {
+        // Un cuadro ilegible es normal. Muchos seguidos significan que el detector
+        // nativo de este equipo no sirve: se cambia al respaldo sin recargar.
+        erroresNativo += 1;
+        if (erroresNativo > 15) {
+          lastError = "nativo inestable, se pasa a Quagga";
+          generacion += 1;
+          active = false;
+          pararStream();
+          stage.innerHTML = "";
+          overlay = null;
+          guia = null;
+          iniciarQuagga(generacion);
+        }
+      }
+    }
+
+    async function iniciarNativo(gen) {
+      backend = "BarcodeDetector (nativo)";
+      const soportados = await window.BarcodeDetector.getSupportedFormats();
+      const formatos = FORMATOS.filter(function (f) {
+        return soportados.includes(f);
+      });
+      if (!formatos.length) throw new Error("SinFormatos");
+      detector = new window.BarcodeDetector({ formats: formatos });
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      });
+      if (gen !== generacion) {
+        stream.getTracks().forEach(function (t) {
+          t.stop();
+        });
+        return;
+      }
+
+      video = document.createElement("video");
+      video.setAttribute("playsinline", "true");
+      video.setAttribute("muted", "true");
+      video.muted = true;
+      video.srcObject = stream;
+      stage.appendChild(video);
+      await video.play();
+
+      if (gen !== generacion) return;
+      active = true;
+      stage.dataset.estado = "listo";
+      if (initTimer) {
+        clearTimeout(initTimer);
+        initTimer = null;
+      }
+      ensureElementos();
+      pintarDebug();
+      if (debugActivo && !debugTimer) debugTimer = setInterval(pintarDebug, 500);
+      rafId = requestAnimationFrame(bucleNativo);
+    }
+
+    /* --------------------------- motor Quagga ------------------------------ */
+
+    function bindQuagga() {
       if (handlersBound) return;
       handlersBound = true;
 
-      Quagga.onProcessed(function (result) {
-        if (!active) return;
+      window.Quagga.onProcessed(function (result) {
+        if (!active || backend !== "Quagga") return;
         frames += 1;
-        const candidatos = result && result.boxes ? result.boxes.filter((box) => box !== result.box) : [];
-        // Sin candidatos se borra el recuadro anterior: si no, queda pegado en pantalla.
+        const candidatos =
+          result && result.boxes ? result.boxes.filter((box) => box !== result.box) : [];
         if (!candidatos.length) {
-          clear();
+          // Se sostiene el último recuadro medio segundo: sin esto parpadea,
+          // porque el localizador no encuentra cajas en todos los cuadros.
+          if (ultimaCajaQuagga && Date.now() - vistoQuagga < 600) {
+            if (Date.now() > flashHasta) pintarRecuadro(ultimaCajaQuagga, false);
+          } else if (Date.now() > flashHasta) {
+            limpiar();
+          }
           return;
         }
-        candidatos.forEach((box) => {
-          drawBox(box, false);
-          onCandidate();
+        onCandidate();
+        vistoQuagga = Date.now();
+        // Se enmarca el candidato más grande: es el que está más cerca.
+        const mayor = candidatos.reduce(function (a, b) {
+          return b.width * b.height > a.width * a.height ? b : a;
         });
+        ultimaCajaQuagga = mayor;
+        if (Date.now() > flashHasta) pintarRecuadro(mayor, false);
       });
 
-      Quagga.onDetected(function (result) {
+      window.Quagga.onDetected(function (result) {
+        if (!active || backend !== "Quagga") return;
         const code = result && result.codeResult && result.codeResult.code;
-        if (!code || !active) return;
-        if (result.box) drawBox(result.box, true);
+        if (!code) return;
+        if (result.box) pintarRecuadro(result.box, true);
+        flashHasta = Date.now() + 1200;
         if (!isValidEan13(code)) return;
         const now = Date.now();
-        if (code === last.code && now - last.at < 2000) return;
+        if (code === last.code && now - last.at < 1500) return;
         last = { code: code, at: now };
         reads += 1;
         pintarDebug();
@@ -184,87 +444,122 @@
       });
     }
 
-    function start() {
-      if (active) return;
-      if (typeof Quagga === "undefined") {
-        onError(new Error("librería no disponible"));
-        return;
-      }
-
-      bindHandlers();
-      // El área tiene que estar visible al inicializar: con display:none el video
-      // se crea con tamaño cero y algunos navegadores no detectan nada.
-      stage.classList.add("is-active");
-      stage.dataset.estado = "encendiendo";
-      pintarDebug();
-
-      function fallar(error) {
-        if (initTimer) {
-          clearTimeout(initTimer);
-          initTimer = null;
-        }
-        lastError = [error && error.name, error && error.message].filter(Boolean).join(": ");
-        stage.classList.remove("is-active");
-        delete stage.dataset.estado;
-        stage.innerHTML = "";
-        pintarDebug();
-        onError(error);
-      }
-
-      // Hay navegadores que nunca devuelven error al pedir la cámara: sin este
-      // límite, la pantalla queda en "Encendiendo…" para siempre.
-      initTimer = setTimeout(function () {
-        if (!active) fallar(new Error("TiempoDeEspera"));
-      }, 12000);
-
-      Quagga.init(
+    function iniciarQuagga(gen) {
+      backend = "Quagga";
+      bindQuagga();
+      window.Quagga.init(
         {
           inputStream: {
             type: "LiveStream",
             target: stage,
-            // Restricciones blandas: pedir 640x480 exactos hace fallar a muchos teléfonos.
+            // Resolución alta: con 320x240 los códigos chicos no se decodifican.
             constraints: {
               facingMode: { ideal: "environment" },
-              width: { min: 320 },
-              height: { min: 240 },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
             },
           },
-          decoder: { readers: ["ean_reader", "ean_8_reader", "upc_reader"] },
+          locator: { patchSize: "medium", halfSample: false },
+          decoder: {
+            readers: ["ean_reader", "ean_8_reader", "upc_reader"],
+            multiple: false,
+          },
           locate: true,
+          frequency: 10,
         },
         function (error) {
           if (error) {
             fallar(error);
             return;
           }
+          if (gen !== generacion) {
+            window.Quagga.stop();
+            return;
+          }
           if (initTimer) {
             clearTimeout(initTimer);
             initTimer = null;
           }
-          Quagga.start();
+          window.Quagga.start();
           active = true;
           stage.dataset.estado = "listo";
-          ensureOverlay();
+          ensureElementos();
           pintarDebug();
-          if (debugActivo && !debugTimer) {
-            debugTimer = setInterval(pintarDebug, 500);
-          }
+          if (debugActivo && !debugTimer) debugTimer = setInterval(pintarDebug, 500);
         }
       );
     }
 
-    function stop() {
-      if (!active) return;
-      try {
-        Quagga.stop();
-      } catch (error) {
-        /* ya estaba detenido */
+    /* ------------------------------ ciclo de vida -------------------------- */
+
+    function fallar(error) {
+      if (initTimer) {
+        clearTimeout(initTimer);
+        initTimer = null;
       }
+      lastError = [error && error.name, error && error.message].filter(Boolean).join(": ");
       active = false;
       stage.classList.remove("is-active");
       delete stage.dataset.estado;
       stage.innerHTML = "";
       overlay = null;
+      guia = null;
+      pararStream();
+      pintarDebug();
+      onError(error);
+    }
+
+    function start() {
+      if (active) return;
+      generacion += 1;
+      const gen = generacion;
+
+      stage.classList.add("is-active");
+      stage.dataset.estado = "encendiendo";
+      ensureElementos();
+      pintarDebug();
+
+      // 12 s: hay navegadores que nunca contestan al pedido de cámara y la
+      // pantalla quedaría en "Encendiendo…" para siempre.
+      initTimer = setTimeout(function () {
+        if (!active) fallar(new Error("TiempoDeEspera"));
+      }, 12000);
+
+      const nativo =
+        typeof window.BarcodeDetector !== "undefined" &&
+        typeof window.BarcodeDetector.getSupportedFormats === "function" &&
+        navigator.mediaDevices &&
+        navigator.mediaDevices.getUserMedia;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallar(new Error("SinSoporte"));
+        return;
+      }
+
+      if (nativo) {
+        iniciarNativo(gen).catch(function (error) {
+          if (gen !== generacion || active) return;
+          const nombre = (error && error.name) || "";
+          // Si la cámara no abrió, reintentar con otra librería no aporta: se informa.
+          if (/NotAllowed|NotFound|NotReadable|Overconstrained|Security/.test(nombre)) {
+            fallar(error);
+            return;
+          }
+          // El detector nativo no sirve en este equipo: se usa Quagga.
+          backend = "Quagga (respaldo)";
+          try {
+            iniciarQuagga(gen);
+          } catch (e) {
+            fallar(error);
+          }
+        });
+      } else {
+        iniciarQuagga(gen);
+      }
+    }
+
+    function stop() {
+      generacion += 1;
       if (initTimer) {
         clearTimeout(initTimer);
         initTimer = null;
@@ -273,6 +568,24 @@
         clearInterval(debugTimer);
         debugTimer = null;
       }
+      if (backend.indexOf("Quagga") === 0 && typeof window.Quagga !== "undefined") {
+        try {
+          window.Quagga.stop();
+        } catch (error) {
+          /* ya estaba detenido */
+        }
+      }
+      pararStream();
+      active = false;
+      stage.classList.remove("is-active");
+      delete stage.dataset.estado;
+      stage.innerHTML = "";
+      overlay = null;
+      guia = null;
+      suave = null;
+      ultimaCajaQuagga = null;
+      vistoQuagga = 0;
+      flashHasta = 0;
     }
 
     return {
@@ -282,29 +595,6 @@
         return active;
       },
     };
-  }
-
-  /** Traduce el error del navegador a una instrucción concreta para la persona. */
-  function cameraErrorText(error) {
-    // Se miran nombre y mensaje: los errores propios del lector llevan la causa
-    // en el mensaje ("TiempoDeEspera") y los del navegador en el nombre.
-    const name = [error && error.name, error && error.message].filter(Boolean).join(" ");
-    if (name.includes("NotAllowed") || name.includes("Security")) {
-      return "No diste permiso para la cámara. Activalo en el candado de la barra y recargá, o escribí el código a mano.";
-    }
-    if (name.includes("NotFound") || name.includes("DevicesNotFound")) {
-      return "Este dispositivo no tiene cámara disponible. Escribí el código a mano.";
-    }
-    if (name.includes("NotReadable") || name.includes("TrackStart")) {
-      return "La cámara está ocupada por otra aplicación. Cerrala y volvé a intentar.";
-    }
-    if (name.includes("Overconstrained")) {
-      return "La cámara no acepta la configuración pedida. Probá de nuevo o escribí el código.";
-    }
-    if (name.includes("TiempoDeEspera")) {
-      return "La cámara no respondió a tiempo. Revisá el permiso en el candado de la barra y volvé a intentar, o escribí el código.";
-    }
-    return "No pudimos abrir la cámara (" + (name || "error desconocido") + "). Escribí el código a mano.";
   }
 
   document.documentElement.dataset.scannerReady = "1";

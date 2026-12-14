@@ -10,6 +10,9 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
 - Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
+- Escáner con dos motores: `BarcodeDetector` nativo (Android/macOS) y Quagga (iOS/Firefox/escritorio),
+  con recuadro por presencia y guía de encuadre. Diagnóstico `?debug=1`.
+- Ojo: el código de Leche de la demo (`7791234567890`) no es un EAN-13 válido; se rechaza por cámara.
 - Escáner: la página Vender no cargaba `barcode.js` (cámara muerta); corregido. Área visible antes
   de inicializar, límite de 12 s y panel con `?debug=1` para probar en teléfono.
 - Estados vacíos explícitos y botón de envío con “Guardando…” (evita el doble envío).

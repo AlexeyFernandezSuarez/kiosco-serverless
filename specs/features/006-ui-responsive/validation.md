@@ -9,8 +9,8 @@
 ## Matriz de requisitos
 | FR | Evidencia | Resultado | Notas |
 |---|---|---|---|
-| FR-1 | `barcode.js` → `onDetected` dibuja el recuadro verde, oscurece el resto y vibra | PARTIAL | corregido que la página Vender no cargaba el lector; falta prueba en teléfono |
-| FR-2 | `barcode.js` → `onProcessed` dibuja candidatos tenues y limpia el recuadro cuando no hay ninguno | PARTIAL | igual que FR-1 |
+| FR-1 | Doble motor: `BarcodeDetector` nativo (Android/macOS) y Quagga (iOS/Firefox/escritorio). El recuadro verde con esquinas aparece al confirmar | PARTIAL | validado con detector y cámara simulados; falta iPhone real |
+| FR-2 | El recuadro se dibuja por **presencia**, antes de validar el dígito verificador, y se sostiene 600 ms para no parpadear | PARTIAL | igual que FR-1 |
 | FR-3 | `cameraErrorText()` traduce `NotAllowed`, `NotFound`, `NotReadable`, `Overconstrained` y muestra el ingreso manual | PASS | antes el fallo era silencioso |
 | FR-4 | Capturas de Productos y Precios a 500 px: cada fila es una tarjeta con etiqueta; el precio se apila | PASS | `data-label` en las cuatro tablas |
 | FR-5 | Capturas: barra inferior de 5 destinos, 44 px de alto, con íconos SVG | PASS | en escritorio se reemplaza por la barra superior |
