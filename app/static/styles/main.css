@@ -137,6 +137,9 @@ p { margin: 0 0 10px; }
 
 label { font-weight: 600; font-size: 0.9rem; }
 
+.field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.field-row button { min-height: auto; padding: 4px 0; color: var(--accent); background: none; font-weight: 650; font-size: 0.9rem; }
+
 input, select {
   width: 100%;
   padding: 12px 14px;

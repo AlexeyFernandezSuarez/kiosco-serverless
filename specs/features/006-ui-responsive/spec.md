@@ -40,6 +40,9 @@ acertó hasta que aparece el resultado.
   correspondiente además del aviso general.
 - FR-7: EL SISTEMA DEBE respetar `prefers-reduced-motion` y mantener un contraste mínimo AA en textos
   y controles.
+- FR-8: CUANDO el dueño va a crear un producto, EL SISTEMA DEBE permitir leer el código de barras con
+  la cámara del dispositivo y DEBE completar el campo sin que se escriba a mano, cerrando la cámara
+  al confirmar la lectura.
 
 ## Requisitos no funcionales
 - Sin dependencias nuevas: CSS propio e íconos SVG inline (la CSP no permite CDN).
