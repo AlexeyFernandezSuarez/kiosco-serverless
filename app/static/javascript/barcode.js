@@ -88,6 +88,7 @@
     let last = { code: "", at: 0 };
     let lastError = "";
     let initTimer = null;
+    let dispositivosVistos = [];
 
     // Motor nativo
     let stream = null;
@@ -125,6 +126,8 @@
         "librería Quagga: " + (typeof window.Quagga === "undefined" ? "no cargada" : "ok"),
         "cámara: " + (active ? "encendida" : "apagada"),
         "cámara física: " + (ajustes.facingMode || "—") + " · " + ((pista && pista.label) || "sin etiqueta"),
+        "dispositivos: " + (dispositivosVistos.join(" | ") || "—"),
+        "ZXing: " + (typeof window.ZXing === "undefined" ? "no cargado" : "ok"),
         "video: " + (v ? (v.videoWidth || 0) + "x" + (v.videoHeight || 0) : "sin elemento"),
         "área: " + Math.round(rect.width) + "x" + Math.round(rect.height),
         "cuadros procesados: " + frames,
@@ -409,7 +412,12 @@
           if (!camara.deviceId || camara.deviceId === actual) continue;
           let prueba;
           try {
-            prueba = await pedir({ deviceId: { exact: camara.deviceId } });
+            // Sin width/height: pedir 1280x720 a la cámara trasera de una tablet
+            // vieja puede fallar por restricciones y hacía que se descartara.
+            prueba = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { deviceId: { exact: camara.deviceId } },
+            });
           } catch (error) {
             continue;
           }
@@ -418,6 +426,25 @@
         }
         return null;
       }
+
+      const refrescarDispositivos = function () {
+        if (!navigator.mediaDevices.enumerateDevices) return;
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then(function (equipos) {
+            dispositivosVistos = equipos
+              .filter(function (equipo) {
+                return equipo.kind === "videoinput";
+              })
+              .map(function (equipo, indice) {
+                return indice + ": " + (equipo.label || equipo.deviceId || "sin nombre");
+              });
+            pintarDebug();
+          })
+          .catch(function () {
+            /* sin lista: se sigue igual */
+          });
+      };
 
       let abierta;
       try {
@@ -429,6 +456,7 @@
         abierta = await pedir({ facingMode: { ideal: "environment" } });
       }
 
+      refrescarDispositivos();
       if (esTrasera(abierta) === true) return abierta;
 
       // No se pudo confirmar que sea trasera: se libera y se prueban los equipos.
@@ -651,17 +679,10 @@
         }
       };
 
-      // La carga del detector (ZXing) no puede bloquear el encendido: si en 3 s
-      // no está, se sigue con Quagga. Antes, una carga colgada dejaba el botón sin
-      // respuesta aparente.
+      // Se espera la carga del detector. El cargador resuelve también si falla y
+      // el límite de 12 s de la cámara evita quedarse esperando para siempre.
       const listo = window.__detectorListo || Promise.resolve();
-      const conLimite = Promise.race([
-        Promise.resolve(listo).catch(function () {}),
-        new Promise(function (resolver) {
-          setTimeout(resolver, 3000);
-        }),
-      ]);
-      conLimite.then(decidir, decidir);
+      Promise.resolve(listo).then(decidir, decidir);
     }
 
     function stop() {
