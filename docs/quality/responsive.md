@@ -97,6 +97,8 @@ Si la cámara no abre, el mensaje dice la causa y se ofrece el ingreso manual. D
 - Tablets verticales (768/800 px) usan la barra inferior; desde 900 px de ancho, la superior.
 - Cámara: se pide `facingMode: exact environment`; si el equipo no lo declara, se elige por etiqueta
   la cámara trasera y se reabre por `deviceId`.
+- No se usan atajos modernos en posicionamiento: `inset` se reemplazó por `top/right/bottom/left`
+  porque WebViews antiguos lo ignoran y la barra fija quedaba como un botón en una esquina.
 - Ningún campo visible por debajo de 16 px (sin zoom automático en iOS).
 - Tablas como tarjetas por debajo de 640 px y como tabla desde 640 px.
 - Lighthouse móvil: accesibilidad 100, buenas prácticas 100.

@@ -99,7 +99,11 @@ p { margin: 0 0 10px; }
 
 .bottomnav {
   position: fixed;
-  inset: auto 0 0 0;
+  /* Coordenadas explícitas: algunos WebView antiguos ignoran `inset`. */
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 30;
   display: grid;
   grid-auto-flow: column;
@@ -269,7 +273,10 @@ form.inline button { flex: 0 0 auto; }
 /* Capa del recuadro: se dibuja sobre la imagen, nunca la reemplaza. */
 .scanner-overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -278,7 +285,10 @@ form.inline button { flex: 0 0 auto; }
 .scanner-stage[data-estado="encendiendo"]::after {
   content: "Encendiendo la cámara…";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
   place-items: center;
   color: #fff;
@@ -288,7 +298,10 @@ form.inline button { flex: 0 0 auto; }
 
 .scanner-guide {
   position: absolute;
-  inset: 26% 8%;
+  top: 26%;
+  right: 8%;
+  bottom: 26%;
+  left: 8%;
   border: 2px dashed rgba(255, 255, 255, 0.55);
   border-radius: 14px;
   pointer-events: none;
@@ -327,7 +340,7 @@ form.inline button { flex: 0 0 auto; }
 /* iOS 14 y anteriores no entienden aspect-ratio: se replica con padding. */
 @supports not (aspect-ratio: 4 / 3) {
   .scanner-stage { height: 0; padding-bottom: 75%; }
-  .scanner-stage video, .scanner-stage canvas { position: absolute; inset: 0; }
+  .scanner-stage video, .scanner-stage canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
