@@ -1,15 +1,17 @@
 /**
- * Genera el PDF del informe con pie de página numerado, sin pie en la portada.
+ * Genera el PDF del informe con portada sin número, índice en romanos y cuerpo
+ * numerado desde 1.
  *
- * Chrome no permite personalizar el pie desde la línea de comandos ni omitirlo en
- * una página concreta. La estrategia es imprimir dos veces el mismo HTML:
+ * Chrome no sabe cambiar el estilo de numeración a mitad de documento. Por eso se
+ * imprimen tres piezas y se unen:
  *
- * 1. Todo el documento con pie (los números y el total quedan correctos).
- * 2. Solo la portada, sin pie.
+ * 1. Portada, sin pie.
+ * 2. Índice, una página por vez con pie romano (i, ii, …).
+ * 3. Cuerpo, con pie arábigo desde 1.
  *
- * Después se unen la portada sin pie y las páginas 2..N del documento completo.
- * La unión se hace acá mismo, sin librerías: los PDF de Chrome usan objetos
- * simples y tabla xref clásica.
+ * Las páginas del índice salen del esquema (outline) que Chrome genera al imprimir
+ * el cuerpo: los títulos de sección quedan asociados a su página real, sin calcular
+ * nada a mano. La unión de PDFs se hace acá, sin librerías.
  *
  * Uso:
  *   node scripts/build_report.js
@@ -31,7 +33,6 @@ const CHROME =
   process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PUERTO = 9333;
 
-// A4 en pulgadas, con los mismos márgenes que el CSS (18/20/16/16 mm).
 const PAGINA = {
   paperWidth: 8.27,
   paperHeight: 11.69,
@@ -41,13 +42,18 @@ const PAGINA = {
   marginRight: 0.6299,
 };
 
-const PIE = `
-<div style="width:100%; font-family:'Segoe UI', Arial, sans-serif; font-size:8px; color:#8a8275;">
+const ESTILO_PIE =
+  "width:100%; font-family:'Segoe UI', Arial, sans-serif; font-size:8px; color:#8a8275;";
+
+function pie(derecha) {
+  return `
+<div style="${ESTILO_PIE}">
   <table style="width:100%; border:0; border-collapse:collapse;"><tr>
     <td style="text-align:left;">Kiosco Serverless — Informe técnico de migración</td>
-    <td style="text-align:right;">Página <span class="pageNumber"></span> de <span class="totalPages"></span></td>
+    <td style="text-align:right; padding-right:16mm;">${derecha}</td>
   </tr></table>
 </div>`;
+}
 
 function esperar(ms) {
   return new Promise((resolver) => setTimeout(resolver, ms));
@@ -98,9 +104,9 @@ function conectar(url) {
   });
 }
 
-/* -------------------------- unión de PDFs ---------------------------- */
+/* ----------------------------- PDF: lectura ------------------------------ */
 
-/** Lee objetos y páginas de un PDF generado por Chrome (xref clásica). */
+/** Lee objetos, páginas y catálogo de un PDF generado por Chrome (xref clásica). */
 function leerPdf(buf) {
   const texto = buf.toString("latin1");
   const fin = texto.lastIndexOf("startxref");
@@ -122,7 +128,7 @@ function leerPdf(buf) {
     objetos.set(Number(cabecera[1]), trozo.slice(cabecera[0].length, cierre));
   }
 
-  // El trailer está justo antes de startxref, no después.
+  // El trailer está antes de startxref.
   const trailer = texto.slice(Math.max(0, fin - 4096), fin).match(/trailer\s*<<([\s\S]*?)>>/);
   const root = Number(trailer[1].match(/\/Root\s+(\d+)\s+0\s+R/)[1]);
   const catalogo = objetos.get(root) || "";
@@ -140,17 +146,63 @@ function leerPdf(buf) {
     }
   };
   visitar(pagesId);
-  return { objetos, paginas };
+
+  return { objetos, paginas, catalogo };
 }
 
-/** Remapea las referencias indirectas, sin tocar el contenido de los streams. */
+/** Decodifica un texto PDF: literal con escapes u hex UTF-16BE. */
+function textoPdf(valor) {
+  if (valor.startsWith("<")) {
+    const hex = valor.slice(1, -1).replace(/\s/g, "");
+    let salida = "";
+    for (let i = 0; i < hex.length; i += 4) {
+      salida += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16));
+    }
+    return salida;
+  }
+  const mapa = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", "(": "(", ")": ")", "\\": "\\" };
+  return valor.slice(1, -1).replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, (todo, clave) =>
+    /^[0-7]+$/.test(clave) ? String.fromCharCode(parseInt(clave, 8)) : mapa[clave] || clave
+  );
+}
+
+/** Devuelve las secciones del esquema con su página (1-based) del cuerpo. */
+function leerIndice(pdf) {
+  const out = [];
+  const idOutlines = (pdf.catalogo.match(/\/Outlines\s+(\d+)\s+0\s+R/) || [])[1];
+  if (!idOutlines) return out;
+  const raiz = pdf.objetos.get(Number(idOutlines)) || "";
+  let actual = (raiz.match(/\/First\s+(\d+)\s+0\s+R/) || [])[1];
+  const vistos = new Set();
+
+  while (actual && !vistos.has(actual)) {
+    vistos.add(actual);
+    const cuerpo = pdf.objetos.get(Number(actual)) || "";
+    const tituloCrudo = (cuerpo.match(/\/Title\s*(\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]+>)/) || [])[1];
+    const destino =
+      cuerpo.match(/\/Dest\s*\[\s*(\d+)\s+0\s+R/) ||
+      cuerpo.match(/\/A\s*<<[\s\S]*?\/D\s*\[\s*(\d+)\s+0\s+R/);
+    if (tituloCrudo && destino) {
+      const titulo = textoPdf(tituloCrudo).trim();
+      const pagina = pdf.paginas.indexOf(Number(destino[1]));
+      if (pagina >= 0 && /^(\d+\.\s|Equipo y roles)/.test(titulo)) {
+        out.push({ titulo, pagina: pagina + 1 });
+      }
+    }
+    actual = (cuerpo.match(/\/Next\s+(\d+)\s+0\s+R/) || [])[1];
+  }
+  return out;
+}
+
+/* ----------------------------- PDF: escritura ---------------------------- */
+
+/** Remapea referencias indirectas sin tocar el contenido de los streams. */
 function reescribir(cuerpo, mapa) {
   const referencias = (parte) =>
     parte.replace(/(\d+)\s+0\s+R/g, (todo, n) => {
       const nuevo = mapa.get(Number(n));
       return nuevo ? `${nuevo} 0 R` : todo;
     });
-
   const inicio = cuerpo.indexOf("stream");
   if (inicio < 0) return referencias(cuerpo);
   const fin = cuerpo.indexOf("endstream", inicio);
@@ -158,30 +210,30 @@ function reescribir(cuerpo, mapa) {
   return referencias(cuerpo.slice(0, inicio)) + cuerpo.slice(inicio, fin) + referencias(cuerpo.slice(fin));
 }
 
-/** Une la portada (sin pie) con las páginas 2..N del documento completo. */
-function unir(portada, completo) {
-  const mapaPortada = new Map();
+/** Une varios PDFs en uno, en el orden recibido. */
+function unir(documentos) {
   let siguiente = 1;
-  for (const id of portada.objetos.keys()) mapaPortada.set(id, siguiente++);
-  const mapaCompleto = new Map();
-  for (const id of completo.objetos.keys()) mapaCompleto.set(id, siguiente++);
+  const mapas = documentos.map((doc) => {
+    const mapa = new Map();
+    for (const id of doc.objetos.keys()) mapa.set(id, siguiente++);
+    return mapa;
+  });
 
   const paginasId = siguiente;
   const catalogoId = siguiente + 1;
   const infoId = siguiente + 2;
   const salida = new Map();
 
-  for (const [id, cuerpo] of portada.objetos) {
-    salida.set(mapaPortada.get(id), reescribir(cuerpo, mapaPortada));
-  }
-  for (const [id, cuerpo] of completo.objetos) {
-    salida.set(mapaCompleto.get(id), reescribir(cuerpo, mapaCompleto));
-  }
+  documentos.forEach((doc, i) => {
+    for (const [id, cuerpo] of doc.objetos) {
+      salida.set(mapas[i].get(id), reescribir(cuerpo, mapas[i]));
+    }
+  });
 
-  const incluidas = [
-    ...portada.paginas.map((id) => mapaPortada.get(id)),
-    ...completo.paginas.slice(1).map((id) => mapaCompleto.get(id)),
-  ];
+  const incluidas = [];
+  documentos.forEach((doc, i) => {
+    for (const id of doc.paginas) incluidas.push(mapas[i].get(id));
+  });
   for (const id of incluidas) {
     salida.set(id, salida.get(id).replace(/\/Parent\s+\d+\s+0\s+R/, `/Parent ${paginasId} 0 R`));
   }
@@ -192,7 +244,6 @@ function unir(portada, completo) {
   );
   salida.set(catalogoId, `<< /Type /Catalog /Pages ${paginasId} 0 R >>`);
 
-  // Metadatos en UTF-16BE (hex) para conservar los acentos en el visor.
   const utf16 = (texto) =>
     Buffer.from("\uFEFF" + texto, "utf16le").swap16().toString("hex").toUpperCase();
   salida.set(
@@ -210,18 +261,79 @@ function unir(portada, completo) {
     pdf += contenido === undefined ? `${id} 0 obj\nnull\nendobj\n` : `${id} 0 obj${contenido}endobj\n`;
   }
   const xref = Buffer.byteLength(pdf, "latin1");
-  pdf += `xref\n0 ${catalogoId + 1}\n0000000000 65535 f \n`;
-  for (let id = 1; id <= catalogoId; id += 1) {
+  pdf += `xref\n0 ${infoId + 1}\n0000000000 65535 f \n`;
+  for (let id = 1; id <= infoId; id += 1) {
     pdf += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
   }
-  pdf += `trailer\n<< /Size ${catalogoId + 1} /Root ${catalogoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  pdf += `trailer\n<< /Size ${infoId + 1} /Root ${catalogoId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(pdf, "latin1");
 }
 
-/* ------------------------------- build -------------------------------- */
+/* -------------------------------- varias -------------------------------- */
+
+function romano(numero) {
+  const tabla = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+    [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  ];
+  let n = numero;
+  let salida = "";
+  for (const [valor, letra] of tabla) {
+    while (n >= valor) {
+      salida += letra;
+      n -= valor;
+    }
+  }
+  return salida;
+}
+
+function documentoHtml(css, cuerpoHtml, extraCss = "") {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${css}\n${extraCss}</style></head><body>${cuerpoHtml}</body></html>`;
+}
+
+function htmlIndice(entradas) {
+  const filas = entradas
+    .map(
+      (e) =>
+        `<tr><td class="titulo">${e.titulo}</td>` +
+        `<td class="puntos"></td><td class="pagina">${e.pagina}</td></tr>`
+    )
+    .join("\n");
+  return `<h1 class="indice-titulo">Índice</h1>
+<table class="indice">
+${filas}
+</table>`;
+}
+
+const CSS_INDICE = `
+  .indice-titulo { margin-top: 0; }
+  table.indice { width: 100%; border-collapse: collapse; margin-top: 14pt; font-size: 10.5pt; }
+  table.indice td { border: 0; padding: 4pt 0; vertical-align: bottom; }
+  table.indice .titulo { white-space: nowrap; padding-right: 4pt; }
+  table.indice .puntos { border-bottom: 1px dotted #b8ae9c; width: 100%; }
+  table.indice .pagina { text-align: right; width: 2.5em; padding-left: 4pt; }
+`;
+
+/* -------------------------------- build --------------------------------- */
 
 async function main() {
   if (!fs.existsSync(CHROME)) throw new Error("No se encontró Chrome en " + CHROME);
+
+  const fuente = fs.readFileSync(HTML, "utf8");
+  const css = (fuente.match(/<style>([\s\S]*?)<\/style>/) || [])[1];
+  const portada = (fuente.match(/<section class="cover">[\s\S]*?<\/section>/) || [])[0];
+  if (!css || !portada) throw new Error("No se pudo separar portada y cuerpo de informe.html");
+  const cuerpo = fuente.slice(fuente.indexOf(portada) + portada.length, fuente.lastIndexOf("</body>"));
+
+  const temporal = (nombre) => path.join(RAIZ, "docs", "report", nombre);
+  const archivos = {
+    portada: temporal(".build-portada.html"),
+    indice: temporal(".build-indice.html"),
+    cuerpo: temporal(".build-cuerpo.html"),
+  };
+  fs.writeFileSync(archivos.portada, documentoHtml(css, portada));
+  fs.writeFileSync(archivos.cuerpo, documentoHtml(css, cuerpo));
+
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "informe-cdp-"));
   const chrome = spawn(
     CHROME,
@@ -240,38 +352,85 @@ async function main() {
     const { targetId } = await cdp.enviar("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await cdp.enviar("Target.attachToTarget", { targetId, flatten: true });
     const enviar = (method, params) => cdp.enviar(method, params, sessionId);
-
     await enviar("Page.enable");
-    await enviar("Page.navigate", { url: "file:///" + HTML.replace(/\\/g, "/") });
-    await esperar(2500);
 
-    const imprimir = (extra) =>
+    const imprimir = async (archivo, extra) => {
+      await enviar("Page.navigate", { url: "file:///" + archivo.replace(/\\/g, "/") });
+      await esperar(1800);
+      const { data } = await enviar("Page.printToPDF", {
+        printBackground: true,
+        preferCSSPageSize: false,
+        displayHeaderFooter: true,
+        headerTemplate: "<span></span>",
+        footerTemplate: pie(""),
+        ...PAGINA,
+        ...extra,
+      });
+      return Buffer.from(data, "base64");
+    };
+
+    // Portada: sin pie.
+    const portadaPdf = await imprimir(archivos.portada, { displayHeaderFooter: false });
+
+    // Cuerpo: pie arábigo desde 1 y esquema para saber dónde cae cada sección.
+    const cuerpoPdf = await imprimir(archivos.cuerpo, {
+      footerTemplate: pie('Página <span class="pageNumber"></span>'),
+      generateDocumentOutline: true,
+    });
+    const docCuerpo = leerPdf(cuerpoPdf);
+    const entradas = leerIndice(docCuerpo);
+    if (!entradas.length) throw new Error("Chrome no generó el esquema del cuerpo");
+
+    // Índice: se pagina solo y cada página lleva su romano.
+    fs.writeFileSync(archivos.indice, documentoHtml(css, htmlIndice(entradas), CSS_INDICE));
+    await enviar("Page.navigate", { url: "file:///" + archivos.indice.replace(/\\/g, "/") });
+    await esperar(1500);
+    const imprimirIndice = (extra) =>
       enviar("Page.printToPDF", {
         printBackground: true,
         preferCSSPageSize: false,
         displayHeaderFooter: true,
         headerTemplate: "<span></span>",
-        footerTemplate: PIE,
+        footerTemplate: pie(""),
         ...PAGINA,
         ...extra,
       });
 
-    const completo = Buffer.from((await imprimir({})).data, "base64");
-    const portada = Buffer.from(
-      (await imprimir({ pageRanges: "1", displayHeaderFooter: false })).data,
-      "base64"
-    );
+    const indiceBase = Buffer.from((await imprimirIndice({})).data, "base64");
+    const totalIndice = leerPdf(indiceBase).paginas.length;
+    const paginasIndice = [];
+    for (let i = 1; i <= totalIndice; i += 1) {
+      const { data } = await imprimirIndice({
+        pageRanges: String(i),
+        footerTemplate: pie("Índice " + romano(i).toLowerCase()),
+      });
+      paginasIndice.push(Buffer.from(data, "base64"));
+    }
 
-    const documento = unir(leerPdf(portada), leerPdf(completo));
+    const documento = unir([
+      leerPdf(portadaPdf),
+      ...paginasIndice.map(leerPdf),
+      docCuerpo,
+    ]);
     fs.writeFileSync(PDF, documento);
 
-    const verificacion = leerPdf(documento);
+    const total = leerPdf(documento).paginas.length;
     console.log("PDF generado:", PDF);
-    console.log("páginas:", verificacion.paginas.length, "|", Math.round(documento.length / 1024), "KB");
+    console.log(
+      `páginas: ${total} (portada 1 + índice ${totalIndice} + cuerpo ${docCuerpo.paginas.length})`
+    );
+    console.log("secciones en el índice:", entradas.length);
 
     cdp.cerrar();
   } finally {
     chrome.kill();
+    for (const archivo of Object.values(archivos)) {
+      try {
+        fs.rmSync(archivo, { force: true });
+      } catch (error) {
+        /* si quedó abierto, se ignora */
+      }
+    }
     try {
       fs.rmSync(perfil, { recursive: true, force: true });
     } catch (error) {
