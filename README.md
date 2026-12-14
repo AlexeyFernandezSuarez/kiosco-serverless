@@ -46,6 +46,8 @@ tests/          Pruebas unitarias, de repositorio y de paridad
 contra la implementación de referencia.
 
 ## Documentación
+
+- Regenerar el informe técnico: `node scripts/build_report.js` (A4, con pie numerado).
 - Producto: `specs/constitution/mission.md`
 - Roadmap: `specs/constitution/roadmap.md`
 - Stack: `specs/constitution/tech-stack.md`
