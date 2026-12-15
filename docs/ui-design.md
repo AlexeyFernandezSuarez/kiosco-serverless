@@ -52,3 +52,9 @@ cambiar la disposición, los tamaños ni la estética que define la UI.
 
 - La UI nueva se comprueba en 390 px y 800 px, y en escritorio.
 - El E2E existente debe seguir pasando; si un cambio de UI rompe una ruta, se adapta el backend.
+
+## Pendiente de coordinación
+
+- `base.html` usa Google Fonts (`fonts.googleapis.com`). Hoy funciona y no hay CSP que lo bloquee,
+  pero es una dependencia externa. Vendorizarla (o cambiarla) requiere acuerdo con Florencia; no se
+  toca sin su visto bueno.

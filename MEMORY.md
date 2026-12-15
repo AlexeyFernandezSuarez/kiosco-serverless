@@ -7,6 +7,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
 - **Seis features implementadas y desplegadas**: 145 pruebas de app + 12 de pipelines (157).
 - **UI propiedad de Florencia**: no se sobrescribe ni se revierte; ver `docs/ui-design.md`.
+- **Despliegue 14/12 (noche)**: `KioscoApi` actualizado con el merge `a96d3b9` de Florencia + la
+  redirección `/deposito` → `/productos`; E2E 14/14 y UI nueva verificada a 390/800 px.
 - **Productos = Depósito**: `/productos` es la pantalla única; `/deposito` solo redirige. El alta
   de producto vive en el modal de Precios, con cámara.
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
@@ -19,6 +21,8 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
   (alta desde Precios y compra). Un solo componente, sin JavaScript por pantalla.
 - Escáner con tres motores: `BarcodeDetector` nativo (Android/macOS), ZXing en WebKit/Firefox y Quagga
   de último respaldo; recuadro por presencia y guía. Diagnóstico `?debug=1`.
+- `base.html` carga Google Fonts (`fonts.googleapis.com`): funciona hoy, pero es una dependencia
+  externa. Vendorizarla requiere acuerdo con Florencia; no cambiar sin su visto bueno.
 - Leche de la demo usa `7791234567898` (EAN-13 válido). Para cambiar datos: leer el ítem **completo** por
   clave (get_item), nunca desde `barcode-index`: la proyección es parcial y un `put` borra atributos.
 - **Tablet Samsung (WebView viejo)**: ZXing y la cámara trasera funcionan, pero el video se pone
