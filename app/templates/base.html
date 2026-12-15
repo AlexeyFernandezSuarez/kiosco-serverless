@@ -23,7 +23,7 @@
     {%- if name == "barcode" -%}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v8M14 6v12M17 6v8M20 6v12" stroke-linecap="round"/></svg>
     {%- elif name == "sales" -%}
-    <img src="{{ url_for('static', filename='images/icons/receipt_long.svg') }}"
+    <img src="{{ url_for('static', filename='images/icons/package.svg') }}"
          alt=""
          aria-hidden="true">
     {%- elif name == "cart" -%}
@@ -82,7 +82,7 @@
    {% if here == 'catalog.products' %}
        aria-current="page"
    {% endif %}>
-    {{ icon("sales") }}Ventas
+    {{ icon("sales") }}Depósito
 </a>
       <a class="scan" href="{{ url_for('sales.scanner') }}" {% if here == 'sales.scanner' %}aria-current="page"{% endif %}>{{ icon("barcode") }}Escáner</a>
       {% if is_owner %}
