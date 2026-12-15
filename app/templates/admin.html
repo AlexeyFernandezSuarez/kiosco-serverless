@@ -33,13 +33,6 @@
       <span class="adm-role">{{ 'Dueño/a' if user.role.value == 'JEFE' else 'Empleado/a' }}</span>
     </div>
   </section>
-  <section class="adm-section" aria-labelledby="adm-account">
-    <h2 id="adm-account">Mi cuenta</h2>
-    <div class="adm-group">
-      {{ option('Datos personales', 'Nombre, usuario y teléfono', 'user', 'neutral') }}
-      {{ option('Seguridad', 'Cambiar contraseña', 'lock', 'neutral') }}
-    </div>
-  </section>
   {% if user.role.value == 'JEFE' %}
   <section class="adm-section" aria-labelledby="adm-business">
     <h2 id="adm-business">Administración del comercio</h2>
@@ -54,6 +47,6 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="adm-logout" type="submit">{{ adm_icon('logout') }} Cerrar sesión</button>
   </form>
-  <p class="adm-footer">Kiosco · Sistema de gestión<br><span>Datos personales, seguridad y preferencias: próximamente.</span></p>
+  <p class="adm-footer">Kiosco · Sistema de gestión<br><span>Preferencias del comercio: próximamente.</span></p>
 </div>
 {% endblock %}
