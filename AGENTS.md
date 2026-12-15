@@ -7,7 +7,7 @@ negocio nocturna sin administrar servidores.
 
 ## Estado
 - Fase: MVP implementado y desplegado en AWS (6 de 6 features)
-- Pruebas: 152 automatizadas (140 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
+- Pruebas: 157 automatizadas (145 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
 - Última actualización: 2026-12-14
 
 ## Stack y estructura
@@ -43,6 +43,7 @@ negocio nocturna sin administrar servidores.
 | `docs/quality/testing.md` | Pirámide de pruebas y comandos |
 | `docs/quality/security.md` | Autenticación, secretos y auditoría |
 | `docs/quality/responsive.md` | Tamaños, navegadores y objetivos táctiles verificados |
+| `docs/ui-design.md` | Interfaz de Florencia: reglas, archivos y Productos = Depósito |
 | `docs/harness/README.md` | Skills, MCPs y comandos disponibles |
 | `docs/report/Informe-Migracion.pdf` | Informe técnico de la migración (para el equipo) |
 | `docs/discovery/answers.md` | Decisiones tomadas con el usuario |
@@ -71,6 +72,16 @@ negocio nocturna sin administrar servidores.
 - La interfaz de usuario se mantiene en español (es-AR), igual que en la aplicación original.
 - Prohibido comentar lo obvio (`# suma uno`) o dejar comentarios desactualizados: un comentario que
   miente es peor que no tenerlo.
+
+## Diseño de interfaz (regla permanente)
+- La interfaz (plantillas, CSS y JavaScript de interacción) es de **Florencia**. Ningún cambio de
+  backend, agente o mantenimiento puede sobrescribir, revertir ni reemplazar su diseño.
+- Toda pantalla nueva o variación se subordina al sistema de diseño ya implementado; si algo no
+  encaja, **se adapta el backend**, no la UI. Ante la duda, se consulta antes de tocar plantillas o
+  estilos. La **única excepción** es ajustar la integración con el backend, siempre coordinado con ella.
+- **Productos = Depósito**: `/productos` es la única pantalla y `/deposito` solo redirige. El alta de
+  producto vive en el modal de Precios, con escaneo por cámara.
+- Mapa de archivos y reglas de trabajo: `docs/ui-design.md`.
 
 ## Convenciones
 - Nombres: `snake_case` en Python, `PascalCase` en constructos CDK, `kebab-case` en specs.

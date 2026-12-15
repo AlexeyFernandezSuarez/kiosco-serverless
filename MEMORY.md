@@ -5,19 +5,24 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 ## Estado actual
 - Bootstrap completado y publicado: repo `https://github.com/AlexeyFernandezSuarez/kiosco-serverless`
   (público, rama por defecto `develop`, `main` reservada para releases de git flow).
-- **Seis features implementadas y desplegadas**: 140 pruebas de app + 12 de pipelines (152).
+- **Seis features implementadas y desplegadas**: 145 pruebas de app + 12 de pipelines (157).
+- **UI propiedad de Florencia**: no se sobrescribe ni se revierte; ver `docs/ui-design.md`.
+- **Productos = Depósito**: `/productos` es la pantalla única; `/deposito` solo redirige. El alta
+  de producto vive en el modal de Precios, con cámara.
 - UI responsive (006): barra inferior, tablas como tarjetas, escáner con recuadro y errores visibles.
 - Autoría: Florencia es autora del sistema original y coautora de la migración (aportó negocio,
   revisión y decisiones); el repo se transferirá a su cuenta al cerrar la entrega.
 - Dos usuarios demo: `alex` (para pruebas del equipo) y `flor` (para Florencia).
-- Escaneo con cámara también en el alta de producto (`barcode.js` compartido).
+- Escaneo con cámara en el alta desde Precios (`barcode.js` y `camara_campo.js` compartidos).
 - Tablero real del dueño: ventas del día, stock bajo, vencimientos y atajos.
 - Cámara en formularios: `camara_campo.js` conecta cualquier campo por atributos `data-camara`
-  (alta de producto y compra). Un solo componente, sin JavaScript por pantalla.
+  (alta desde Precios y compra). Un solo componente, sin JavaScript por pantalla.
 - Escáner con tres motores: `BarcodeDetector` nativo (Android/macOS), ZXing en WebKit/Firefox y Quagga
   de último respaldo; recuadro por presencia y guía. Diagnóstico `?debug=1`.
 - Leche de la demo usa `7791234567898` (EAN-13 válido). Para cambiar datos: leer el ítem **completo** por
   clave (get_item), nunca desde `barcode-index`: la proyección es parcial y un `put` borra atributos.
+- **Tablet Samsung (WebView viejo)**: ZXing y la cámara trasera funcionan, pero el video se pone
+  negro a los 1–2 s aunque el stream sigue vivo. **Parked** por decisión del usuario (15/12).
 - Escáner: la página Vender no cargaba `barcode.js` (cámara muerta); corregido. Área visible antes
   de inicializar, límite de 12 s y panel con `?debug=1` para probar en teléfono.
 - Estados vacíos explícitos y botón de envío con “Guardando…” (evita el doble envío).
@@ -45,7 +50,7 @@ Memoria de trabajo entre sesiones. Máximo ~60 líneas. Sin secretos.
 - Batch en AWS verificado: Glue `kiosco-nightly` SUCCEEDED, Parquet en
   `s3://kiosco-lake-123536463822/{costs,sales,expiry}/dt=2026-12-13/` y Athena responde.
 - Estado: `KioscoData`, `KioscoApi`, `KioscoBatch` e `KioscoInventory` desplegados.
-- Pruebas: 152 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
+- Pruebas: 157 automatizadas + `scripts/e2e.py` (14/14 contra CloudFront).
 - Informe técnico en `docs/report/Informe-Migracion.pdf` (13 páginas: portada sin número, índice clickeable con
   romanos y cuerpo desde 1; autoría compartida con Florencia como principal).
 - Diagramas exportados a PNG con el CLI de draw.io (`--export --format png --scale 2`).

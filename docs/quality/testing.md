@@ -12,7 +12,7 @@
 
 ## Comandos
 ```bash
-pytest                       # 152 pruebas: 140 de app (unidad, aplicación, contrato, integración) y 12 de pipelines
+pytest                       # 157 pruebas: 145 de app (unidad, aplicación, contrato, integración) y 12 de pipelines
 pytest tests/domain          # solo reglas puras, sin AWS
 pytest tests/pipelines       # transformaciones Spark (requiere pyspark y Java)
 ruff check . && ruff format --check .

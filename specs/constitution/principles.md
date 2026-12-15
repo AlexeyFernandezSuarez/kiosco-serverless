@@ -46,3 +46,11 @@ de forma deliberada.
 - **Implica**: specs, docs, README, AGENTS y comentarios de código en español; identificadores en
   inglés. Es un requisito del evento.
 - **Se verifica**: revisión en el PR y la regla declarada en `AGENTS.md`.
+
+## 10. La interfaz es de Florencia
+- **Implica**: ninguna persona ni agente sobrescribe, revierte o reemplaza las plantillas, el CSS ni
+  el JavaScript de interacción que ella diseñó. Las pantallas nuevas se subordinan a su sistema de
+  diseño; si un requerimiento no encaja, se adapta el backend. La única excepción es ajustar la
+  integración, coordinada con ella.
+- **Se verifica**: revisión de cambios en `app/templates/`, `app/static/styles/` y el JS de UI;
+  `docs/ui-design.md` como referencia. Productos y Depósito son la misma pantalla (`/productos`).

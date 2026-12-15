@@ -390,18 +390,10 @@ def prices():
 @bp.get("/deposito")
 @require_role(Role.JEFE, Role.EMPLEADO)
 def deposito():
-    from app.application.catalog import list_inventory_by_lot
+    """Compatibilidad: Productos y Depósito son la misma pantalla.
 
-    repos = _repos()
-
-    inventory = list_inventory_by_lot(
-        repos["products"],
-        repos["lots"],
-        today=date.today(),
-    )
-
-    return render_template(
-        "deposito.html",
-        user=current_user(),
-        inventory=inventory,
-    )
+    El diseño de Florencia unificó ambas vistas en `/productos`. Esta ruta se
+    conserva solo como redirección para no romper enlaces viejos: no existe una
+    plantilla `deposito.html` ni se duplica la pantalla.
+    """
+    return redirect(url_for("catalog.products"))

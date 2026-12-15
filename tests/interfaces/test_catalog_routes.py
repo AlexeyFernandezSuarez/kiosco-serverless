@@ -290,3 +290,13 @@ def test_tablero_muestra_reposicion_si_hay_producto_sin_stock(client):
     assert client.post("/precios", data=PRICE_CREATE_FORM).status_code == 302
     html = client.get("/dashboard/jefe").get_data(as_text=True)
     assert "Para reponer" in html
+
+
+def test_deposito_redirige_a_productos(client) -> None:
+    """Productos = Depósito: la ruta vieja redirige a la pantalla única."""
+    login(client)
+
+    response = client.get("/deposito")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/productos")
