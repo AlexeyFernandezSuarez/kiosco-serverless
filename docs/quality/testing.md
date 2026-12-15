@@ -8,20 +8,29 @@
 | Contrato HTTP | Rutas, códigos 401/403/409/422, CSRF | cliente de pruebas de Flask | Media |
 | Integración | Repositorios reales contra DynamoDB local (`moto`) | `pytest` + `moto` | Pocas |
 | Paridad | Comportamiento contra `legacy/` | `pytest` + fixtures extraídos | Las justas |
-| End-to-end | Flujo completo desplegado por HTTP (login → producto → compra → escaneo → venta → alerta → combo → logout) | `scripts/e2e.py` | 14 comprobaciones |
+| End-to-end HTTP | Flujo completo desplegado por HTTP (login → producto → compra → escaneo → venta → alerta → combo → logout) | `scripts/e2e.py` | 14 comprobaciones |
+| End-to-end AWS | Scheduler 03:00 ART, Step Functions, Glue, DynamoDB, S3 Parquet, Athena y consistencia contra la fuente | `pytest` + `boto3` (marcadas `e2e_aws`) | 5 pruebas |
 
 ## Comandos
 ```bash
-pytest                       # 157 pruebas: 145 de app (unidad, aplicación, contrato, integración) y 12 de pipelines
+pytest                       # 171 pruebas offline: 149 de app (unidad, aplicación, contrato, integración, proveedores) y 22 de pipelines
 pytest tests/domain          # solo reglas puras, sin AWS
-pytest tests/pipelines       # transformaciones Spark (requiere pyspark y Java)
+pytest tests/pipelines       # transformaciones Spark, argumentos de Glue, orquestación con moto (requiere pyspark y Java para Spark)
 ruff check . && ruff format --check .
 node --check app/static/javascript/*.js   # sintaxis del JavaScript
 python scripts/cleanup_demo.py            # borra los datos que deja el E2E
 
 # End-to-end contra el entorno real (no corre en CI: necesita credenciales y datos)
 python scripts/e2e.py --url https://d1auin308obwv.cloudfront.net --user alex --password ...
+
+# End-to-end del batch contra AWS real (crea datos efímeros, fuerza Glue y los limpia)
+KIOSCO_AWS_E2E=1 pytest tests/e2e -q
 ```
+
+Las pruebas `e2e_aws` están marcadas y se omiten por defecto (`5 skipped`) para que un `pytest`
+común siga siendo offline. Con `KIOSCO_AWS_E2E=1` se ejecutan de verdad contra la cuenta desplegada;
+verifican la configuración del Scheduler, Step Functions, Glue, catálogo/Athena, fuerzan una corrida
+nocturna real y comparan S3/Athena con DynamoDB sin duplicar filas.
 
 ### End-to-end
 

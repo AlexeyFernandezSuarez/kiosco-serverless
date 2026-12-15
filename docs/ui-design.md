@@ -18,6 +18,14 @@ Esta regla es permanente y también está en `AGENTS.md` y en `specs/constitutio
   `deposito.html` y no debe crearse una pantalla duplicada.
 - El alta de producto vive en el **modal de Precios** (`/precios`) e incluye el escaneo con cámara.
 
+## Pantallas y cambios recientes (PR #1–#3 de Florencia)
+- Rediseño visual de login, tablero, Productos/Depósito, Precios, Proveedores, Vencimientos, escáner,
+  registro y Ajustes, con estilos y assets propios.
+- Navegación inferior con **Depósito** en lugar de Ventas, ícono `package.svg` y Ajustes simplificado.
+- **Proveedores**: baja lógica con diálogo de confirmación; el endpoint es
+  `POST /proveedores/<supplier_id>/eliminar` (solo dueño) y conserva lotes e historial.
+- En Precios, el modal **+ Agregar producto** incluye escaneo de código con cámara.
+
 ## Archivos de interfaz
 
 | Ruta | Responsabilidad |

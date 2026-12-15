@@ -6,6 +6,7 @@ mismos métodos que los reales, así que la capa de aplicación no nota la difer
 
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 
 import pytest
@@ -240,3 +241,21 @@ def app(config: Config, users: FakeUserRepository, audit: FakeAuditRepository, c
 def client(app):
     """Cliente de pruebas de Flask."""
     return app.test_client()
+
+
+def pytest_collection_modifyitems(config, items):
+    """Salta las pruebas contra AWS real salvo que se habiliten explícitamente.
+
+    El resto de la suite es offline (dobles, `moto` o nada de red). Las pruebas
+    marcadas `e2e_aws` crean recursos efímeros en la cuenta real y cuestan tiempo,
+    así que solo corren con `KIOSCO_AWS_E2E=1`; en CI y en un `pytest` común se
+    informan como omitidas en vez de fallar por falta de credenciales.
+    """
+    if os.environ.get("KIOSCO_AWS_E2E") == "1":
+        return
+    skip = pytest.mark.skip(
+        reason="Prueba contra AWS real: definir KIOSCO_AWS_E2E=1 para ejecutarla."
+    )
+    for item in items:
+        if "e2e_aws" in item.keywords:
+            item.add_marker(skip)
