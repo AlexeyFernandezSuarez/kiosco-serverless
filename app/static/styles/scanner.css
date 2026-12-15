@@ -1,0 +1,41 @@
+body.page-scanner-v2{background:#efebe2;color:#242622;font:400 16px/1.5 Poppins,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.page-scanner-v2 .topbar{display:none}
+body.page-scanner-v2 .container{width:100%;max-width:390px;margin:0 auto;padding:24px 20px 0}
+.sv{display:flex;flex-direction:column;gap:16px}
+.sv h1,.sv h2,.sv p{margin:0}
+.sv-head{display:flex;align-items:center;gap:12px;min-height:48px}
+.sv-head h1{font:500 20px/1.5 Poppins,sans-serif}
+.sv-back{display:grid;place-items:center;width:48px;height:48px;flex:none;background:#fff;border-radius:16px;color:#242622;text-decoration:none;font:500 20px Poppins,sans-serif}
+.sv .sv-intro{font-size:12px;color:#5f5c55;margin-top:-4px}
+.sv .scanner{margin:0;display:grid;gap:4px}
+.sv .scanner-placeholder{display:flex;flex-direction:column;gap:14px;align-items:center;padding:24px 16px;border:0;border-radius:22px;background:#fff}
+.sv-barcode{display:flex;align-items:center;justify-content:center;gap:3px;width:72px;height:72px;border-radius:50%;background:#fde7c2}
+.sv-barcode span{height:32px;background:#242622;flex:none}
+.sv button,.sv .sv-primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 12px;border:0;border-radius:12px;background:#ffea00;color:#242622;font:600 14px/1.5 Poppins,sans-serif;text-decoration:none;text-align:center}
+.sv .sv-card{background:#fff;border:0;border-radius:22px;padding:16px;display:grid;gap:8px;margin:0}
+.sv label{font:500 12px/1.5 Poppins,sans-serif}
+.sv input{height:48px;padding:0 12px;border:1px solid #8a867c;border-radius:12px;background:#fff;color:#242622;font:400 14px/1.5 'DM Mono',monospace}
+.sv input::placeholder{color:#5f5c55;opacity:1}
+.sv-view{position:relative;height:220px;border-radius:22px;overflow:hidden;background:#242622}
+.sv .scanner-stage{height:100%;aspect-ratio:auto;border-radius:22px;background:#242622}
+.sv .scanner-guide{top:25%;bottom:25%;left:14.2857%;right:14.2857%;border:3px solid #ffea00;border-radius:16px}
+.sv-readout{position:absolute;inset:0;display:grid;place-items:center;background:#242622;pointer-events:none}
+.sv-readout span{display:grid;place-items:center;width:71.4286%;height:50%;border:3px solid #ffea00;border-radius:16px;color:#fff;font:400 14px 'DM Mono',monospace}
+.sv #scanner-stop{min-height:40px;background:transparent;text-decoration:underline;font:500 13px Poppins,sans-serif}
+.sv-result-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#5f5c55}
+.sv #result-stock{background:#fde7c2;color:#242622;border-radius:20px;padding:3px 10px;white-space:nowrap;font-weight:500}
+.sv #result-name{font:600 18px/1.5 Poppins,sans-serif;overflow-wrap:anywhere}
+.sv #result-price{font:500 28px/1.35 'DM Mono',monospace}
+.sv #result-lot{font-size:12px;color:#5f5c55}
+.sv #result-expired{padding:10px 12px;border-radius:12px;background:#fdecec;color:#a30000;font:500 12px/1.5 Poppins,sans-serif}
+.sv .scanner-msg{min-height:0;padding:10px 12px;margin:0;font-size:12px;overflow-wrap:anywhere}
+.sv-modal{position:fixed;margin:auto;width:min(326px,calc(100% - 40px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:22px;padding:24px 20px;background:#fff;color:#242622;text-align:center;font:400 14px/1.5 Poppins,sans-serif}
+.sv-modal[open]{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.sv-modal::backdrop{background:#2426228c}
+.sv-modal h2{font:600 18px/1.5 Poppins,sans-serif}
+.sv-modal .sv-missing-code{font:400 12px/1.5 'DM Mono',monospace;color:#5f5c55;overflow-wrap:anywhere}
+.sv .sv-secondary{background:#fff;border:1px solid #8a867c}
+body.page-scanner-v2 .bottomnav{display:flex;max-width:390px;margin:0 auto;align-items:flex-end;height:calc(83px + env(safe-area-inset-bottom,0px));padding:0 8px calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:30px 30px 0 0;background:#fff;box-shadow:0 -8px 10px #0000001a}
+body.page-scanner-v2 .bottomnav a{font:700 12px/1.5 Poppins,sans-serif;color:#242622;min-height:42px}
+body.page-scanner-v2 .bottomnav a.scan{flex:0 0 68px;height:68px;margin:0 0 24px;background:#ffee2c;border-radius:25px;font-size:11px;box-shadow:0 10px 20px -5px #aa9c00}
+@media(max-width:350px){body.page-scanner-v2 .container{padding-inline:12px}body.page-scanner-v2 .bottomnav a{font-size:10px}}

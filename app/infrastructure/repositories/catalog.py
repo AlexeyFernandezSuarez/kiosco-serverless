@@ -124,16 +124,27 @@ class DynamoSupplierRepository:
                 "business_name": supplier.business_name,
                 "tax_id": supplier.tax_id,
                 "phone": supplier.phone,
+                "active": supplier.active,
             }
         )
 
     def list_all(self) -> list[Supplier]:
         """Lista los proveedores."""
-        response = self._table.scan(
-            FilterExpression="entity = :entity",
-            ExpressionAttributeValues={":entity": "SUPPLIER"},
-        )
-        return [_to_supplier(item) for item in response.get("Items", [])]
+        # Los registros anteriores a la baja lógica no tienen active: siguen activos.
+        params = {
+            "FilterExpression": "entity = :entity",
+            "ExpressionAttributeValues": {":entity": "SUPPLIER"},
+        }
+        result = []
+        while True:
+            response = self._table.scan(**params)
+            result.extend(
+                _to_supplier(item) for item in response.get("Items", []) if item.get("active", True)
+            )
+            key = response.get("LastEvaluatedKey")
+            if not key:
+                return result
+            params["ExclusiveStartKey"] = key
 
 
 class DynamoLotRepository:
@@ -195,6 +206,7 @@ def _to_supplier(item: dict) -> Supplier:
         business_name=item["business_name"],
         tax_id=item.get("tax_id", ""),
         phone=item.get("phone", ""),
+        active=bool(item.get("active", True)),
     )
 
 

@@ -1,0 +1,40 @@
+/* Login, diseño Figma 29:112. Estilos aislados de las demás vistas. */
+body.page-login {
+  margin: 0; background: #efebe2; color: #242622;
+  font: 400 14px/1.5 "Poppins", sans-serif;
+  min-height: 100vh; min-height: 100dvh; padding: 0;
+}
+body.page-login .topbar, body.page-login .bottomnav { display: none; }
+body.page-login .container {
+  width: 100%; max-width: 390px; margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
+}
+.login-screen { display: flex; flex-direction: column; align-items: stretch; }
+.login-screen h1, .login-screen h2, .login-screen p { margin: 0; }
+.login-illustration { display: block; width: 291px; max-width: 100%; height: auto; aspect-ratio: 291 / 261; object-fit: contain; align-self: center; margin: 0 auto -33px; }
+.login-heading { position: relative; text-align: center; margin: 0 0 22px; }
+.login-heading h1 { font: 600 28px/42px "Poppins", sans-serif; }
+.login-heading p { font: 400 13px/20px "Poppins", sans-serif; margin-top: 4px; color: #5f5c55; }
+.login-card { display: flex; flex-direction: column; gap: 14px; padding: 20px 16px; background: #fff; border-radius: 22px; }
+.login-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.login-screen label { font: 500 12px/18px "Poppins", sans-serif; }
+.login-screen input:not([type=hidden]) {
+  width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #8a867c;
+  font: 400 14px/21px "Poppins", sans-serif; color: #242622; background: #fff;
+}
+.login-screen input::placeholder { color: #5f5c55; opacity: 1; }
+.login-screen input[aria-invalid=true] { border-color: #b3261e; }
+.login-screen .field-error { font-size: 12px; line-height: 1.5; color: #b3261e; }
+.login-screen button { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; color: #242622; font: 600 15px/22.5px "Poppins", sans-serif; cursor: pointer; }
+.login-screen .login-submit { background: #ffea00; }
+.login-screen .login-register { background: #00f6ff; }
+.login-register-text { color: #5f5c55; font-size: 13px; text-align: center; }
+.login-screen button:disabled { opacity: .6; cursor: not-allowed; }
+.login-screen button:focus-visible, .login-screen input:focus-visible { outline: 2px solid #2e7d4f; outline-offset: 2px; }
+.login-dialog { width: min(calc(100% - 40px), 350px); max-height: calc(100% - 40px); margin: auto; border: 0; border-radius: 22px; background: #fff; padding: 20px; color: #242622; box-shadow: 0 8px 28px #14171029; }
+.login-dialog:not([open]) { display: none; }
+.login-dialog[open] { display: grid; gap: 14px; }
+.login-dialog::backdrop { background: #2426227a; }
+.login-dialog h2 { font-size: 18px; font-weight: 600; }
+.login-dialog p { font-size: 13px; color: #5f5c55; }
+@media(max-width: 350px) { body.page-login .container { padding-inline: 12px; } }

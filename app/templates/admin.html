@@ -1,27 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Administración · Kiosco{% endblock %}
+{% block title %}Ajustes · Kiosco{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% macro adm_icon(kind) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if kind == 'user' %}<circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>
+{% elif kind == 'lock' %}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+{% elif kind == 'truck' %}<path d="M3 5h12v12H3z M15 9h4l3 4v4h-7 M3 17h2 M9 17h7 M20 17h2"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+{% elif kind == 'users' %}<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 7 0 0 1 14 0v2 M17 4.7a3.5 3.5 0 0 1 0 6.6 M18 13a5 5 0 0 1 4 5v2"/>
+{% elif kind == 'store' %}<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M5 9h14M9 9a3 3 0 0 0 6 0M8 5l2-3h4l2 3"/>
+{% elif kind == 'logout' %}<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5"/>
+{% endif %}</svg>
+{% endmacro %}
+{% macro chevron() %}<svg class="adm-chevron" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 5 5-5 5"/></svg>{% endmacro %}
+{% macro option(name, desc, kind, color, endpoint=none) %}
+{% if endpoint %}<a class="adm-option" href="{{ url_for(endpoint) }}">{% else %}<button type="button" class="adm-option adm-pending" disabled title="Próximamente">{% endif %}
+  <span class="adm-icon adm-icon-{{ color }}">{{ adm_icon(kind) }}</span>
+  <span class="adm-copy"><strong>{{ name }}</strong><small>{{ desc }}{% if not endpoint %}<span class="adm-sr">. Próximamente.</span>{% endif %}</small></span>
+  {{ chevron() }}
+{% if endpoint %}</a>{% else %}</button>{% endif %}
+{% endmacro %}
 {% block content %}
-  <h1>Administración</h1>
-  <p class="muted">Lo que no se usa todos los días, en un solo lugar.</p>
-
-  <ul class="menu">
-    <li>
-      <a href="{{ url_for('catalog.prices') }}">
-        <div><h3>Precios</h3><span>Cambiar el precio de venta</span></div>
-        <strong>›</strong>
-      </a>
-    </li>
-    <li>
-      <a href="{{ url_for('catalog.suppliers') }}">
-        <div><h3>Proveedores</h3><span>Altas y contacto</span></div>
-        <strong>›</strong>
-      </a>
-    </li>
-    <li>
-      <a href="{{ url_for('auth.register') }}">
-        <div><h3>Personal</h3><span>Crear empleados y dueños</span></div>
-        <strong>›</strong>
-      </a>
-    </li>
-  </ul>
+<div class="adm-screen">
+  <header class="adm-head">
+    <a class="adm-back" href="{{ url_for('auth.root') }}" aria-label="Volver al inicio">←</a>
+    <div class="adm-heading"><h1>Ajustes</h1><p>Gestioná tu cuenta y comercio</p></div>
+  </header>
+  <section class="adm-profile" aria-label="Perfil del usuario">
+    <span class="adm-avatar">{{ adm_icon('user') }}</span>
+    <div class="adm-profile-copy">
+      <strong>{{ user.person_name }}</strong>
+      {% if user.username %}<span class="adm-username">@{{ user.username }}</span>{% endif %}
+      <span class="adm-role">{{ 'Dueño/a' if user.role.value == 'JEFE' else 'Empleado/a' }}</span>
+    </div>
+  </section>
+  <section class="adm-section" aria-labelledby="adm-account">
+    <h2 id="adm-account">Mi cuenta</h2>
+    <div class="adm-group">
+      {{ option('Datos personales', 'Nombre, usuario y teléfono', 'user', 'neutral') }}
+      {{ option('Seguridad', 'Cambiar contraseña', 'lock', 'neutral') }}
+    </div>
+  </section>
+  {% if user.role.value == 'JEFE' %}
+  <section class="adm-section" aria-labelledby="adm-business">
+    <h2 id="adm-business">Administración del comercio</h2>
+    <div class="adm-group">
+      {{ option('Proveedores', 'Altas y contacto', 'truck', 'supplier', 'catalog.suppliers') }}
+      {{ option('Personal', 'Gestionar empleados y dueños', 'users', 'person', 'auth.register') }}
+      {{ option('Configuración del comercio', 'Preferencias generales', 'store', 'price') }}
+    </div>
+  </section>
+  {% endif %}
+  <form class="adm-logout-form" method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="adm-logout" type="submit">{{ adm_icon('logout') }} Cerrar sesión</button>
+  </form>
+  <p class="adm-footer">Kiosco · Sistema de gestión<br><span>Datos personales, seguridad y preferencias: próximamente.</span></p>
+</div>
 {% endblock %}

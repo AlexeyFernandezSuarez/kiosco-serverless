@@ -87,7 +87,7 @@ class FakeSupplierRepository:
         self._items[supplier.supplier_id] = supplier
 
     def list_all(self) -> list[Supplier]:
-        return list(self._items.values())
+        return [supplier for supplier in self._items.values() if supplier.active]
 
 
 class FakeLotRepository:

@@ -1,52 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Escáner · Kiosco{% endblock %}
+{% block body_class %}page-scanner-v2{% endblock %}
 {% block content %}
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-
-  <h1>Vender</h1>
-  <p class="muted">Apuntá al código y acercate hasta que ocupe el recuadro. El sistema elige el lote que vence primero.</p>
-
-  <div class="scanner">
-    <p class="scanner-msg" id="message" role="status" aria-live="polite" hidden></p>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<div class="sv" id="scanner-v2" data-lookup="{{ url_for('sales.scanner_lookup') }}" data-sale="{{ url_for('sales.confirm_sale') }}">
+  <header class="sv-head"><a class="sv-back" href="{{ url_for('auth.root') }}" aria-label="Volver al inicio">←</a><h1>Vender</h1></header>
+  <p class="sv-intro" id="scanner-intro">Apuntá al código y acercate hasta que ocupe el recuadro.</p>
+  <p class="scanner-msg" id="message" role="status" aria-live="polite" hidden></p>
+  <div class="scanner sv-camera">
     <div class="scanner-placeholder" id="scanner-placeholder">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4v-10Z" stroke-linejoin="round"/>
-        <circle cx="12" cy="13" r="3.2"/>
-      </svg>
-      <p class="muted">La cámara se enciende solo cuando la necesitás.</p>
-      <button type="button" id="scanner-start" class="btn-block">Encender cámara</button>
+      <div class="sv-barcode" aria-hidden="true">{% for width in (3,6,3,8,3,6,3) %}<span style="width:{{ width }}px"></span>{% endfor %}</div>
+      <button type="button" id="scanner-start">Encender cámara</button>
     </div>
-
-    <div class="scanner-stage" id="scanner-stage" aria-label="Vista de la cámara"></div>
-
-    <div class="scanner-actions">
-      <button type="button" id="scanner-stop" class="link" hidden>Apagar cámara</button>
+    <div class="sv-view" id="scanner-view" hidden>
+      <div class="scanner-stage" id="scanner-stage" aria-label="Vista de la cámara"></div>
+      <div class="sv-readout" id="scanner-readout" hidden><span id="scanner-read-code"></span></div>
     </div>
-
+    <button type="button" id="scanner-stop" hidden>Apagar cámara</button>
   </div>
-
-  <form id="manual-form" class="card">
+  <form id="manual-form" class="sv-card">
     <label for="barcode">Código de barras</label>
-    <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="7791234567890">
-    <button type="submit" class="btn-block">Buscar</button>
+    <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required placeholder="7791234567890">
+    <button type="submit">Buscar</button>
   </form>
-
-  <section id="result" class="card" hidden>
-    <div class="card-top">
-      <span class="eyebrow">Producto</span>
-      <span class="chip high" id="result-stock"></span>
-    </div>
-    <h2 id="result-name" style="margin:0"></h2>
-    <p class="muted" id="result-price" style="margin:0"></p>
-    <p class="muted" id="result-lot" style="margin:0"></p>
-    <p id="result-expired" class="flash flash-error" hidden></p>
-    <button type="button" id="confirm-sale" class="btn-block">Confirmar venta</button>
+  <section id="result" class="sv-card" hidden aria-live="polite">
+    <div class="sv-result-head"><span>Producto</span><span id="result-stock"></span></div>
+    <h2 id="result-name"></h2><p id="result-price"></p><p id="result-lot"></p>
+    <p id="result-expired" hidden></p><button type="button" id="confirm-sale">Confirmar venta</button>
   </section>
+  <dialog id="scanner-missing" class="sv-modal" aria-labelledby="missing-title">
+    <h2 id="missing-title">No existe el producto</h2>
+    {% if user.role.value == 'JEFE' %}
+    <p>¿Deseas registrarlo manualmente?</p>
+    {% else %}<p>Pedile al dueño que registre el producto.</p>{% endif %}
+    <p class="sv-missing-code">Código <span id="missing-code"></span></p>
+    {% if user.role.value == 'JEFE' %}<a id="register-missing" class="sv-primary" href="{{ url_for('catalog.prices') }}">Registrar producto</a>{% endif %}
+    <button type="button" id="missing-cancel" class="sv-secondary">Cancelar</button>
+  </dialog>
+</div>
 {% endblock %}
-
 {% block scripts %}
-  <script src="{{ url_for('static', filename='vendor/quagga.min.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/detector_extra.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/barcode.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/scanner.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='vendor/quagga.min.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='javascript/detector_extra.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='javascript/barcode.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='javascript/scanner.js', v=asset_v) }}"></script>
 {% endblock %}

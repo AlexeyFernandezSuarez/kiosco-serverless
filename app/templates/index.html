@@ -1,23 +1,38 @@
 {% extends "base.html" %}
 {% import "_forms.html" as forms %}
 {% block title %}Ingresar · Kiosco{% endblock %}
+{% block body_class %}page-login{% endblock %}
 {% block content %}
-  <h1>Ingresar</h1>
-  <p class="muted">Sistema de inventario y ventas del kiosco.</p>
-
-  <form method="post" action="{{ url_for('auth.index') }}" class="card" data-busy-label="Ingresando…">
+<section class="login-screen" aria-labelledby="login-title">
+  <img class="login-illustration" src="{{ url_for('static', filename='images/login/kiosco.png', v=asset_v) }}" alt="" width="291" height="261">
+  <header class="login-heading">
+    <h1 id="login-title">Ingresar</h1>
+    <p>Sistema de inventario y ventas del kiosco.</p>
+  </header>
+  <form method="post" action="{{ url_for('auth.index') }}" class="login-card" data-busy-label="Ingresando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-    <label for="username">Usuario</label>
-    <input id="username" name="username" autocomplete="username" required autofocus
-           value="{{ forms.value(values, 'username') }}"{{ forms.invalid(errors, 'username') }}>
-    {{ forms.field_error(errors, 'username') }}
-
-    <label for="password">Contraseña</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required
-           {{- forms.invalid(errors, 'password') }}>
-    {{ forms.field_error(errors, 'password') }}
-
-    <button type="submit">Entrar</button>
+    <div class="login-field">
+      <label for="username">Usuario</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tu usuario" required
+             value="{{ forms.value(values, 'username') }}"{{ forms.invalid(errors, 'username') }}>
+      {{ forms.field_error(errors, 'username') }}
+    </div>
+    <div class="login-field">
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required{{ forms.invalid(errors, 'password') }}>
+      {{ forms.field_error(errors, 'password') }}
+    </div>
+    <button type="submit" class="login-submit">Entrar</button>
+    <p class="login-register-text">Si no tenés cuenta</p>
+    <button type="button" class="login-register" id="login-register" aria-haspopup="dialog" aria-controls="login-register-dialog">Registrarse</button>
   </form>
+  <dialog class="login-dialog" id="login-register-dialog" aria-labelledby="login-register-title" aria-describedby="login-register-info">
+    <h2 id="login-register-title">Solicitar una cuenta</h2>
+    <p id="login-register-info">Pedile al dueño del comercio que te cree un usuario. Por seguridad, solo el administrador puede registrar personal.</p>
+    <button type="button" class="login-submit" id="login-register-close">Entendido</button>
+  </dialog>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='javascript/login.js', v=asset_v) }}" defer></script>
 {% endblock %}
