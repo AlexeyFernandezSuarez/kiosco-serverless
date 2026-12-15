@@ -6,9 +6,10 @@ para dueños y empleados de kioscos que necesitan control de stock, ventas FEFO 
 negocio nocturna sin administrar servidores.
 
 ## Estado
-- Fase: MVP implementado y desplegado en AWS (6 de 6 features)
-- Pruebas: 157 automatizadas (145 de app + 12 de pipelines) y `scripts/e2e.py` con 14 comprobaciones
-- Última actualización: 2026-12-14
+- Fase: Release 1.0.0 publicada en `main` (tag `v1.0.0`), 6 de 6 features desplegadas en AWS
+- Pruebas: 171 automatizadas offline (149 de app + 22 de pipelines), 5 E2E con boto3 contra AWS real
+  y `scripts/e2e.py` con 14 comprobaciones contra la demo
+- Última actualización: 2026-12-15
 
 ## Stack y estructura
 - Stack: Python 3.12, Flask 3, Mangum, Jinja2, `BarcodeDetector` nativo, ZXing (navegadores sin detector)
