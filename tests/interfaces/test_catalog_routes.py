@@ -224,10 +224,17 @@ def test_el_alta_de_producto_usa_el_componente_comun(client) -> None:
     assert "javascript/camara_campo.js" in html
     assert 'data-camara="#barcode"' in html
 
+
 PRICE_CREATE_FORM = {
-    "action": "create", "barcode": "7791234567890", "category": "Condimentos",
-    "product_type": "Mayonesa", "brand": "Natura", "presentation": "500 g",
-    "cost": "1000", "margin": "30", "price": "",
+    "action": "create",
+    "barcode": "7791234567890",
+    "category": "Condimentos",
+    "product_type": "Mayonesa",
+    "brand": "Natura",
+    "presentation": "500 g",
+    "cost": "1000",
+    "margin": "30",
+    "price": "",
 }
 
 
@@ -246,8 +253,9 @@ def test_alta_desde_precios_conserva_error_y_datos(client):
 def test_alta_desde_precios_agrupa_y_actualiza_solo_la_variante(client, catalog):
     login(client)
     first = client.post("/precios", data=PRICE_CREATE_FORM)
-    second = client.post("/precios", data={**PRICE_CREATE_FORM,
-        "barcode": "7791234567891", "brand": "Hellmann's"})
+    second = client.post(
+        "/precios", data={**PRICE_CREATE_FORM, "barcode": "7791234567891", "brand": "Hellmann's"}
+    )
     assert first.status_code == second.status_code == 302
     natura = catalog["products"].get_by_barcode("7791234567890")
     other = catalog["products"].get_by_barcode("7791234567891")
@@ -266,7 +274,10 @@ def test_alta_desde_precios_agrupa_y_actualiza_solo_la_variante(client, catalog)
     assert updated.sale_price_cents == 200000
     assert updated.brand == "Natura"
     assert updated.presentation == "500 g"
-    assert catalog["products"].get_by_barcode("7791234567891").sale_price_cents == other.sale_price_cents
+    assert (
+        catalog["products"].get_by_barcode("7791234567891").sale_price_cents
+        == other.sale_price_cents
+    )
 
 
 def test_empleado_no_puede_dar_alta_desde_precios(client):
@@ -279,4 +290,3 @@ def test_tablero_muestra_reposicion_si_hay_producto_sin_stock(client):
     assert client.post("/precios", data=PRICE_CREATE_FORM).status_code == 302
     html = client.get("/dashboard/jefe").get_data(as_text=True)
     assert "Para reponer" in html
-

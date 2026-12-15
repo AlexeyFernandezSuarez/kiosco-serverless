@@ -291,12 +291,7 @@ def list_inventory_by_lot(products, lots, *, today):
     low_without_lots = 0
 
     for product in catalog:
-
-        active = [
-            lot
-            for lot in lots.list_by_product(product.product_id)
-            if lot.quantity > 0
-        ]
+        active = [lot for lot in lots.list_by_product(product.product_id) if lot.quantity > 0]
 
         total = sum(lot.quantity for lot in active)
         low = total <= LOW_STOCK_THRESHOLD
@@ -305,7 +300,6 @@ def list_inventory_by_lot(products, lots, *, today):
         low_without_lots += int(low and not active)
 
         for lot in active:
-
             if lot.expiry_date < today:
                 status = "expired"
             elif within_window(lot.expiry_date, today):
@@ -313,14 +307,16 @@ def list_inventory_by_lot(products, lots, *, today):
             else:
                 status = "healthy"
 
-            rows.append({
-                "product": product,
-                "lot": lot,
-                "status": status,
-                "low": low,
-                "total_stock": total,
-                "received_on": getattr(lot, "received_on", None),
-            })
+            rows.append(
+                {
+                    "product": product,
+                    "lot": lot,
+                    "status": status,
+                    "low": low,
+                    "total_stock": total,
+                    "received_on": getattr(lot, "received_on", None),
+                }
+            )
 
     # Ordenamiento por vencimiento (FEFO).
     rows.sort(
@@ -333,10 +329,7 @@ def list_inventory_by_lot(products, lots, *, today):
 
     return {
         "products": len(catalog),
-        "expiring": sum(
-            row["status"] == "warning"
-            for row in rows
-        ),
+        "expiring": sum(row["status"] == "warning" for row in rows),
         "low_stock": low_stock,
         "low_without_lots": low_without_lots,
         "rows": rows,

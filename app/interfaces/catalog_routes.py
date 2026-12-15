@@ -23,8 +23,8 @@ from app.application.catalog import (
     change_price,
     create_product,
     create_supplier,
-    list_products_with_stock,
     list_inventory_by_lot,
+    list_products_with_stock,
     receive_purchase,
 )
 from app.domain.errors import DomainError
@@ -132,7 +132,6 @@ def _purchase_numbers(errors: dict[str, str]) -> tuple[int, int, date]:
     return quantity, unit_cost_cents, expiry_date
 
 
-
 @bp.route("/productos", methods=["GET", "POST"])
 @require_role(Role.JEFE, Role.EMPLEADO)
 def products():
@@ -196,7 +195,6 @@ def products():
         ),
         status,
     )
-
 
 
 @bp.get("/admin")
@@ -308,9 +306,15 @@ def prices():
 
     if creating:
         cost_cents, sale_price_cents, margin_pct = _product_numbers(errors)
-        fields = {key: request.form.get(key, "").strip()
-                  for key in ("product_type", "brand", "presentation")}
-        for key, label in (("product_type", "tipo de producto"), ("brand", "marca"), ("presentation", "presentación")):
+        fields = {
+            key: request.form.get(key, "").strip()
+            for key in ("product_type", "brand", "presentation")
+        }
+        for key, label in (
+            ("product_type", "tipo de producto"),
+            ("brand", "marca"),
+            ("presentation", "presentación"),
+        ):
             if not fields[key]:
                 errors[key] = f"Ingresá {label}."
         if cost_cents < 0:
@@ -322,12 +326,17 @@ def prices():
         else:
             try:
                 create_product(
-                    repos["products"], repos["audit"], actor=_actor(),
+                    repos["products"],
+                    repos["audit"],
+                    actor=_actor(),
                     barcode=request.form.get("barcode", ""),
                     name=" ".join(fields.values()),
                     category=request.form.get("category", ""),
-                    cost_cents=cost_cents, margin_pct=margin_pct,
-                    sale_price_cents=sale_price_cents, now=_now(), source_ip=_ip(),
+                    cost_cents=cost_cents,
+                    margin_pct=margin_pct,
+                    sale_price_cents=sale_price_cents,
+                    now=_now(),
+                    source_ip=_ip(),
                     **fields,
                 )
             except DomainError as exc:
@@ -365,7 +374,10 @@ def prices():
         render_template(
             "precios.html",
             user=current_user(),
-            products=products, groups=groups, brand_count=brand_count, categories=categories,
+            products=products,
+            groups=groups,
+            brand_count=brand_count,
+            categories=categories,
             money=format_cents,
             errors=errors,
             error_product_id=error_product_id,
@@ -378,7 +390,6 @@ def prices():
 @bp.get("/deposito")
 @require_role(Role.JEFE, Role.EMPLEADO)
 def deposito():
-
     from app.application.catalog import list_inventory_by_lot
 
     repos = _repos()
