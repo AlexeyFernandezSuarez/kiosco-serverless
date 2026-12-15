@@ -216,9 +216,9 @@ def deactivate_supplier(
         raise NotFoundError("Ese proveedor no existe o ya fue dado de baja.")
     updated = replace(supplier, active=False)
     suppliers.put(updated)
-    audit.append(AuditRecord(
-        actor.user_id, AuditAction.SUPPLIER_DEACTIVATED, supplier_id, now, source_ip
-    ))
+    audit.append(
+        AuditRecord(actor.user_id, AuditAction.SUPPLIER_DEACTIVATED, supplier_id, now, source_ip)
+    )
     return updated
 
 

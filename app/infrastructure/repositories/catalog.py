@@ -139,8 +139,7 @@ class DynamoSupplierRepository:
         while True:
             response = self._table.scan(**params)
             result.extend(
-                _to_supplier(item) for item in response.get("Items", [])
-                if item.get("active", True)
+                _to_supplier(item) for item in response.get("Items", []) if item.get("active", True)
             )
             key = response.get("LastEvaluatedKey")
             if not key:
