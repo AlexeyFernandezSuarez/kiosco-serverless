@@ -44,6 +44,7 @@ class Supplier:
     business_name: str
     tax_id: str
     phone: str = ""
+    active: bool = True
 
 
 @dataclass(frozen=True)

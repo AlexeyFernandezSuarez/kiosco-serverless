@@ -37,3 +37,12 @@ Thumbs.db
 # Artefactos de empaquetado para Lambda
 lambda.zip
 build/
+
+# Respaldos locales de instalación
+.backup-precios-*/
+.backup-fix-vistas-*/
+
+.backup-vencimientos-*/
+
+# Respaldos locales de instalación
+/.backup-*/

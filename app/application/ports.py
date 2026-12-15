@@ -62,7 +62,7 @@ class SupplierRepository(Protocol):
         """Crea o reemplaza el proveedor."""
 
     def list_all(self) -> list[Supplier]:
-        """Lista todos los proveedores."""
+        """Lista proveedores activos; get conserva acceso a los dados de baja."""
 
 
 class LotRepository(Protocol):

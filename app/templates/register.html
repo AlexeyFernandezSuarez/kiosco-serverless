@@ -1,40 +1,52 @@
 {% extends "base.html" %}
 {% import "_forms.html" as forms %}
 {% block title %}Alta de personal · Kiosco{% endblock %}
+{% block body_class %}page-personal{% endblock %}
 {% block content %}
-  <h1>Alta de personal</h1>
-
-  <form method="post" action="{{ url_for('auth.register') }}" class="card" data-busy-label="Creando…">
+<section class="personal" aria-labelledby="personal-title">
+  <header class="personal-head">
+    <a class="personal-back" href="{{ url_for('catalog.admin') }}" aria-label="Volver a Ajustes">←</a>
+    <h1 id="personal-title">Alta de personal</h1>
+  </header>
+  <form method="post" action="{{ url_for('auth.register') }}" class="personal-form" data-busy-label="Creando…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-    <label for="person_name">Nombre y apellido</label>
-    <input id="person_name" name="person_name" required
-           value="{{ forms.value(values, 'person_name') }}"{{ forms.invalid(errors, 'person_name') }}>
-    {{ forms.field_error(errors, 'person_name') }}
-
-    <label for="username">Usuario</label>
-    <input id="username" name="username" required autocomplete="off"
-           value="{{ forms.value(values, 'username') }}"{{ forms.invalid(errors, 'username') }}>
-    {{ forms.field_error(errors, 'username') }}
-
-    <label for="password">Contraseña temporal</label>
-    <input id="password" name="password" type="password" required autocomplete="new-password"
-           {{- forms.invalid(errors, 'password') }}>
-    {{ forms.field_error(errors, 'password') }}
-    <small class="muted">Mínimo 10 caracteres, con letras y números.</small>
-
-    <label for="role">Rol</label>
-    <select id="role" name="role"{{ forms.invalid(errors, 'role') }}>
-      <option value="EMPLEADO" {% if not values or values.get('role') != 'JEFE' %}selected{% endif %}>Empleado</option>
-      <option value="JEFE" {% if values and values.get('role') == 'JEFE' %}selected{% endif %}>Dueño</option>
-    </select>
-    {{ forms.field_error(errors, 'role') }}
-
-    <label for="phone">Teléfono (opcional)</label>
-    <input id="phone" name="phone"
-           value="{{ forms.value(values, 'phone') }}"{{ forms.invalid(errors, 'phone') }}>
-    {{ forms.field_error(errors, 'phone') }}
-
-    <button type="submit">Crear</button>
+    <div class="personal-field">
+      <label for="person_name">Nombre y apellido</label>
+      <input id="person_name" name="person_name" required autocomplete="name" placeholder="Ej: Ana Pérez"
+             value="{{ forms.value(values, 'person_name') }}"{{ forms.invalid(errors, 'person_name') }}>
+      {{ forms.field_error(errors, 'person_name') }}
+    </div>
+    <div class="personal-field">
+      <label for="username">Usuario</label>
+      <input id="username" name="username" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej: aperez"
+             value="{{ forms.value(values, 'username') }}"{{ forms.invalid(errors, 'username') }}>
+      {{ forms.field_error(errors, 'username') }}
+    </div>
+    <div class="personal-field">
+      <label for="password">Contraseña temporal</label>
+      <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="••••••••••"
+             aria-describedby="personal-password-help{% if errors and errors.get('password') %} error-password{% endif %}"{% if errors and errors.get('password') %} aria-invalid="true"{% endif %}>
+      <small id="personal-password-help">Mínimo 10 caracteres, con letras y números.</small>
+      {{ forms.field_error(errors, 'password') }}
+    </div>
+    <div class="personal-field">
+      <label for="role">Rol</label>
+      <div class="personal-select">
+        <select id="role" name="role"{{ forms.invalid(errors, 'role') }}>
+          <option value="EMPLEADO" {% if not values or values.get('role', '')|trim|upper != 'JEFE' %}selected{% endif %}>Empleado</option>
+          <option value="JEFE" {% if values and values.get('role', '')|trim|upper == 'JEFE' %}selected{% endif %}>Dueño</option>
+        </select>
+        <span aria-hidden="true">▾</span>
+      </div>
+      {{ forms.field_error(errors, 'role') }}
+    </div>
+    <div class="personal-field">
+      <label for="phone">Teléfono (opcional)</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="2657 000-000"
+             value="{{ forms.value(values, 'phone') }}"{{ forms.invalid(errors, 'phone') }}>
+      {{ forms.field_error(errors, 'phone') }}
+    </div>
+    <button class="personal-create" type="submit">Crear</button>
   </form>
+</section>
 {% endblock %}

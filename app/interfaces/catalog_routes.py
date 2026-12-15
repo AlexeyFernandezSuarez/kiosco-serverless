@@ -23,6 +23,7 @@ from app.application.catalog import (
     change_price,
     create_product,
     create_supplier,
+    deactivate_supplier,
     list_inventory_by_lot,
     list_products_with_stock,
     receive_purchase,
@@ -242,6 +243,26 @@ def suppliers():
         ),
         status,
     )
+
+
+@bp.post("/proveedores/<supplier_id>/eliminar")
+@require_role(Role.JEFE)
+def delete_supplier(supplier_id: str):
+    """Baja lógica: solo POST autorizado; CSRF lo valida la app."""
+    repos = _repos()
+    try:
+        deactivate_supplier(
+            repos["suppliers"], repos["audit"], actor=_actor(),
+            supplier_id=supplier_id, now=_now(), source_ip=_ip(),
+        )
+    except DomainError as exc:
+        flash(exc.message, "error")
+        return render_template(
+            "proveedores.html", user=current_user(),
+            suppliers=repos["suppliers"].list_all(), errors={}, values={},
+        ), exc.status_code
+    flash("Proveedor eliminado del listado. Su historial se conserva.", "success")
+    return redirect(url_for("catalog.suppliers"))
 
 
 @bp.route("/registrar_compra", methods=["GET", "POST"])
