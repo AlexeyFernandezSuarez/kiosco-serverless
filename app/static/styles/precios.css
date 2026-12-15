@@ -1,0 +1,93 @@
+body.page-precios{background:#efebe2;color:#242622;font-family:Poppins,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.page-precios .topbar{display:none}
+body.page-precios .container{max-width:415px;padding:24px 20px 12px}
+body.page-precios .bottomnav{display:flex;max-width:415px;margin:0 auto}
+body.page-precios .bottomnav a:not(.scan):not([aria-current="page"]){opacity:.5}
+body.page-precios .bottomnav a[aria-current="page"]{color:#242622}
+.prices{display:flex;flex-direction:column;gap:12px;font:400 13px/1.5 Poppins,sans-serif;color:#242622}
+.prices :is(h1,h2,p,summary){margin:0}
+.prices button,.prices input,.prices select{font-family:inherit;min-width:0}
+.prices button{background:#ffea00;color:#242622;border:0;border-radius:12px;min-height:44px;font-size:13px;font-weight:600;padding:8px 12px}
+.prices button.pr-secondary{background:#efebe2;color:#242622}
+.pr-head{display:flex;align-items:center;gap:12px}
+.pr-head>div{flex:1;min-width:0}
+.pr-head h1{font-size:20px;line-height:25px;font-weight:600}
+.pr-head p{font-size:11px;color:#5f5f5a}
+.pr-back,.pr-square{display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
+.pr-back{width:24px;height:44px}
+.prices .pr-square{background:#fff;border-radius:14px;width:44px;height:44px;padding:0;box-shadow:0 1px 1px #0000000d}
+.pr-back img{max-width:12px;max-height:20px}.pr-square img{max-width:17px;max-height:18px}
+.pr-stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.pr-stats>div{background:#fff;border-radius:22px;min-height:82px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.pr-stats span{font-size:12px;color:#5f5f5a}.pr-stats strong{font:500 28px/28px "DM Mono",monospace}
+.pr-search-row{display:flex;gap:10px;align-items:center}.pr-search-row .pr-square{width:48px;height:48px}
+.pr-search{display:flex;align-items:center;gap:10px;background:#fff;flex:1;min-width:0;height:48px;padding:0 16px;border-radius:16px;font-weight:400;box-shadow:0 1px 1px #0000000d}
+.pr-search img{max-width:14px;max-height:14px}.prices .pr-search input{width:100%;min-width:0;border:0;background:transparent;padding:0;box-shadow:none;outline-offset:2px;font-size:13px;margin:0;height:40px}
+.pr-options,.pr-empty{background:#fff;border-radius:16px;padding:14px}.pr-options{display:grid;gap:8px}
+.pr-list{display:grid;gap:12px;padding-top:12px}
+.pr-card{background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 1px #0000000d;min-width:0}
+.prices summary{list-style:none;cursor:pointer}.prices summary::-webkit-details-marker{display:none}
+.pr-group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}.pr-group-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.pr-group-title>strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}.pr-group-title small{font-size:11px;color:#5f5f5a}.pr-category{background:#e3f1e8;color:#2e7d4f;border-radius:8px;padding:7px 8px;font-size:10px;font-weight:600}.pr-category[data-category="GOLOSINAS"]{background:#fde3e1;color:#c62828}.pr-chevron{max-width:8px;max-height:12px;flex-shrink:0}.pr-group[open] .pr-chevron{transform:rotate(90deg)}
+.pr-group-action{padding:8px 0}.pr-group-action button{width:100%}
+.pr-variant{padding:12px 0 8px}.pr-variant+.pr-variant{border-top:1px solid #efebe2}.pr-variant-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pr-identity,.pr-amount{display:flex;flex-direction:column;gap:3px;min-width:0}.pr-identity strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.pr-identity span{font-size:11px;color:#5f5f5a}.pr-identity code,.pr-amount small{font:400 10px/15px "DM Mono",monospace;color:#5f5f5a;overflow-wrap:anywhere}.pr-amount{text-align:right;align-items:flex-end}.pr-amount strong{font:500 16px/24px "DM Mono",monospace;overflow-wrap:anywhere}
+.pr-edit{margin-top:5px}.pr-edit>summary{width:max-content;margin-left:auto;border-radius:8px;color:#242622;background:#ffea00;font-weight:600;font-size:11px;padding:7px 12px;min-height:34px;display:flex;align-items:center}.pr-edit[open]>summary{background:#efebe2}
+.pr-form{display:grid;gap:8px;margin-top:10px;background:#f7f5ef;border-radius:12px;padding:12px}.pr-form label,.pr-options label{font-size:12px;font-weight:500}.pr-form input,.pr-options select{width:100%;background:#fff;border:1px solid #d8d3c8;border-radius:12px;padding:10px;font-size:14px}.pr-form h2{font-size:16px;font-weight:600}.pr-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pr-field-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.pr-create>summary{background:#ffea00;border-radius:16px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#000}.pr-create-form{background:#fff;border-radius:22px;padding:14px}.pr-audit{font-size:11px;text-align:center;color:#5f5f5a}.pr-form .field-error{color:#c62828;font-size:12px}
+/* Frame 14:848: categorías plegables y tarjetas de producto anidadas. */
+body.page-precios .container{max-width:390px}
+body.page-precios .bottomnav{max-width:390px}
+.pr-list{gap:16px;padding-top:0}
+.pr-category-section{--cat-color:#2e7d4f;--cat-bg:#e3f1e8;min-width:0}
+.pr-category-section[data-category="GOLOSINAS"]{--cat-color:#c62828;--cat-bg:#fde3e1}
+.pr-category-section[data-category="BEBIDAS"]{--cat-color:#8a5a00;--cat-bg:#fff3cc}
+.pr-category-section[data-category="LÁCTEOS"],.pr-category-section[data-category="LACTEOS"]{--cat-color:#325da1;--cat-bg:#e3eaf9}
+.pr-category-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.pr-category-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.pr-dot{width:8px;height:8px;border-radius:50%;background:var(--cat-color);flex-shrink:0}
+.pr-category-title strong{font:600 14px/21px Poppins,sans-serif;letter-spacing:.7px;color:var(--cat-color);text-transform:uppercase;overflow-wrap:anywhere}
+.pr-category-title small{font-size:11px;color:#5f5f5a;margin-left:4px}
+.pr-cat-chevron{max-width:8px;max-height:12px;flex-shrink:0;margin-right:2px}
+.pr-category-section[open]>.pr-category-head .pr-cat-chevron{transform:rotate(90deg)}
+.pr-category-cards{display:grid;gap:12px;margin-top:8px}
+.pr-brand-count{background:var(--cat-bg);color:var(--cat-color);border-radius:8px;padding:4px 8px;font-size:10px;font-weight:600;white-space:nowrap}
+.pr-group-head{flex-wrap:wrap;min-height:32px}
+.pr-group-title{flex:1}
+.pr-group-preview{font:500 12px/18px "DM Mono",monospace;color:#5f5f5a;text-align:right}
+.pr-group[open]>.pr-group-head .pr-group-preview{display:none}
+.pr-group[open]>.pr-group-head .pr-chevron{transform:rotate(90deg)}
+.pr-group-action{padding:4px 0 0}
+.pr-group-action button{min-height:36px;font-size:11px}
+.pr-variant-row{align-items:flex-start}
+.pr-identity code{background:transparent;padding:0}
+.pr-create{margin-top:20px;scroll-margin-top:12px}
+.prices summary:focus-visible,.prices button:focus-visible,.prices a:focus-visible{outline:2px solid #242622;outline-offset:3px}
+
+/* Modal Nuevo producto — Figma 16:6. Scoped to the prices screen. */
+body.page-precios.pr-modal-open{overflow:hidden}
+.prices .pr-create-trigger{width:100%;height:52px;border-radius:16px;margin-top:20px;font-size:15px;font-weight:600}
+.prices .pr-create-modal{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom,0px)) 0;margin:0 auto;padding:0;border:0;border-radius:26px;background:#fff;color:#242622;width:min(351px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 28px #14171029;font:400 13px/1.45 Poppins,sans-serif;box-sizing:border-box}
+.prices .pr-create-modal:not([open]){display:none}
+.prices .pr-create-modal::backdrop{background:rgba(36,38,34,.48)}
+.prices .pr-create-modal .pr-create-form{display:flex;flex-direction:column;gap:11px;margin:0;padding:18px;border:0;border-radius:26px;background:#fff;min-width:0;box-sizing:border-box}
+.pr-modal-handle{width:34px;height:4px;background:#d9d4c9;border-radius:2px;align-self:center;flex-shrink:0}
+.pr-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pr-modal-head>div{min-width:0}
+.prices .pr-modal-head h2{font:600 20px/1.45 Poppins,sans-serif;margin:0}
+.prices .pr-modal-head p{font:400 11px/1.45 Poppins,sans-serif;color:#5f5f5a;margin:2px 0 0}
+.prices .pr-modal-close{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;font-size:18px;line-height:1;border-radius:12px}
+.pr-modal-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.prices .pr-modal-field label{font:500 11px/1.45 Poppins,sans-serif;margin:0}
+.prices .pr-modal-field :is(input,select){width:100%;min-width:0;min-height:40px;height:40px;box-sizing:border-box;background:#faf9f6;color:#242622;border:1px solid #d9d4c9;border-radius:12px;padding:0 12px;margin:0;font:400 12px/1.45 Poppins,sans-serif}
+.prices .pr-modal-field select{padding-right:8px}
+.prices .pr-modal-field select:invalid,.prices .pr-modal-field input::placeholder{color:#85847e;opacity:1}
+.prices .pr-modal-field select option{color:#242622}
+.prices .pr-modal-field :is(input,select)[aria-invalid="true"]{border-color:#c62828;box-shadow:0 0 0 1px #c62828}
+.prices .pr-modal-field input[inputmode="numeric"],.prices .pr-modal-field input[inputmode="decimal"]{font-family:"DM Mono",monospace}
+.prices .pr-modal-field .field-error{margin:0;font-size:11px;overflow-wrap:anywhere}
+.pr-modal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pr-modal-barcode{display:grid;grid-template-columns:minmax(0,1fr) 91px;align-items:center;gap:8px}
+.prices .pr-modal-barcode button{min-height:40px;height:40px;padding:4px;font-size:11px;line-height:1.2}
+.prices .pr-modal-help{background:#f7f5ef;border-radius:10px;padding:10px;font:400 10px/1.45 Poppins,sans-serif;color:#5f5f5a;margin:0}
+.prices .pr-modal-actions{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.prices .pr-modal-actions button{min-height:46px;font:600 12px/1.45 Poppins,sans-serif;padding:8px 6px}
+@media(min-width:600px){.prices .pr-create-modal{inset:0;margin:auto;width:min(390px,calc(100% - 24px));height:max-content}}
+@media(max-width:320px){.prices .pr-create-modal .pr-create-form{padding:14px}.pr-modal-pair{grid-template-columns:1fr}.pr-modal-barcode{grid-template-columns:minmax(0,1fr) 78px}}

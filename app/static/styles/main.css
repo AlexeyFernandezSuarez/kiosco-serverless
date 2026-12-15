@@ -3,7 +3,7 @@
    Mobile-first: la pantalla base es un teléfono de 390 px; a partir de 640 px
    se agrega la navegación en la barra superior y las tablas recuperan columnas.
    ========================================================================== */
-
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
 :root {
   --ink: #1c1a17;
   --paper: #faf6ee;
@@ -130,7 +130,13 @@ p { margin: 0 0 10px; }
   text-decoration: none;
 }
 
-.bottomnav a svg { width: 22px; height: 22px; }
+.bottomnav a svg,
+.bottomnav a img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
 
 .bottomnav a[aria-current="page"] { color: var(--accent); }
 
@@ -431,3 +437,14 @@ form.inline button { flex: 0 0 auto; }
   .container { padding: 28px 24px 16px; }
   form.inline input { flex: 0 1 140px; }
 }
+
+.dash { font-family: "DM Mono", monospace; color: #242622; }
+.dash-card { background: #fff; border-radius: 22px; overflow: hidden; }
+.dash-total { display: grid; gap: 6px; padding: 16px; }
+.dash-total strong { font-size: 2.5rem; font-weight: 500; line-height: 1.2; }
+.dash-total small { color: #5f5f5a; }
+.dash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  border-top: 1px solid #e8e4da; background: #e8e4da; }
+.dash-actions a { background: #fff; padding: 16px; text-align: center;
+  color: inherit; text-decoration: none; }
+.dash-sales { margin-top: 16px; }

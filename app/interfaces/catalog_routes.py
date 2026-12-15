@@ -24,6 +24,7 @@ from app.application.catalog import (
     create_product,
     create_supplier,
     list_products_with_stock,
+    list_inventory_by_lot,
     receive_purchase,
 )
 from app.domain.errors import DomainError
@@ -131,16 +132,18 @@ def _purchase_numbers(errors: dict[str, str]) -> tuple[int, int, date]:
     return quantity, unit_cost_cents, expiry_date
 
 
+
 @bp.route("/productos", methods=["GET", "POST"])
 @require_role(Role.JEFE, Role.EMPLEADO)
 def products():
-    """Lista el catálogo; el alta la valida el caso de uso (solo dueño)."""
+    """Lista el catálogo y el inventario por lote."""
     repos = _repos()
     status = 200
     errors: dict[str, str] = {}
 
     if request.method == "POST":
         cost_cents, sale_price_cents, margin_pct = _product_numbers(errors)
+
         if errors:
             status = 422
         else:
@@ -164,14 +167,28 @@ def products():
             else:
                 flash("Producto creado.", "success")
                 return redirect(url_for("catalog.products"))
+
         flash("Revisá los datos marcados.", "error")
 
-    rows = list_products_with_stock(repos["products"], repos["lots"])
+    # Stock total por producto (consulta original).
+    rows = list_products_with_stock(
+        repos["products"],
+        repos["lots"],
+    )
+
+    # NUEVO: inventario detallado por lote.
+    inventory = list_inventory_by_lot(
+        repos["products"],
+        repos["lots"],
+        today=date.today(),
+    )
+
     return (
         render_template(
             "productos.html",
             user=current_user(),
             rows=rows,
+            inventory=inventory,
             money=format_cents,
             can_create=current_user().role is Role.JEFE,
             errors=errors,
@@ -179,6 +196,7 @@ def products():
         ),
         status,
     )
+
 
 
 @bp.get("/admin")
@@ -286,8 +304,40 @@ def prices():
     status = 200
     errors: dict[str, str] = {}
     error_product_id = ""
+    creating = request.method == "POST" and request.form.get("action") == "create"
 
-    if request.method == "POST":
+    if creating:
+        cost_cents, sale_price_cents, margin_pct = _product_numbers(errors)
+        fields = {key: request.form.get(key, "").strip()
+                  for key in ("product_type", "brand", "presentation")}
+        for key, label in (("product_type", "tipo de producto"), ("brand", "marca"), ("presentation", "presentación")):
+            if not fields[key]:
+                errors[key] = f"Ingresá {label}."
+        if cost_cents < 0:
+            errors["cost"] = "El costo no puede ser negativo."
+        if margin_pct < 0:
+            errors["margin"] = "El margen no puede ser negativo."
+        if errors:
+            status = 422
+        else:
+            try:
+                create_product(
+                    repos["products"], repos["audit"], actor=_actor(),
+                    barcode=request.form.get("barcode", ""),
+                    name=" ".join(fields.values()),
+                    category=request.form.get("category", ""),
+                    cost_cents=cost_cents, margin_pct=margin_pct,
+                    sale_price_cents=sale_price_cents, now=_now(), source_ip=_ip(),
+                    **fields,
+                )
+            except DomainError as exc:
+                _mark(errors, exc, "barcode")
+                status = exc.status_code
+            else:
+                flash("Producto creado.", "success")
+                return redirect(url_for("catalog.prices"))
+        flash("Revisá los datos marcados.", "error")
+    elif request.method == "POST":
         error_product_id = request.form.get("product_id", "")
         try:
             change_price(
@@ -307,15 +357,40 @@ def prices():
             flash("Precio actualizado.", "success")
             return redirect(url_for("catalog.prices"))
 
+    from app.application.price_groups import group_catalog
+
+    products = repos["products"].list_all()
+    groups, brand_count, categories = group_catalog(products)
     return (
         render_template(
             "precios.html",
             user=current_user(),
-            products=repos["products"].list_all(),
+            products=products, groups=groups, brand_count=brand_count, categories=categories,
             money=format_cents,
             errors=errors,
             error_product_id=error_product_id,
             values=request.form,
         ),
         status,
+    )
+
+
+@bp.get("/deposito")
+@require_role(Role.JEFE, Role.EMPLEADO)
+def deposito():
+
+    from app.application.catalog import list_inventory_by_lot
+
+    repos = _repos()
+
+    inventory = list_inventory_by_lot(
+        repos["products"],
+        repos["lots"],
+        today=date.today(),
+    )
+
+    return render_template(
+        "deposito.html",
+        user=current_user(),
+        inventory=inventory,
     )

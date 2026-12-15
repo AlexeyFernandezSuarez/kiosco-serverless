@@ -31,6 +31,9 @@ class Product:
     margin_pct: int
     cost_cents: int = 0
     avg_cost_cents: int = 0
+    product_type: str = ""
+    brand: str = ""
+    presentation: str = ""
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,9 @@ def build_product(
     cost_cents: int,
     margin_pct: int,
     sale_price_cents: int | None = None,
+    product_type: str = "",
+    brand: str = "",
+    presentation: str = "",
 ) -> Product:
     """Construye un producto aplicando las reglas de precio.
 
@@ -135,6 +141,9 @@ def build_product(
         margin_pct=margin_pct,
         cost_cents=cost_cents,
         avg_cost_cents=cost_cents,
+        product_type=product_type.strip(),
+        brand=brand.strip(),
+        presentation=presentation.strip(),
     )
 
 

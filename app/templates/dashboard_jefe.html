@@ -1,54 +1,79 @@
 {% extends "base.html" %}
 {% block title %}Tablero · Kiosco{% endblock %}
+{% block body_class %}page-dash{% endblock %}
 
 {% block content %}
   {# Textos con cantidad: "1 venta" / "3 ventas", sin paréntesis raros. #}
   {% macro cuantos(count, one, many) %}{{ count }} {{ one if count == 1 else many }}{% endmacro %}
 
-  <h1>Hola, {{ user.person_name }}</h1>
-  <p class="muted">Así está el kiosco hoy.</p>
+  {# Porcentaje de productos sin stock bajo. Sin productos no hay división. #}
+  {% set ok = data.products - data.low_stock_count %}
+  {% set pct = (ok * 100 / data.products) if data.products else 0 %}
 
-  <section class="card">
-    <div class="card-top">
-      <span class="eyebrow">Ventas de hoy</span>
-      <span class="chip high">{{ cuantos(data.today.sales, "venta", "ventas") }}</span>
+  <div class="dash">
+    <header class="dash-head">
+      <h1>¡Hola, {{ user.person_name }}!</h1>
+      <a class="dash-square" href="{{ url_for('alerts.expiry_alerts') }}" aria-label="Alertas de vencimiento">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 0 0 4 0"/></svg>
+      </a>
+      <details class="dash-profile">
+        <summary class="dash-square is-yellow" aria-label="Mi cuenta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+        </summary>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Salir</button>
+        </form>
+      </details>
+    </header>
+
+    <section class="dash-card">
+      <div class="dash-total">
+        <span>Ventas de hoy</span>
+        <strong>$ {{ money(data.today.revenue_cents) }}</strong>
+        <small>{{ cuantos(data.today.sales, "venta", "ventas") }} · {{ cuantos(data.today.units, "unidad", "unidades") }}</small>
+      </div>
+      <nav class="dash-actions" aria-label="Accesos rápidos">
+        <a href="{{ url_for('catalog.purchase') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar
+        </a>
+        <a href="{{ url_for('catalog.suppliers') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19.5v.1M17 19.5v.1"/></svg>Proveedores
+        </a>
+      </nav>
+    </section>
+
+    <div class="dash-stats">
+      <a class="dash-card dash-stat" href="{{ url_for('catalog.products') }}">
+        <span>Estado del stock</span>
+        <strong>{{ data.low_stock_count }}</strong>
+        <small class="tag-blue">Ver productos faltantes</small>
+      </a>
+      <a class="dash-card dash-stat" href="{{ url_for('alerts.expiry_alerts') }}">
+        <span>Por vencer</span>
+        <strong>{{ data.alerts_count }}</strong>
+        <small class="tag-red">Revisar alertas</small>
+      </a>
     </div>
-    <h2 style="margin:0">$ {{ money(data.today.revenue_cents) }}</h2>
-    <p class="muted" style="margin:0">
-      {{ cuantos(data.today.units, "unidad vendida", "unidades vendidas") }} ·
-      {{ cuantos(data.products, "producto en catálogo", "productos en catálogo") }}
-    </p>
-  </section>
 
-  <h2>Para reponer{% if data.low_stock_count %} <span class="muted small">({{ data.low_stock_count }})</span>{% endif %}</h2>
-  {% if data.low_stock %}
-    <ul class="menu">
-      {% for item in data.low_stock %}
-        <li><a href="{{ url_for('catalog.products') }}"><div><h3>{{ item.name }}</h3><span>Quedan {{ item.qty }}</span></div><strong>›</strong></a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="muted">Nada por debajo de 5 unidades.</p>
-  {% endif %}
+    <section class="dash-card dash-gauge">
+      <div>
+        <h2>Estado del stock</h2>
+        <strong>{% if not data.products %}Sin productos{% elif pct >= 75 %}Saludable{% else %}Para reponer{% endif %}</strong>
+        <small>{{ ok }} de {{ data.products }} productos</small>
+      </div>
+      <svg viewBox="0 0 128 74" role="img" aria-label="{{ '%.0f'|format(pct) }} por ciento sin stock bajo">
+        <path class="track" d="M5 66 A59 59 0 0 1 123 66" pathLength="100"/>
+        {% if pct > 0 %}<path class="value" d="M5 66 A59 59 0 0 1 123 66" pathLength="100" stroke-dasharray="{{ '%.1f'|format(pct) }} 100"/>{% endif %}
+        <text x="64" y="64" text-anchor="middle">{{ ('%.1f'|format(pct)).replace('.', ',') }}%</text>
+      </svg>
+    </section>
 
-  <h2>Por vencer{% if data.alerts_count %} <span class="muted small">({{ data.alerts_count }})</span>{% endif %}</h2>
-  {% if data.alerts %}
-    <ul class="menu">
-      {% for alert in data.alerts %}
-        <li><a href="{{ url_for('alerts.expiry_alerts') }}"><div><h3>{{ alert.product_name }}</h3><span>Vence el {{ alert.expiry_date }} · {{ cuantos(alert.days_left, "día", "días") }}</span></div><strong>›</strong></a></li>
-      {% endfor %}
-    </ul>
-    {% if data.alerts_count > data.alerts|length %}
-      <p class="small"><a href="{{ url_for('alerts.expiry_alerts') }}">Ver todas las alertas</a></p>
-    {% endif %}
-  {% else %}
-    <p class="muted">Sin productos por vencer en los próximos días.</p>
-  {% endif %}
-
-  <h2>Atajos</h2>
-  <ul class="menu">
-    <li><a href="{{ url_for('sales.scanner') }}"><div><h3>Vender</h3><span>Escanear y confirmar</span></div><strong>›</strong></a></li>
-    <li><a href="{{ url_for('catalog.purchase') }}"><div><h3>Recibir compra</h3><span>Cargar un lote con vencimiento</span></div><strong>›</strong></a></li>
-    <li><a href="{{ url_for('catalog.admin') }}"><div><h3>Administración</h3><span>Precios, proveedores y personal</span></div><strong>›</strong></a></li>
-  </ul>
+    <section class="dash-card dash-banner">
+      <h2>Revisá tu depósito</h2>
+      <p>Mirá qué productos te faltan para reponer rápido.</p>
+      <a href="{{ url_for('catalog.products') }}">Ver depósito</a>
+      <img src="{{ url_for('static', filename='images/caja.png') }}" alt="">
+    </section>
+  </div>
 {% endblock %}

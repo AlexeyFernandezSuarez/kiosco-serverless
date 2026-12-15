@@ -1,87 +1,362 @@
 {% extends "base.html" %}
-{% import "_forms.html" as forms %}
-{% block title %}Productos · Kiosco{% endblock %}
 
-{% block scripts %}
-  <script src="{{ url_for('static', filename='vendor/quagga.min.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/detector_extra.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/barcode.js', v=asset_v) }}"></script>
-  <script src="{{ url_for('static', filename='javascript/camara_campo.js', v=asset_v) }}"></script>
-{% endblock %}
+{% block title %}Depósito · Kiosco{% endblock %}
+{% block body_class %}page-deposito{% endblock %}
+
 {% block content %}
-  <h1>Productos</h1>
-  <p class="muted">Stock total por producto. El detalle por lote y FEFO llega con la feature 003.</p>
 
-  {% if rows %}
-    <table class="table">
-      <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
-      <tbody>
-        {% for row in rows %}
-          <tr>
-            <td data-label="Código">{{ row.product.barcode }}</td>
-            <td data-label="Producto">{{ row.product.name }}</td>
-            <td data-label="Categoría">{{ row.product.category }}</td>
-            <td data-label="Precio">$ {{ money(row.product.sale_price_cents) }}</td>
-            <td data-label="Stock">{{ row.stock }}</td>
-          </tr>
+<div class="deposito" id="deposito">
+  {# Compatibilidad con POST de alta anteriores: solo se muestra si falló. #}
+  {% if request.method == 'POST' and can_create and errors %}
+    {% import "_forms.html" as legacy_forms %}
+    <section class="card" aria-label="Corregir producto">
+      <h2>Corregí los datos del producto</h2>
+      <form method="post" action="{{ url_for('catalog.products') }}" data-busy-label="Creando…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for field, label, default, mode in [('barcode','Código de barras','','numeric'),('name','Nombre','','text'),('category','Categoría','','text'),('cost','Costo','','decimal'),('margin','Margen (%)','30','numeric'),('price','Precio de venta (opcional)','','decimal')] %}
+          <label for="legacy-{{ field }}">{{ label }}</label>
+          <input id="legacy-{{ field }}" name="{{ field }}" inputmode="{{ mode }}" value="{{ legacy_forms.value(values, field, default) }}"{{ legacy_forms.invalid(errors, field) }} {% if field not in ('category','price') %}required{% endif %}>
+          {{ legacy_forms.field_error(errors, field) }}
         {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <div class="empty">
-      <p><strong>Todavía no hay productos cargados.</strong></p>
-      {% if can_create %}
-        <p class="muted">Cargá el primero con el formulario de abajo.</p>
-      {% else %}
-        <p class="muted">Pedile al dueño que cargue el catálogo.</p>
-      {% endif %}
+        <button type="submit">Guardar producto</button>
+        <a href="{{ url_for('catalog.prices') }}">Cancelar e ir a Precios</a>
+      </form>
+    </section>
+  {% endif %}
+  {% if inventory.products == 0 %}
+    <div class="dep-empty">
+      <strong>Todavía no hay productos cargados.</strong>
+      {% if can_create %}<p>Cargá el primero desde <a href="{{ url_for('catalog.prices') }}">Precios</a>.</p>
+      {% else %}<p>Pedile al dueño que cargue el catálogo.</p>{% endif %}
     </div>
   {% endif %}
 
-  {% if can_create %}
-    <h2>Nuevo producto</h2>
-    <form method="post" action="{{ url_for('catalog.products') }}" class="card" data-busy-label="Creando…">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="field-row">
-        <label for="barcode">Código de barras</label>
-        <button type="button" id="scan-barcode"
-                data-camara="#barcode"
-                data-camara-stage="#product-scan-stage"
-                data-camara-msg="#scan-msg">Escanear con la cámara</button>
-      </div>
-      <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required
-             value="{{ forms.value(values, 'barcode') }}"{{ forms.invalid(errors, 'barcode') }}>
-      {{ forms.field_error(errors, 'barcode') }}
-      <p class="scanner-msg" id="scan-msg" role="status" aria-live="polite" hidden></p>
-      <div class="scanner-stage" id="product-scan-stage" aria-label="Vista de la cámara para el código"></div>
 
-      <label for="name">Nombre</label>
-      <input id="name" name="name" required
-             value="{{ forms.value(values, 'name') }}"{{ forms.invalid(errors, 'name') }}>
-      {{ forms.field_error(errors, 'name') }}
+    <!-- Encabezado -->
 
-      <label for="category">Categoría</label>
-      <input id="category" name="category" placeholder="GENERAL"
-             value="{{ forms.value(values, 'category') }}"{{ forms.invalid(errors, 'category') }}>
-      {{ forms.field_error(errors, 'category') }}
+    <header class="dep-head">
 
-      <label for="cost">Costo</label>
-      <input id="cost" name="cost" inputmode="decimal" required
-             value="{{ forms.value(values, 'cost') }}"{{ forms.invalid(errors, 'cost') }}>
-      {{ forms.field_error(errors, 'cost') }}
+        <a class="dep-back"
+           href="{{ url_for('auth.root') }}"
+           aria-label="Volver al inicio">
 
-      <label for="margin">Margen (%)</label>
-      <input id="margin" name="margin" inputmode="numeric" required
-             value="{{ forms.value(values, 'margin', '30') }}"{{ forms.invalid(errors, 'margin') }}>
-      {{ forms.field_error(errors, 'margin') }}
-      <small class="muted">Si no informás precio, se calcula con el costo y el margen.</small>
+            <img src="{{ url_for('static', filename='images/deposito/back.svg') }}"
+                 alt="">
+        </a>
 
-      <label for="price">Precio de venta (opcional)</label>
-      <input id="price" name="price" inputmode="decimal"
-             value="{{ forms.value(values, 'price') }}"{{ forms.invalid(errors, 'price') }}>
-      {{ forms.field_error(errors, 'price') }}
+        <div class="dep-heading">
+            <h1>Depósito</h1>
+            <p>Inventario por lote</p>
+        </div>
 
-      <button type="submit">Crear producto</button>
-    </form>
-  {% endif %}
+        <a class="dep-icon"
+           href="{{ url_for('alerts.expiry_alerts') }}"
+           aria-label="Alertas">
+
+            <img src="{{ url_for('static', filename='images/deposito/bell.svg') }}"
+                 alt="">
+        </a>
+
+    </header>
+
+
+    <!-- Indicadores -->
+
+    <section class="dep-stats"
+             aria-label="Resumen del inventario">
+
+        <button type="button"
+                class="dep-stat"
+                data-filter="all">
+
+            <span>Productos</span>
+            <strong>{{ inventory.products }}</strong>
+
+        </button>
+
+        <button type="button"
+                class="dep-stat warning"
+                data-filter="warning">
+
+            <span>Por vencer</span>
+            <strong>{{ inventory.expiring }}</strong>
+
+        </button>
+
+        <button type="button"
+                class="dep-stat danger"
+                data-filter="low">
+
+            <span>Stock bajo</span>
+            <strong>{{ inventory.low_stock }}</strong>
+
+        </button>
+
+    </section>
+
+
+    <!-- Buscador -->
+
+    <div class="dep-search-row">
+
+        <label class="dep-search">
+
+            <img src="{{ url_for('static', filename='images/deposito/search.svg') }}"
+                 alt="">
+
+            <input type="search"
+                   id="dep-search"
+                   placeholder="Buscar producto o lote"
+                   aria-label="Buscar producto o lote">
+
+        </label>
+
+        <button type="button"
+                class="dep-icon dep-filter-toggle"
+                aria-label="Ordenar inventario"
+                aria-expanded="false"
+                aria-controls="dep-sort-panel">
+
+            <img src="{{ url_for('static', filename='images/deposito/filter.svg') }}"
+                 alt="">
+
+        </button>
+
+    </div>
+
+
+    <!-- Ordenamiento -->
+
+    <div id="dep-sort-panel"
+         class="dep-sort-panel"
+         hidden>
+
+        <label for="dep-sort">Ordenar por</label>
+
+        <select id="dep-sort">
+            <option value="expiry">Vencimiento</option>
+            <option value="name">Nombre</option>
+            <option value="stock">Menor stock</option>
+            <option value="location">Ubicación</option>
+        </select>
+
+    </div>
+
+
+    <!-- Filtros -->
+
+    <nav class="dep-filters"
+         aria-label="Filtrar inventario">
+
+        {% for key, label in [
+            ('all', 'Todos'),
+            ('warning', 'Por vencer'),
+            ('expired', 'Vencidos'),
+            ('low', 'Stock bajo')
+        ] %}
+
+            <button type="button"
+                    data-filter="{{ key }}"
+                    aria-pressed="{{ 'true' if key == 'all' else 'false' }}">
+
+                {{ label }}
+
+            </button>
+
+        {% endfor %}
+
+    </nav>
+
+
+    <!-- Inventario por lote -->
+
+    <section class="dep-list"
+             id="dep-list"
+             aria-label="Lotes">
+
+        {% for row in inventory.rows %}
+
+        <details class="dep-card"
+                 data-status="{{ row.status }}"
+                 data-low="{{ 'true' if row.low else 'false' }}"
+                 data-name="{{ row.product.name }}"
+                 data-location="{{ row.lot.location }}"
+                 data-lot="{{ row.lot.lot_id }}"
+                 data-category="{{ row.product.category }}"
+                 data-barcode="{{ row.product.barcode }}"
+                 data-stock="{{ row.lot.quantity }}"
+                 data-expiry="{{ row.lot.expiry_date.isoformat() }}">
+
+            <summary class="dep-summary">
+
+                <!-- Nombre y estado -->
+
+                <div class="dep-card-head">
+
+                    <h2>{{ row.product.name }}</h2>
+
+                    <div class="dep-status-group">
+
+                        <span class="dep-badge {{ row.status }}">
+
+                            {% if row.status == 'warning' %}
+                                Próx. a vencer
+                            {% elif row.status == 'expired' %}
+                                Vencido
+                            {% else %}
+                                Saludable
+                            {% endif %}
+
+                        </span>
+
+                        <img class="dep-chevron"
+                             src="{{ url_for('static', filename='images/deposito/chevron.svg') }}"
+                             alt="">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Categoría, lote y ubicación -->
+
+                <div class="dep-meta">
+
+                    <span>{{ row.product.category }}</span>
+
+                    <span class="dep-dot"
+                          aria-hidden="true"></span>
+
+                    <span>
+                        Lote
+                        <span class="dep-mono">
+                            {{ row.lot.lot_id }}
+                        </span>
+                    </span>
+
+                    <span class="dep-location">
+
+                        <img src="{{ url_for('static', filename='images/deposito/pin.svg') }}"
+                             alt="">
+
+                        <span class="dep-mono">
+                            {{ row.lot.location or 'Sin ubicación' }}
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <!-- Datos principales -->
+
+                <dl class="dep-data">
+
+                    <div>
+
+                        <dt>Stock</dt>
+
+                        <dd class="dep-stock">
+
+                            {{ row.lot.quantity }}
+
+                            {{ 'unidad' if row.lot.quantity == 1 else 'unidades' }}
+
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Ingreso</dt>
+
+                        <dd>
+                            {{ row.received_on.strftime('%d/%m/%Y') if row.received_on else '—' }}
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Vence</dt>
+
+                        <dd class="{{ row.status }}">
+                            {{ row.lot.expiry_date.strftime('%d/%m/%Y') }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+            </summary>
+
+
+            <!-- Detalles expandibles -->
+
+            <div class="dep-extra">
+
+                <p>
+                    Código:
+                    <span class="dep-mono">
+                        {{ row.product.barcode }}
+                    </span>
+                </p>
+
+                <p>
+                    Stock total del producto:
+                    <span class="dep-mono">
+                        {{ row.total_stock }}
+                    </span>
+                </p>
+
+                {% if row.low %}
+                    <p>Stock bajo</p>
+                {% endif %}
+
+            </div>
+
+        </details>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- Estado vacío -->
+
+    <p class="dep-empty"
+       id="dep-empty"
+       role="status"
+       {% if inventory.rows %}hidden{% endif %}>
+
+        No hay lotes que coincidan con la búsqueda.
+
+    </p>
+
+    {% if inventory.low_without_lots %}
+
+        <p class="dep-empty">
+
+            {{ inventory.low_without_lots }}
+            producto(s) con stock bajo no tienen lotes
+            con unidades disponibles.
+
+            <a href="{{ url_for('catalog.products') }}">
+                Ver productos
+            </a>.
+
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='javascript/productos.js', v=asset_v) }}"
+        defer></script>
+
 {% endblock %}
