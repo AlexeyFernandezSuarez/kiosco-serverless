@@ -18,6 +18,9 @@ quote-style = "double"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+markers = [
+    "e2e_aws: prueba end-to-end contra AWS real; se habilita con KIOSCO_AWS_E2E=1",
+]
 
 [tool.coverage.run]
 source = ["app", "pipelines"]
