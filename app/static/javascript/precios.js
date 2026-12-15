@@ -107,4 +107,17 @@
   if (create.dataset.reopen === 'true') {
     openCreate(trigger, create.querySelector('[aria-invalid="true"]') || categoryInput);
   }
+  // Alta iniciada desde el escáner: abrir el modal con el código ya leído.
+  const incomingBarcode = new URLSearchParams(location.search).get('barcode');
+  if (create.dataset.reopen !== 'true' && /^\d{8,14}$/.test(incomingBarcode || '')) {
+    const barcodeField = create.querySelector('#barcode');
+    if (barcodeField) {
+      barcodeField.value = incomingBarcode;
+      openCreate(trigger);
+      const clean = new URL(location.href);
+      clean.searchParams.delete('barcode');
+      history.replaceState(history.state, '', clean);
+    }
+  }
+
 })();

@@ -1,0 +1,75 @@
+/* Figma 19:30 — Proveedores v2. Todos los estilos están limitados a esta vista. */
+body.page-proveedores {
+  background: #efebe2;
+  color: #242622;
+  font-family: Poppins, sans-serif;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+body.page-proveedores .topbar { display: none; }
+body.page-proveedores .container { max-width: 390px; padding: 24px 20px 12px; }
+body.page-proveedores .bottomnav { display: flex; max-width: 390px; margin: 0 auto; }
+body.page-proveedores .bottomnav a img { width: 22px; height: 22px; object-fit: contain; }
+.suppliers-screen { display: grid; gap: 12px; color: #242622; font: 400 13px/1.5 Poppins, sans-serif; }
+.suppliers-screen *, .suppliers-screen *::before, .suppliers-screen *::after { box-sizing: border-box; }
+.suppliers-screen :is(h1, h2, p) { margin: 0; }
+.sup-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.sup-head > div { min-width: 0; }
+.sup-head h1 { font-size: 20px; line-height: 1.35; font-weight: 500; }
+.sup-head p { font-size: 12px; color: #5f5c55; }
+.sup-back { width: 48px; height: 48px; flex: 0 0 48px; background: #fff; border-radius: 16px; display: grid; place-items: center; color: #242622; font: 500 20px/1 Poppins, sans-serif; text-decoration: none; }
+.sup-list { display: grid; gap: 10px; }
+.sup-card { background: #fff; border-radius: 22px; padding: 12px 16px; display: grid; gap: 4px; min-width: 0; }
+.sup-card h2 { font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.sup-data { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; color: #5f5c55; font: 400 12px/1.5 "DM Mono", monospace; }
+.sup-data span { min-width: 0; overflow-wrap: anywhere; }
+.sup-data span:last-child { margin-left: auto; text-align: right; }
+.sup-empty { background: #fff; border-radius: 22px; padding: 16px; display: grid; gap: 6px; }
+.sup-empty p + p { color: #5f5c55; font-size: 12px; }
+.sup-new { background: #fff; border-radius: 22px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.sup-new h2 { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.sup-form { display: grid; gap: 10px; margin: 0; }
+.sup-field { display: grid; gap: 4px; min-width: 0; }
+.sup-field label { font: 500 12px/1.5 Poppins, sans-serif; }
+.sup-field input { display: block; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 12px; border: 1px solid #8a867c; border-radius: 12px; background: #fff; color: #242622; font: 400 13px/1.5 Poppins, sans-serif; }
+.sup-field input::placeholder { color: #5f5c55; opacity: 1; }
+.sup-field input[aria-invalid="true"] { border-color: #b3261e; }
+.sup-field .field-error { font-size: 11px; color: #b3261e; }
+.suppliers-screen .sup-submit { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: #ffea00; color: #242622; font: 600 14px/1.5 Poppins, sans-serif; padding: 12px; }
+.suppliers-screen :is(a,button,input):focus-visible { outline: 2px solid #2e7d4f; outline-offset: 2px; }
+/* Evita el zoom automático de Safari iOS al editar un campo. */
+@media (pointer: coarse) { .sup-field input { font-size: 16px; } }
+
+/* Baja lógica de proveedores */
+.suppliers-screen .sup-delete { min-width: 0; }
+.suppliers-screen .sup-delete summary { list-style: none; display: flex; width: fit-content; min-height: 44px; margin-left: auto; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: #b3261e; font: 500 12px/1.5 Poppins, sans-serif; padding: 8px 12px; border-radius: 10px; background: #fff1ef; }
+.suppliers-screen .sup-delete summary::-webkit-details-marker { display: none; }
+.suppliers-screen .sup-delete summary svg { width: 16px; height: 16px; flex: none; }
+.suppliers-screen .sup-delete summary:focus-visible { outline: 2px solid #b3261e; outline-offset: 2px; }
+.suppliers-screen .sup-delete-form { display: grid; gap: 10px; margin: 8px 0 0; padding: 12px; background: #faf6ee; border-radius: 12px; }
+.suppliers-screen .sup-delete-form p { font: 400 12px/1.5 Poppins, sans-serif; overflow-wrap: anywhere; }
+.suppliers-screen .sup-delete-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.suppliers-screen .sup-delete-actions button { flex: 1 1 auto; min-height: 44px; border: 0; border-radius: 10px; padding: 8px 10px; font: 600 12px/1.4 Poppins, sans-serif; }
+.suppliers-screen .sup-delete-cancel { background: #efebe2; color: #242622; }
+.suppliers-screen .sup-delete-confirm { background: #b3261e; color: #fff; }
+
+/* Modal de confirmación de baja de proveedor */
+.suppliers-screen .sup-delete { min-width: 0; }
+.suppliers-screen .sup-delete-open { display: flex; width: fit-content; min-height: 44px; margin-left: auto; align-items: center; justify-content: center; gap: 6px; color: #b3261e; background: #fff1ef; border: 0; font: 500 12px/1.5 Poppins, sans-serif; padding: 8px 12px; border-radius: 10px; }
+.suppliers-screen .sup-delete-open svg { width: 16px; height: 16px; flex: none; }
+.suppliers-screen .sup-delete-dialog { position: fixed; inset: 0; margin: auto; width: min(350px, calc(100% - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border: 0; border-radius: 22px; background: #fff; color: #242622; box-shadow: 0 12px 40px #14171033; }
+.suppliers-screen .sup-delete-dialog:not([open]) { display: none; }
+.suppliers-screen .sup-delete-dialog::backdrop { background: rgba(36,38,34,.48); }
+body.page-proveedores.sup-delete-modal-open { overflow: hidden; }
+.suppliers-screen .sup-delete-form { display: grid; gap: 12px; margin: 0; padding: 0; background: transparent; }
+.suppliers-screen .sup-delete-symbol { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff1ef; color: #b3261e; }
+.suppliers-screen .sup-delete-symbol svg { width: 22px; height: 22px; }
+.suppliers-screen .sup-delete-form h2 { font: 600 18px/1.4 Poppins, sans-serif; margin: 0; overflow-wrap: anywhere; }
+.suppliers-screen .sup-delete-form p { font: 400 12px/1.6 Poppins, sans-serif; color: #5f5c55; margin: 0; overflow-wrap: anywhere; }
+.suppliers-screen .sup-delete-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.55fr); gap: 8px; margin-top: 4px; }
+.suppliers-screen .sup-delete-actions button { min-width: 0; min-height: 46px; border: 0; border-radius: 12px; padding: 10px 8px; font: 600 12px/1.4 Poppins, sans-serif; white-space: normal; }
+.suppliers-screen .sup-delete-cancel { background: #efebe2; color: #242622; }
+.suppliers-screen .sup-delete-confirm { background: #b3261e; color: #fff; }
+body.page-proveedores .sup-delete-toast { position: fixed; z-index: 50; top: max(16px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 32px)); margin: 0; padding: 12px 10px 12px 14px; background: #e3f1e8; color: #17613d; border: 1px solid #c6e4d2; border-radius: 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 24px #14171026; font: 500 12px/1.5 Poppins, sans-serif; }
+body.page-proveedores .sup-delete-toast > span { flex: 1; min-width: 0; }
+body.page-proveedores .sup-toast-close { background: transparent; color: inherit; border: 0; padding: 0; min-width: 44px; min-height: 44px; font: 500 22px/1 Poppins, sans-serif; }
+@media (max-width: 320px) { .suppliers-screen .sup-delete-actions { grid-template-columns: 1fr; } }

@@ -1,0 +1,56 @@
+/* Administración de Kiosco: estilos limitados a esta pantalla. */
+body.page-admin {
+  margin: 0;
+  background: #efebe2;
+  color: #242622;
+  font: 400 16px/1.5 "Poppins", sans-serif;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+}
+body.page-admin .topbar { display: none; }
+body.page-admin .container { width: 100%; max-width: 390px; margin: 0 auto; padding: 24px 20px 12px; }
+body.page-admin *, body.page-admin *::before, body.page-admin *::after { box-sizing: border-box; }
+.adm-screen { display: grid; gap: 12px; }
+.adm-screen h1, .adm-screen h2, .adm-screen p { margin: 0; }
+.adm-head { display:flex; align-items:center; gap:12px; min-height:48px; }
+.adm-back { display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:16px; background:#fff; color:#242622; text-decoration:none; font:500 20px/1 Poppins,sans-serif; }
+.adm-heading { min-width:0; }
+.adm-heading h1 { font:500 20px/1.35 Poppins,sans-serif; }
+.adm-heading p { font-size:11px; color:#5f5c55; }
+.adm-profile { display:flex; align-items:center; gap:14px; min-height:100px; padding:14px; border-radius:22px; background:#fff; }
+.adm-avatar { display:grid; place-items:center; flex:none; width:58px; height:58px; border-radius:18px; background:#ffea00; color:#242622; }
+.adm-avatar svg { width:28px; height:28px; }
+.adm-profile-copy { display:grid; gap:3px; min-width:0; }
+.adm-profile-copy strong { font:600 18px/1.35 Poppins,sans-serif; overflow-wrap:anywhere; }
+.adm-username { font-size:12px; color:#5f5c55; overflow-wrap:anywhere; }
+.adm-role { justify-self:start; border-radius:6px; padding:2px 8px; background:#fff3cc; color:#755000; font-size:11px; font-weight:500; }
+.adm-section { display:grid; gap:7px; }
+.adm-section h2 { font:600 11px/1.5 Poppins,sans-serif; color:#5f5c55; text-transform:uppercase; }
+.adm-group { padding:0 12px; background:#fff; border-radius:22px; }
+.adm-screen .adm-option { display:flex; align-items:center; gap:12px; width:100%; min-height:62px; padding:10px 0; border:0; border-radius:0; background:transparent; box-shadow:none; color:#242622; text-decoration:none; text-align:left; font:400 13px/1.5 Poppins,sans-serif; }
+.adm-screen .adm-option + .adm-option { border-top:1px solid #efebe2; }
+.adm-screen .adm-option:disabled { opacity:1; cursor:default; color:#242622; background:transparent; }
+.adm-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:12px; }
+.adm-icon svg { width:24px; height:24px; }
+.adm-icon-neutral { background:#f3f0e9; color:#242622; }
+.adm-icon-price { background:#fff3cc; color:#755000; }
+.adm-icon-supplier { background:#e3f1e8; color:#256641; }
+.adm-icon-person { background:#e3eaf9; color:#325da1; }
+.adm-copy { display:grid; flex:1; gap:2px; min-width:0; }
+.adm-copy strong { font:500 13px/1.4 Poppins,sans-serif; overflow-wrap:anywhere; }
+.adm-copy small { color:#5f5c55; font:400 11px/1.5 Poppins,sans-serif; overflow-wrap:anywhere; }
+.adm-chevron { width:12px; height:18px; flex:none; color:#5f5c55; }
+.adm-pending .adm-chevron { opacity:.35; }
+.adm-screen .adm-logout-form { margin:0; padding:0; }
+.adm-screen .adm-logout { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:48px; border:0; border-radius:14px; background:#fdecec; color:#b3261e; font:600 13px/1.5 Poppins,sans-serif; }
+.adm-logout svg { width:20px; height:20px; }
+.adm-footer { text-align:center; font-size:10px; color:#5f5c55; }
+.adm-footer span { display:inline-block; margin-top:4px; }
+.adm-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.adm-option:focus-visible,.adm-back:focus-visible,.adm-logout:focus-visible { outline:2px solid #242622; outline-offset:2px; }
+@media (hover:hover) { .adm-group a.adm-option:hover { background:#fffdf4; } }
+body.page-admin .bottomnav { display: flex; max-width: 390px; margin: 0 auto; align-items: flex-end; height: calc(83px + env(safe-area-inset-bottom, 0px)); padding: 0 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 30px 30px 0 0; background: #fff; box-shadow: 0 -8px 10px #0000001a; font-family: "Poppins", sans-serif; }
+body.page-admin .bottomnav a { min-height: 42px; color: #73736e; font-size: 12px; font-weight: 700; }
+body.page-admin .bottomnav a[aria-current="page"] { color: #242622; }
+body.page-admin .bottomnav a.scan { flex: 0 0 68px; height: 68px; margin: 0 0 24px; border-radius: 25px; background: #ffee2c; color: #000; font-size: 11px; box-shadow: 0 10px 20px -5px #aa9c00; }
+body.page-admin .bottomnav a img, body.page-admin .bottomnav a svg { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+@media (max-width:350px) { body.page-admin .container { padding-inline:12px; } .adm-screen .adm-option { gap:8px; } body.page-admin .bottomnav a { font-size:10px; } }

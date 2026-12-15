@@ -1,54 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Vencimientos · Kiosco{% endblock %}
+{% block body_class %}page-vencimientos{% endblock %}
 {% block content %}
   <meta name="csrf-token" content="{{ csrf_token() }}">
-
-  <h1>Por vencer</h1>
-  <p class="muted">
-    {% if total == 1 %}1 alerta abierta{% else %}{{ total }} alertas abiertas{% endif %}.
-    Los combos se calculan solo si cubren el costo.
-  </p>
-
-  {% if not alerts %}
-    <div class="empty">
-      <p><strong>Nada por vencer por ahora.</strong></p>
-      <p class="muted">Acá aparecen los lotes que vencen en los próximos días, con su cantidad.</p>
-    </div>
-  {% else %}
-  <table class="table">
-    <thead><tr><th>Producto</th><th>Vence</th><th>Días</th><th>Cantidad</th><th>Acciones</th></tr></thead>
-    <tbody>
+  <div class="expiry-screen" id="expiry-screen">
+    <header class="expiry-head">
+      <a class="expiry-back" href="{{ url_for('auth.root') }}" aria-label="Volver al inicio">←</a>
+      <div><h1>Por vencer</h1><p>{{ total }} {{ 'alerta abierta' if total == 1 else 'alertas abiertas' }}</p></div>
+    </header>
+    <section class="expiry-list" aria-label="Alertas de vencimiento">
       {% for alert in alerts %}
-        <tr>
-          <td data-label="Producto">{{ alert.product_name }}</td>
-          <td data-label="Vence">{{ alert.expiry_date }}</td>
-          <td data-label="Días">{{ alert.days_left }}</td>
-          <td data-label="Cantidad">{{ alert.quantity }}</td>
-          <td data-label="Acciones">
-            {% if can_decide %}
-              <button type="button" class="link" data-suggest="{{ alert.alert_id }}">Sugerir combo</button>
-              <form method="post" action="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" class="inline" data-busy-label="Resolviendo…">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="link">Resolver</button>
-              </form>
-            {% else %}
-              <span class="muted">Solo el dueño decide</span>
-            {% endif %}
-          </td>
-        </tr>
+      <article class="expiry-card" data-alert-card>
+        <div class="expiry-card-head">
+          <h2>{{ alert.product_name }}</h2>
+          <span class="expiry-days {{ 'urgent' if alert.days_left <= 2 else 'soon' }}">
+            {% if alert.days_left < 0 %}Vencido{% elif alert.days_left == 0 %}Hoy{% elif alert.days_left == 1 %}1 día{% else %}{{ alert.days_left }} días{% endif %}
+          </span>
+        </div>
+        <p class="expiry-meta">Vence {{ alert.expiry_date.strftime('%d/%m/%Y') }} · {{ alert.quantity }} u.</p>
         {% if can_decide %}
-          <tr class="suggestion-row" id="sug-{{ alert.alert_id }}" hidden>
-            <td colspan="5">
-              <div class="suggestion" data-for="{{ alert.alert_id }}"></div>
-            </td>
-          </tr>
-        {% endif %}
+        <div class="expiry-actions">
+          <button type="button" class="expiry-primary" data-suggest="{{ alert.alert_id }}" data-url="{{ url_for('alerts.offer_candidates', alert_id=alert.alert_id) }}" data-product="{{ alert.product_name }}" aria-expanded="false" aria-controls="sug-{{ alert.alert_id }}" {% if alert.days_left < 0 or alert.quantity <= 0 %}disabled{% endif %}>Combinar</button>
+          <button type="button" class="expiry-secondary" data-resolve-url="{{ url_for('alerts.resolve', alert_id=alert.alert_id) }}" data-product="{{ alert.product_name }}">Quitar</button>
+        </div>
+        <section class="expiry-suggestion" id="sug-{{ alert.alert_id }}" hidden aria-label="Combo sugerido">
+          <p class="expiry-feedback" data-feedback role="status" aria-live="polite"></p>
+          <div data-offer-result hidden>
+            <p class="expiry-combo-price" data-price></p>
+            <p class="expiry-meta" data-cost></p>
+            <p class="expiry-items" data-items></p>
+            <form method="post" action="{{ url_for('alerts.save') }}" class="expiry-offer-form" data-busy-label="Guardando…">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="alert_id" value="{{ alert.alert_id }}">
+              <label class="expiry-sr-only" for="offer-name-{{ loop.index }}">Nombre de la oferta</label>
+              <input id="offer-name-{{ loop.index }}" name="name" placeholder="Nombre de la oferta" required>
+              <button type="submit" class="expiry-primary">Guardar oferta</button>
+            </form>
+          </div>
+          <button type="button" class="expiry-text-button" data-hide-suggestion>Ocultar sugerencia</button>
+        </section>
+        {% else %}<p class="expiry-muted">Solo el dueño decide</p>{% endif %}
+      </article>
+      {% else %}
+      <div class="expiry-card expiry-empty"><p><strong>Nada por vencer por ahora.</strong></p><p>Acá aparecen los lotes que vencen en los próximos días, con su cantidad.</p></div>
       {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
+    </section>
+    {% if can_decide and alerts %}
+    <button class="expiry-add" type="button" id="expiry-add">Agregar combo</button>
+    <p class="expiry-note">Los combos se calculan solo si cubren el costo.</p>
+    <dialog class="expiry-dialog" id="expiry-choose" aria-labelledby="expiry-choose-title">
+      <div class="expiry-dialog-inner">
+        <h2 id="expiry-choose-title">Agregar combo</h2>
+        <p>Elegí un producto por vencer para calcular una oferta.</p>
+        <label for="expiry-anchor">Producto</label>
+        <select id="expiry-anchor"><option value="">Elegí un producto</option>
+          {% for alert in alerts %}{% if alert.days_left >= 0 and alert.quantity > 0 %}<option value="{{ alert.alert_id }}">{{ alert.product_name }} · {{ alert.expiry_date.strftime('%d/%m/%Y') }}</option>{% endif %}{% endfor %}
+        </select>
+        <div class="expiry-actions"><button type="button" class="expiry-secondary" data-close-dialog>Cancelar</button><button type="button" class="expiry-primary" id="expiry-calculate" disabled>Calcular combo</button></div>
+      </div>
+    </dialog>
+    <dialog class="expiry-dialog" id="expiry-resolve" aria-labelledby="expiry-resolve-title">
+      <div class="expiry-dialog-inner">
+        <h2 id="expiry-resolve-title">¿Quitar alerta?</h2>
+        <p><strong id="expiry-resolve-product"></strong> dejará de aparecer en esta lista. No se elimina el producto ni su stock.</p>
+        <form method="post" id="expiry-resolve-form" data-busy-label="Quitando…">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="expiry-actions"><button type="button" class="expiry-secondary" data-close-dialog>Cancelar</button><button type="submit" class="expiry-danger">Quitar alerta</button></div>
+        </form>
+      </div>
+    </dialog>
+    {% endif %}
+  </div>
 {% endblock %}
-
 {% block scripts %}
   <script src="{{ url_for('static', filename='javascript/alerts.js', v=asset_v) }}"></script>
 {% endblock %}

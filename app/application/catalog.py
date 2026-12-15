@@ -198,6 +198,30 @@ def create_supplier(
     return supplier
 
 
+def deactivate_supplier(
+    suppliers: SupplierRepository,
+    audit: AuditRepository,
+    *,
+    actor: User,
+    supplier_id: str,
+    now: datetime,
+    source_ip: str = "",
+) -> Supplier:
+    """Da de baja al proveedor sin eliminar sus datos ni los lotes históricos."""
+    from dataclasses import replace
+
+    _require_owner(actor)
+    supplier = suppliers.get(supplier_id)
+    if supplier is None or not supplier.active:
+        raise NotFoundError("Ese proveedor no existe o ya fue dado de baja.")
+    updated = replace(supplier, active=False)
+    suppliers.put(updated)
+    audit.append(
+        AuditRecord(actor.user_id, AuditAction.SUPPLIER_DEACTIVATED, supplier_id, now, source_ip)
+    )
+    return updated
+
+
 def receive_purchase(
     products: ProductRepository,
     suppliers: SupplierRepository,
@@ -243,8 +267,9 @@ def receive_purchase(
     product = products.get_by_barcode((barcode or "").strip())
     if product is None:
         raise NotFoundError("No hay un producto con ese código de barras.", field="barcode")
-    if suppliers.get(supplier_id) is None:
-        raise NotFoundError("Ese proveedor no existe.", field="supplier_id")
+    supplier = suppliers.get(supplier_id)
+    if supplier is None or not supplier.active:
+        raise NotFoundError("Ese proveedor no existe o está dado de baja.", field="supplier_id")
 
     lot = build_lot(
         lot_id=new_id("lot"),

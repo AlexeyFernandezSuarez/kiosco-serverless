@@ -1,0 +1,27 @@
+/* Alta de personal · Figma 39:112. Estilos exclusivos de esta vista. */
+body.page-personal {
+  background: #efebe2;
+  color: #242622;
+  font: 400 16px/1.5 "Poppins", sans-serif;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+body.page-personal .topbar,
+body.page-personal .bottomnav { display: none !important; }
+body.page-personal .container { width: 100%; max-width: 390px; margin: 0 auto; padding: 24px 20px 0; }
+.personal { display: grid; gap: 16px; }
+.personal-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.personal-head h1 { margin: 0; font: 500 20px/1.5 "Poppins", sans-serif; overflow-wrap: anywhere; }
+.personal-back { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; border-radius: 16px; background: #fff; color: #242622; text-decoration: none; font: 500 20px/1 "Poppins", sans-serif; }
+.personal-form { display: grid; gap: 12px; padding: 16px; background: #fff; border-radius: 22px; box-shadow: 0 4px 2px #00000026; }
+.personal-field { display: grid; gap: 4px; min-width: 0; }
+.personal-field label { font: 500 12px/18px "Poppins", sans-serif; color: #242622; }
+.personal-field input, .personal-field select { box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 44px; height: 44px; padding: 0 12px; margin: 0; border: 1px solid #8a867c; border-radius: 12px; background: #fff; color: #242622; font: 400 13px/1.5 "Poppins", sans-serif; }
+.personal-field input::placeholder { color: #5f5c55; opacity: 1; }
+.personal-field input[aria-invalid="true"], .personal-field select[aria-invalid="true"] { border-color: #b3261e; }
+.personal-field small { font: 400 11px/16px "Poppins", sans-serif; color: #5f5c55; }
+.personal-field .field-error { margin: 0; color: #b3261e; font-size: 12px; }
+.personal-select { position: relative; }
+.personal-select select { appearance: none; padding-right: 34px; }
+.personal-select span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 14px; }
+.personal .personal-create { min-height: 48px; width: 100%; border: 0; border-radius: 12px; background: #ffea00; color: #242622; font: 600 15px/1.5 "Poppins", sans-serif; padding: 10px 12px; }
+@media (max-width: 350px) { body.page-personal .container { padding-inline: 12px; } }
