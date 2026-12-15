@@ -1,41 +1,120 @@
 {% extends "base.html" %}
 {% import "_forms.html" as forms %}
 {% block title %}Precios · Kiosco{% endblock %}
+{% block body_class %}page-precios{% endblock %}
 {% block content %}
-  <h1>Precios</h1>
-  <p class="muted">Cada cambio queda en el historial con su actor y su fecha.</p>
-
-  {% if not products %}
-    <div class="empty">
-      <p><strong>Todavía no hay productos para cambiar de precio.</strong></p>
-      <p class="muted"><a href="{{ url_for('catalog.products') }}">Cargá un producto</a> y volvé a esta pantalla.</p>
-    </div>
-  {% else %}
-  <table class="table">
-    <thead><tr><th>Producto</th><th>Precio actual</th><th>Nuevo precio</th></tr></thead>
-    <tbody>
-      {% for product in products %}
-        {% set row_error = errors.get('price') if errors and error_product_id == product.product_id else None %}
-        <tr>
-          <td data-label="Producto">{{ product.name }}</td>
-          <td data-label="Precio actual">$ {{ money(product.sale_price_cents) }}</td>
-          <td data-label="Nuevo precio">
-            <form method="post" action="{{ url_for('catalog.prices') }}" class="inline" data-busy-label="Actualizando…">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="product_id" value="{{ product.product_id }}">
-              <input name="price" inputmode="decimal" required
-                     aria-label="Nuevo precio de {{ product.name }}"
-                     value="{{ forms.value(values, 'price') if error_product_id == product.product_id else '' }}"
-                     {%- if row_error %} aria-invalid="true" aria-describedby="error-price-{{ product.product_id }}"{% endif %}>
-              <button type="submit">Actualizar</button>
-            </form>
-            {% if row_error %}
-              <p class="field-error" id="error-price-{{ product.product_id }}" role="alert">{{ row_error }}</p>
-            {% endif %}
-          </td>
-        </tr>
+{% set creating = values.get('action') == 'create' if values else false %}
+{% set create_errors = errors if creating else {} %}
+<div class="prices" id="prices">
+  <header class="pr-head">
+    <a class="pr-back" href="{{ url_for('auth.root') }}" aria-label="Volver al inicio"><img src="{{ url_for('static', filename='images/precios/back.svg') }}" alt=""></a>
+    <div><h1>Precios</h1><p>Gestión de precios del catálogo</p></div>
+    <a class="pr-square" href="{{ url_for('alerts.expiry_alerts') }}" aria-label="Alertas"><img src="{{ url_for('static', filename='images/precios/bell.svg') }}" alt=""></a>
+  </header>
+  <section class="pr-stats" aria-label="Resumen del catálogo">
+    <div><span>Categorías</span><strong>{{ categories|length }}</strong></div>
+    <div><span>Marcas</span><strong>{{ brand_count }}</strong></div>
+  </section>
+  <div class="pr-search-row">
+    <label class="pr-search"><img src="{{ url_for('static', filename='images/precios/search.svg') }}" alt=""><input id="pr-search" type="search" placeholder="Buscar producto, marca o código" aria-label="Buscar producto, marca o código"></label>
+    <button type="button" class="pr-square" id="pr-filter" aria-label="Filtrar y ordenar" aria-controls="pr-options" aria-expanded="false"><img src="{{ url_for('static', filename='images/precios/filter.svg') }}" alt=""></button>
+  </div>
+  <div class="pr-options" id="pr-options" hidden><label for="pr-category">Categoría</label><select id="pr-category"><option value="">Todas</option>{% for category in categories %}<option value="{{ category }}">{{ category|capitalize }}</option>{% endfor %}</select><label for="pr-sort">Ordenar</label><select id="pr-sort"><option value="name">Nombre A–Z</option><option value="price">Menor precio</option><option value="price-desc">Mayor precio</option></select></div>
+  <section class="pr-list" id="pr-list" aria-label="Productos">
+  {% for category, category_groups in groups|groupby('category') %}
+  <details class="pr-category-section" data-category="{{ category }}" {% if error_product_id and error_product_id in category_groups|map(attribute='ids')|sum(start=[]) %}open{% endif %}>
+    <summary class="pr-category-head"><span class="pr-category-title"><span class="pr-dot" aria-hidden="true"></span><strong>{{ category }}</strong><small>{{ category_groups|length }} {{ 'producto' if category_groups|length == 1 else 'productos' }}</small></span><img class="pr-cat-chevron" src="{{ url_for('static', filename='images/precios/chevron.svg') }}" alt=""></summary>
+    <div class="pr-category-cards">
+  {% for group in category_groups %}
+    <article class="pr-card" data-name="{{ group.name }}" data-category="{{ group.category }}" data-price="{{ group.min_price }}">
+      <details class="pr-group" {% if error_product_id in group.ids %}open{% endif %}>
+        <summary class="pr-group-head"><span class="pr-group-title"><strong>{{ group.name }}</strong><span class="pr-brand-count">{% if group.brand_count %}{{ group.brand_count }} {{ 'marca' if group.brand_count == 1 else 'marcas' }}{% else %}{{ group.products|length }} {{ 'variante' if group.products|length == 1 else 'variantes' }}{% endif %}</span></span><span class="pr-group-preview">{% if group.products|length > 1 %}Desde {% endif %}$ {{ money(group.min_price) }}</span><img class="pr-chevron" src="{{ url_for('static', filename='images/precios/chevron.svg') }}" alt=""></summary>
+      {% for product in group.products %}
+      {% set row_error = errors.get('price') if errors and not creating and error_product_id == product.product_id else none %}
+      <div class="pr-variant" data-search="{{ group.name }} {{ product.name }} {{ product.brand }} {{ product.presentation }} {{ product.barcode }} {{ product.category }}">
+        <div class="pr-variant-row">
+          <div class="pr-identity"><strong>{{ product.brand or product.name }}</strong>{% if product.presentation %}<span>{{ product.presentation }}</span>{% endif %}<code>{{ product.barcode }}</code></div>
+          <div class="pr-amount"><strong>$ {{ money(product.sale_price_cents) }}</strong><small>Costo $ {{ money(product.cost_cents) }} · {{ product.margin_pct }} %</small></div>
+        </div>
+        <details class="pr-edit" {% if row_error %}open{% endif %}>
+          <summary>Actualizar</summary>
+          <form method="post" action="{{ url_for('catalog.prices') }}" data-busy-label="Actualizando…" class="pr-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="product_id" value="{{ product.product_id }}">
+            <label for="pr-price-{{ product.product_id }}">Nuevo precio de {{ product.brand or product.name }}</label>
+            <input id="pr-price-{{ product.product_id }}" name="price" inputmode="decimal" required placeholder="0,00" value="{{ forms.value(values, 'price') if row_error else '' }}" {% if row_error %}aria-invalid="true" aria-describedby="error-price-{{ product.product_id }}"{% endif %}>
+            {% if row_error %}<p class="field-error" id="error-price-{{ product.product_id }}" role="alert">{{ row_error }}</p>{% endif %}
+            <div class="pr-actions"><button type="button" class="pr-secondary pr-cancel">Cancelar</button><button type="submit">Guardar</button></div>
+          </form>
+        </details>
+      </div>
       {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
+      <div class="pr-group-action"><button type="button" class="pr-add-variant pr-secondary" data-group="{{ group.name }}" data-category="{{ group.category }}">+ Agregar variante</button></div>
+      </details>
+    </article>
+  {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+  </section>
+  <p class="pr-empty" id="pr-empty" {% if groups %}hidden{% endif %}>{{ 'Todavía no hay productos para cambiar de precio. Cargá un producto con el botón de abajo.' if not groups else 'No encontramos productos con esos filtros.' }}</p>
+  <button type="button" id="pr-create-trigger" class="pr-create-trigger" aria-haspopup="dialog" aria-controls="pr-create">+ Agregar producto</button>
+  <dialog class="pr-create-modal" id="pr-create" aria-labelledby="pr-create-title" aria-describedby="pr-create-description" data-reopen="{{ 'true' if creating else 'false' }}">
+    <form class="pr-form pr-create-form" method="post" action="{{ url_for('catalog.prices') }}" data-busy-label="Creando…">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create">
+      <div class="pr-modal-handle" aria-hidden="true"></div>
+      <header class="pr-modal-head">
+        <div><h2 id="pr-create-title">Nuevo producto</h2><p id="pr-create-description">Agregá una marca o variante al catálogo.</p></div>
+        <button type="button" class="pr-secondary pr-modal-close" aria-label="Cerrar nuevo producto" data-modal-close>×</button>
+      </header>
+      {% set category_value = values.get('category', '') if creating else '' %}
+      {% set selection = namespace(value='') %}
+      {% for category_name in categories %}{% if category_name|upper == category_value|upper %}{% set selection.value = category_name %}{% endif %}{% endfor %}
+      {% set is_new = category_value and not selection.value %}
+      <div class="pr-modal-field">
+        <label for="category">Categoría</label>
+        <select id="category" {% if not is_new %}name="category"{% endif %} required{{ forms.invalid(create_errors,'category') if not is_new else '' }}>
+          <option value="" disabled {% if not category_value %}selected{% endif %}>Elegí una categoría</option>
+          {% for category_name in categories %}<option value="{{ category_name }}" {% if selection.value == category_name %}selected{% endif %}>{{ category_name|capitalize }}</option>{% endfor %}
+          <option value="__new_category__" {% if is_new %}selected{% endif %}>+ Nueva categoría</option>
+        </select>
+        <div class="pr-modal-field" id="pr-new-category-field" {% if not is_new %}hidden{% endif %}>
+          <label for="category-new">Nombre de la nueva categoría</label>
+          <input id="category-new" name="category" placeholder="Ej: Condimentos" value="{{ category_value if is_new else '' }}" {% if is_new %}required{{ forms.invalid(create_errors,'category') }}{% else %}disabled{% endif %}>
+        </div>
+        {{ forms.field_error(create_errors,'category') }}
+      </div>
+      <div class="pr-modal-field">
+        <label for="product_type">Tipo de producto</label><input id="product_type" name="product_type" list="pr-group-names" required placeholder="Ej: Mayonesa" value="{{ forms.value(values if creating else {}, 'product_type') }}"{{ forms.invalid(create_errors,'product_type') }}>{{ forms.field_error(create_errors,'product_type') }}
+        <datalist id="pr-group-names">{% for group in groups %}<option value="{{ group.name }}" data-category="{{ group.category }}">{% endfor %}</datalist>
+      </div>
+      <div class="pr-modal-pair">
+      {% for field,label,placeholder in [('brand','Marca','Ej: Natura'),('presentation','Presentación','Ej: 500 g')] %}
+        <div class="pr-modal-field"><label for="{{ field }}">{{ label }}</label><input id="{{ field }}" name="{{ field }}" required placeholder="{{ placeholder }}" value="{{ forms.value(values if creating else {},field) }}"{{ forms.invalid(create_errors,field) }}>{{ forms.field_error(create_errors,field) }}</div>
+      {% endfor %}
+      </div>
+      <div class="pr-modal-field">
+        <label for="barcode">Código de barras</label>
+        <div class="pr-modal-barcode"><input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" required placeholder="Ej: 7790001234567" value="{{ forms.value(values if creating else {},'barcode') }}"{{ forms.invalid(create_errors,'barcode') }}><button type="button" class="pr-secondary" data-camara="#barcode" data-camara-stage="#product-scan-stage" data-camara-msg="#scan-msg">Escanear</button></div>
+        {{ forms.field_error(create_errors,'barcode') }}
+        <p class="scanner-msg" id="scan-msg" role="status" hidden></p><div class="scanner-stage" id="product-scan-stage" aria-label="Vista de la cámara para el código"></div>
+      </div>
+      <div class="pr-modal-pair">
+      {% for field,label,default,placeholder in [('cost','Costo de compra','','Ej: 1250'),('margin','Margen (%)','30','Ej: 30')] %}
+        <div class="pr-modal-field"><label for="new-{{ field }}">{{ label }}</label><input id="new-{{ field }}" name="{{ field }}" inputmode="{{ 'numeric' if field == 'margin' else 'decimal' }}" required placeholder="{{ placeholder }}" value="{{ forms.value(values if creating else {},field,default) }}"{{ forms.invalid(create_errors,field) }}>{{ forms.field_error(create_errors,field) }}</div>
+      {% endfor %}
+      </div>
+      <div class="pr-modal-field"><label for="new-price">Precio de venta (opcional)</label><input id="new-price" name="price" inputmode="decimal" placeholder="Ej: 1625" value="{{ forms.value(values if creating else {},'price') }}"{{ forms.invalid(create_errors,'price') }}>{{ forms.field_error(create_errors,'price') }}</div>
+      <p class="pr-modal-help">Si no informás precio, se calcula con el costo y el margen (30% por defecto). El alta no agrega stock.</p>
+      <div class="pr-actions pr-modal-actions"><button type="button" class="pr-secondary" data-modal-close>Cancelar</button><button type="submit">Guardar producto</button></div>
+    </form>
+  </dialog>
+  <p class="pr-audit">Cada cambio de precio queda registrado en el historial.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/quagga.min.js', v=asset_v) }}"></script>
+  <script src="{{ url_for('static', filename='javascript/detector_extra.js', v=asset_v) }}"></script>
+  <script src="{{ url_for('static', filename='javascript/barcode.js', v=asset_v) }}"></script>
+  <script src="{{ url_for('static', filename='javascript/camara_campo.js', v=asset_v) }}"></script>
+  <script src="{{ url_for('static', filename='javascript/precios.js', v=asset_v) }}" defer></script>
 {% endblock %}

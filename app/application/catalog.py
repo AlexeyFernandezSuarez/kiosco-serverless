@@ -42,6 +42,9 @@ def create_product(
     cost_cents: int,
     margin_pct: int,
     sale_price_cents: int | None = None,
+    product_type: str = "",
+    brand: str = "",
+    presentation: str = "",
     now: datetime,
     source_ip: str = "",
 ) -> Product:
@@ -78,6 +81,9 @@ def create_product(
         cost_cents=cost_cents,
         margin_pct=margin_pct,
         sale_price_cents=sale_price_cents,
+        product_type=product_type,
+        brand=brand,
+        presentation=presentation,
     )
 
     if products.get_by_barcode(product.barcode) is not None:
@@ -136,6 +142,9 @@ def change_price(
         margin_pct=current.margin_pct,
         cost_cents=current.cost_cents,
         avg_cost_cents=current.avg_cost_cents,
+        product_type=current.product_type,
+        brand=current.brand,
+        presentation=current.presentation,
     )
     products.put(updated, previous_price_cents=current.sale_price_cents)
     audit.append(AuditRecord(actor.user_id, AuditAction.PRICE_CHANGED, product_id, now, source_ip))
@@ -268,3 +277,60 @@ def list_products_with_stock(
         )
         result.append({"product": product, "stock": stock})
     return result
+
+
+def list_inventory_by_lot(products, lots, *, today):
+    """Lista el inventario por lote y genera sus indicadores."""
+
+    from app.application.dashboard import LOW_STOCK_THRESHOLD
+    from app.domain.alerts import within_window
+
+    catalog = products.list_all()
+    rows = []
+    low_stock = 0
+    low_without_lots = 0
+
+    for product in catalog:
+        active = [lot for lot in lots.list_by_product(product.product_id) if lot.quantity > 0]
+
+        total = sum(lot.quantity for lot in active)
+        low = total <= LOW_STOCK_THRESHOLD
+
+        low_stock += int(low)
+        low_without_lots += int(low and not active)
+
+        for lot in active:
+            if lot.expiry_date < today:
+                status = "expired"
+            elif within_window(lot.expiry_date, today):
+                status = "warning"
+            else:
+                status = "healthy"
+
+            rows.append(
+                {
+                    "product": product,
+                    "lot": lot,
+                    "status": status,
+                    "low": low,
+                    "total_stock": total,
+                    "received_on": getattr(lot, "received_on", None),
+                }
+            )
+
+    # Ordenamiento por vencimiento (FEFO).
+    rows.sort(
+        key=lambda row: (
+            row["lot"].expiry_date,
+            row["product"].name.casefold(),
+            row["lot"].lot_id,
+        )
+    )
+
+    return {
+        "products": len(catalog),
+        "expiring": sum(row["status"] == "warning" for row in rows),
+        "low_stock": low_stock,
+        "low_without_lots": low_without_lots,
+        "rows": rows,
+    }

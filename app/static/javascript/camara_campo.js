@@ -24,6 +24,7 @@
     const mensaje = document.querySelector(boton.dataset.camaraMsg);
     if (!campo || !area) return;
 
+    const etiquetaOriginal = boton.textContent;
     let lector = null;
     let pausa = null;
 
@@ -44,7 +45,7 @@
         pausa = null;
       }
       if (lector) lector.stop();
-      boton.textContent = "Escanear con la cámara";
+      boton.textContent = etiquetaOriginal;
     }
 
     boton.addEventListener("click", function () {
@@ -90,6 +91,7 @@
     });
 
     // Si se sale de la página con la cámara encendida, se apaga.
+    boton.addEventListener("kiosco:stop-camera", function () { detener(); ocultar(); });
     window.addEventListener("pagehide", detener);
   }
 

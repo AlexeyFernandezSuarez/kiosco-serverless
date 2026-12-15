@@ -219,7 +219,74 @@ def test_la_compra_permite_escanear_el_codigo(client) -> None:
 def test_el_alta_de_producto_usa_el_componente_comun(client) -> None:
     login(client)
 
-    html = client.get("/productos").get_data(as_text=True)
+    html = client.get("/precios").get_data(as_text=True)
 
     assert "javascript/camara_campo.js" in html
     assert 'data-camara="#barcode"' in html
+
+
+PRICE_CREATE_FORM = {
+    "action": "create",
+    "barcode": "7791234567890",
+    "category": "Condimentos",
+    "product_type": "Mayonesa",
+    "brand": "Natura",
+    "presentation": "500 g",
+    "cost": "1000",
+    "margin": "30",
+    "price": "",
+}
+
+
+def test_alta_desde_precios_conserva_error_y_datos(client):
+    login(client)
+    response = client.post("/precios", data={**PRICE_CREATE_FORM, "barcode": "123"})
+    html = response.get_data(as_text=True)
+    assert response.status_code == 422
+    assert 'id="error-barcode"' in html
+    assert 'aria-invalid="true"' in html
+    assert 'value="Mayonesa"' in html
+    assert 'value="Natura"' in html
+    assert 'value="123"' in html
+
+
+def test_alta_desde_precios_agrupa_y_actualiza_solo_la_variante(client, catalog):
+    login(client)
+    first = client.post("/precios", data=PRICE_CREATE_FORM)
+    second = client.post(
+        "/precios", data={**PRICE_CREATE_FORM, "barcode": "7791234567891", "brand": "Hellmann's"}
+    )
+    assert first.status_code == second.status_code == 302
+    natura = catalog["products"].get_by_barcode("7791234567890")
+    other = catalog["products"].get_by_barcode("7791234567891")
+    assert natura.product_type == "Mayonesa"
+    assert natura.brand == "Natura"
+    assert natura.presentation == "500 g"
+    assert other.brand == "Hellmann's"
+    assert not catalog["lots"].list_by_product(natura.product_id)
+    html = client.get("/precios").get_data(as_text=True)
+    assert 'class="pr-category-section"' in html
+    assert 'data-category="CONDIMENTOS"' in html
+    assert "2 marcas" in html
+    response = client.post("/precios", data={"product_id": natura.product_id, "price": "2000"})
+    assert response.status_code == 302
+    updated = catalog["products"].get_by_barcode("7791234567890")
+    assert updated.sale_price_cents == 200000
+    assert updated.brand == "Natura"
+    assert updated.presentation == "500 g"
+    assert (
+        catalog["products"].get_by_barcode("7791234567891").sale_price_cents
+        == other.sale_price_cents
+    )
+
+
+def test_empleado_no_puede_dar_alta_desde_precios(client):
+    login(client, "juan", "empleado-123")
+    assert client.post("/precios", data=PRICE_CREATE_FORM).status_code == 403
+
+
+def test_tablero_muestra_reposicion_si_hay_producto_sin_stock(client):
+    login(client)
+    assert client.post("/precios", data=PRICE_CREATE_FORM).status_code == 302
+    html = client.get("/dashboard/jefe").get_data(as_text=True)
+    assert "Para reponer" in html

@@ -174,7 +174,7 @@ def test_el_duenio_ve_el_tablero_con_resumen(client) -> None:
 
     assert response.status_code == 200
     assert "Ventas de hoy" in html
-    assert "Para reponer" in html
+    assert "Sin productos" in html
     assert "Por vencer" in html
 
 

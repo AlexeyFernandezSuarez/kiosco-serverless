@@ -1,0 +1,196 @@
+/* Tablero del dueño y barra inferior (diseño de Figma "Dashboard Dueño - v2"). */
+
+body.page-dash { background: #efebe2; color: #242622; font-family: "Poppins", sans-serif; }
+body.page-dash .topbar { display: none; }
+body.page-dash .container { max-width: 390px; padding: 24px 20px; }
+
+body.page-dash .dash {
+    display: grid;
+    gap: 12px;
+    font-family: "Poppins", sans-serif;
+    line-height: normal;
+}
+.dash h1, .dash h2, .dash p { margin: 0; }
+.dash svg { width: 22px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.dash-head { display: flex; align-items: center; gap: 12px; }
+.dash-head h1 { flex: 1; min-width: 0; font-size: 1.5rem; font-weight: 500; }
+.dash-square { display: flex; align-items: center; justify-content: center; width: 48px;
+  height: 48px; border-radius: 14px; background: #fff; color: #242622; cursor: pointer; }
+.dash-square.is-yellow { background: #ffea00; }
+.dash-profile { position: relative; }
+.dash-profile summary { list-style: none; }
+.dash-profile summary::-webkit-details-marker { display: none; }
+.dash-profile form { position: absolute; right: 0; top: 54px; z-index: 5; }
+.dash-profile button { background: #242622; }
+
+.dash-card { background: #fff; border-radius: 22px; overflow: hidden; }
+.dash-total { display: grid; padding: 16px; font-size: 0.94rem; }
+.dash-total strong { font: 500 3rem/1.3 "DM Mono", monospace; overflow-wrap: anywhere; }
+.dash-total small { font-size: 0.75rem; color: #5f5f5a; }
+.dash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  padding-top: 1px; background: #e0daca; }
+.dash-actions a { display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 11px; background: #f9f9f9; color: #242622; text-decoration: none;
+  font: 0.7rem "DM Mono", monospace; }
+
+.dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dash-stat { display: grid; justify-items: start; gap: 6px; padding: 16px; color: #242622;
+  text-decoration: none; font-size: 0.82rem; font-weight: 500; }
+.dash-stat strong { font: 500 1.9rem/1.3 "DM Mono", monospace; }
+.dash-stat small {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-self: start;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tag-blue { background: #006aff; }
+.tag-red { background: #d60000; }
+
+.dash-gauge { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
+.dash-gauge div { display: grid; gap: 6px; }
+.dash-gauge h2 { font-size: 0.82rem; font-weight: 500; }
+.dash-gauge strong { font: 500 1.1rem "DM Mono", monospace; }
+.dash-gauge small { font: 0.7rem "DM Mono", monospace; color: #5f5f5a; }
+.dash .dash-gauge svg { width: 128px; height: 74px; stroke-linecap: butt; }
+.dash-gauge .track { stroke: #d8d3c8; stroke-width: 9; }
+.dash-gauge .value { stroke: #2e7d4f; stroke-width: 9; }
+.dash-gauge text { fill: #242622; stroke: none; font: 500 20px "DM Mono", monospace; }
+
+.dash-banner { position: relative; min-height: 158px; padding: 16px;
+  background: linear-gradient(90deg, #ffea00, #ffb547); }
+.dash-banner h2, .dash-banner p, .dash-banner a { position: relative; z-index: 1; }
+.dash-banner h2 { font-size: 1.25rem; font-weight: 600; }
+.dash-banner p {
+    max-width: min(175px, calc(100% - 153px));
+    margin: 8px 0;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.5;
+}
+.dash-banner a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; background: #fff; color: #242622; font-size: 0.82rem;
+  font-weight: 500; text-decoration: none; }
+.dash-banner img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 157px;
+    height: auto;
+    pointer-events: none;
+}
+
+/* Barra inferior */
+.bottomnav { height: calc(83px + env(safe-area-inset-bottom, 0px)); border: 0;
+  border-radius: 30px 30px 0 0; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  font-family: "Poppins", sans-serif; }
+.bottomnav a, .bottomnav a[aria-current="page"] { color: #242622; font-size: 0.75rem; font-weight: 700; }
+.bottomnav a.scan { flex: 0 0 68px; height: 68px; margin-top: -40px; border-radius: 25px;
+  background: #ffee2c; color: #000; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18); }
+body.page-dash .bottomnav { display: flex; max-width: 390px; margin: 0 auto; }
+body.page-dash { padding-bottom: 110px; }
+
+/* Ajustes de fidelidad con Figma */
+
+.tag-blue,
+.tag-red {
+  white-space: nowrap;
+}
+
+.dash-head h1 {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.dash-total {
+    padding: 10px 16px;
+    gap: 6px;
+    font-size: 15px;
+}
+
+.dash-total strong {
+    font: 500 48px/normal "DM Mono", monospace;
+}
+
+.dash-total small {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.dash-actions a {
+    font: 400 11px/normal "DM Mono", monospace;
+    color: #5f5f5a;
+    padding: 12px;
+}
+
+.dash-actions svg {
+    color: #242622;
+}
+
+.dash-stat {
+    font-size: 13px;
+}
+
+.dash-stat strong {
+    font: 500 30px/normal "DM Mono", monospace;
+}
+
+.dash-stat small {
+    font-size: 10px;
+}
+
+.tag-red {
+    background: #ff0000f5;
+    font-weight: 600 !important;
+}
+
+.dash-gauge div {
+    gap: 8px;
+}
+
+.dash-gauge h2 {
+    font-size: 13px;
+}
+
+.dash-gauge strong {
+    font-size: 18px;
+}
+
+.dash-gauge small {
+    font-size: 11px;
+}
+
+.dash-banner h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dash-banner p {
+    font-size: 12px;
+    font-weight: 300;
+    margin: 8px 0;
+}
+
+.dash-banner a {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.bottomnav a.scan {
+    font-size: 11px;
+}
+
+.bottomnav a img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}

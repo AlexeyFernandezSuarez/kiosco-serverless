@@ -66,6 +66,9 @@ class DynamoProductRepository:
                 "margin_pct": product.margin_pct,
                 "cost_cents": product.cost_cents,
                 "avg_cost_cents": product.avg_cost_cents,
+                "product_type": product.product_type,
+                "brand": product.brand,
+                "presentation": product.presentation,
                 "gsi1pk": f"BARCODE#{product.barcode}",
                 "gsi1sk": f"PRODUCT#{product.product_id}",
             }
@@ -180,6 +183,9 @@ def _to_product(item: dict) -> Product:
         margin_pct=int(item.get("margin_pct", 0)),
         cost_cents=int(item.get("cost_cents", 0)),
         avg_cost_cents=int(item.get("avg_cost_cents", 0)),
+        product_type=item.get("product_type", ""),
+        brand=item.get("brand", ""),
+        presentation=item.get("presentation", ""),
     )
 
 
